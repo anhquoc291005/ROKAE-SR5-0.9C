@@ -1,0 +1,6 @@
+{
+  "samples": 102,
+  "max_rotation_element_error": 3.3306690738754696e-16,
+  "max_position_error_m": 8.95090418262362e-16,
+  "passed": true
+}

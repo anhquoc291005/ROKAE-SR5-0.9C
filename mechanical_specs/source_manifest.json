@@ -1,0 +1,20 @@
+{
+  "accessed_date": "2026-12-08",
+  "sources": {
+    "manual": {
+      "url": "https://static.rokae.com/Downloads/Manual/SR5-5%200.9C%20Hardware%20Installation%20Manual.pdf",
+      "local_path": "sr5_project_report/mechanical_specs/sources/ROKAE_SR5_Hardware_Installation_Manual_EN.pdf",
+      "sha256": "f6f1c2fed2a4ba14f11de53513b98719a6baa99bd62eb66a7541ac25bdd8fdde"
+    },
+    "datasheet": {
+      "url": "https://static.rokae.com/Downloads/DataSheet/ROKAE_xMate%20SR_EN.pdf",
+      "local_path": "sr5_project_report/mechanical_specs/sources/ROKAE_xMate_SR_EN.pdf",
+      "sha256": "6b287087d5c5070fc75e2c6bd3f675dc44d1a7b22a12629237f0da0fc84b2aea"
+    },
+    "urdf": {
+      "url": "https://github.com/RokaeRobot/rokae_ros2/blob/d6a508c38513d4c39b2f10f14275d0e26df7fb43/rokae_description/urdf/xMateSR5.urdf.xacro",
+      "local_path": "external/rokae_ros2/rokae_description/urdf/xMateSR5.urdf.xacro",
+      "sha256": "06c3ed79f75edfaedc74141eb665a96d28e63aaae969fe045a790a7d8767e6a7"
+    }
+  }
+}

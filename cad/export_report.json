@@ -1,0 +1,100 @@
+{
+  "source": "ROKAE SR5 visual STL + URDF transforms",
+  "q_deg": [
+    0.0,
+    29.999999999999996,
+    -59.99999999999999,
+    0.0,
+    -90.0,
+    0.0
+  ],
+  "units": "mm",
+  "mesh_bbox_min_mm": [
+    -166.5,
+    -152.988403,
+    0.0
+  ],
+  "mesh_bbox_max_mm": [
+    689.664471,
+    180.653809,
+    785.602933
+  ],
+  "views": [
+    {
+      "view": "DUNG: X-Z / nhin tu -Y",
+      "bounds_min_mm": [
+        -166.5,
+        0.0
+      ],
+      "bounds_max_mm": [
+        689.664471,
+        785.602933
+      ],
+      "visible_segments": 13667
+    },
+    {
+      "view": "BANG: X-Y / nhin tu +Z",
+      "bounds_min_mm": [
+        -166.5,
+        -152.988403
+      ],
+      "bounds_max_mm": [
+        689.664471,
+        180.653809
+      ],
+      "visible_segments": 10216
+    },
+    {
+      "view": "CANH: Y-Z / nhin tu +X",
+      "bounds_min_mm": [
+        -152.988403,
+        0.0
+      ],
+      "bounds_max_mm": [
+        180.653809,
+        785.602933
+      ],
+      "visible_segments": 12235
+    }
+  ],
+  "sources": [
+    {
+      "path": "external/rokae_ros2/rokae_description/meshes/xMateSR5/visual/xMateSR5_base.stl",
+      "sha256": "b9478e76c8d1b0d24fe12d882dbb9ba1ac6e57705508ebff100a1bdc11ff112c",
+      "triangles": 23964
+    },
+    {
+      "path": "external/rokae_ros2/rokae_description/meshes/xMateSR5/visual/xMateSR5_link1.stl",
+      "sha256": "86852a57cff01290e9edbd629ca3a71814f72431d111aab320a1c5aadae13e4b",
+      "triangles": 21026
+    },
+    {
+      "path": "external/rokae_ros2/rokae_description/meshes/xMateSR5/visual/xMateSR5_link2.stl",
+      "sha256": "b38d698ebbc7a477e16aefd229bdfa5901d58124c3970fe22f73dc2bcd59e7af",
+      "triangles": 41718
+    },
+    {
+      "path": "external/rokae_ros2/rokae_description/meshes/xMateSR5/visual/xMateSR5_link3.stl",
+      "sha256": "4baef261ecd000e2fcf9e5756e4e4098bdac83c0344d4bc3a7866ac16f18f844",
+      "triangles": 23836
+    },
+    {
+      "path": "external/rokae_ros2/rokae_description/meshes/xMateSR5/visual/xMateSR5_link4.stl",
+      "sha256": "b9cc7f7afdd20880f10b2d0068e2bd9fcb60539a0fc70df2aa6fed489cab59fd",
+      "triangles": 14966
+    },
+    {
+      "path": "external/rokae_ros2/rokae_description/meshes/xMateSR5/visual/xMateSR5_link5.stl",
+      "sha256": "36e443698f8440557650eb2baf2406aa64ce3f157d8b32388d43f82769780a74",
+      "triangles": 21896
+    },
+    {
+      "path": "external/rokae_ros2/rokae_description/meshes/xMateSR5/visual/xMateSR5_link6.stl",
+      "sha256": "bc1ef9ee293c350ffa3118bf97893130079e8da6fc2f6d73f2679bce93e9f16a",
+      "triangles": 12230
+    }
+  ],
+  "dxf_audit_errors": 0,
+  "dxf_audit_fixes": 0,
+  "note": "Approximate hidden-line visibility; original projected vector edges retained. Raster spacing is not a manufacturing tolerance."
+}

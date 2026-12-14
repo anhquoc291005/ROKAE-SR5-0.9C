@@ -1,0 +1,674 @@
+% Biên dịch bằng XeLaTeX (2 lần), hoặc tectonic main.tex.
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\usepackage[margin=2.25cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{algorithm,algpseudocode}
+\usepackage{enumitem,xcolor,fancyhdr}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\floatname{algorithm}{Thuật toán}
+\algrenewcommand\algorithmicrequire{\textbf{Đầu vào:}}
+\algrenewcommand\algorithmicensure{\textbf{Đầu ra:}}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\newcommand{\R}{\mathbf R}
+\newcommand{\I}{\mathbf I}
+\newcommand{\q}{\mathbf q}
+\newcommand{\vect}[1]{\boldsymbol{#1}}
+\newcommand{\atan}{\operatorname{atan2}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\wrap}{\operatorname{wrap}}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlist{itemsep=3pt,topsep=5pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small ROKAE SR5 • Thuật toán IK và động lực học}
+\fancyfoot[C]{\thepage}
+\hypersetup{pdftitle={Thuật toán IK và động lực học giải tích SR5},pdfauthor={Dự án Weldcom}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+{\Large\sffamily DỰ ÁN WELDCOM\par}
+\vspace{1.5cm}
+{\huge\bfseries Thuật toán động học ngược\par và động lực học giải tích\par}
+\vspace{0.7cm}
+{\LARGE ROKAE xMateSR5\par}
+\vspace{1cm}
+{\large Xây dựng công thức, giả mã và đối chiếu\par với MoveIt 2/KDL và MuJoCo\par}
+\vfill
+\begin{minipage}{0.88\textwidth}
+\textbf{Cơ sở biên soạn.} Mã nguồn trong \file{sr5_analytic/} và
+\file{sr5_dynamics/}; quỹ đạo hàn phôi T đã lưu trong dự án.
+Tài liệu mô tả đúng quy ước góc của URDF và phân biệt kết quả kiểm chứng
+số với độ chính xác trên robot thật.\par
+\medskip
+\textbf{Phạm vi.} Robot sáu khớp quay, đế cố định; IK của TCP mỏ hàn;
+động lực học ngược với ba cấu hình tải. So sánh MuJoCo được thực hiện khi
+tắt ràng buộc khớp và tiếp xúc.
+\end{minipage}
+\vfill
+{\large Ngày 08 tháng 12 năm 2026\par}
+\end{titlepage}
+\pagenumbering{roman}\hypersetup{pageanchor=true}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\section{Mục tiêu, dữ liệu và cách gọi phương pháp}
+Bài toán động học ngược (inverse kinematics, IK) tìm góc khớp $\q$ từ tư thế
+TCP mong muốn $(\R_d,\vect p_d)$. Bài toán động lực học ngược tìm mômen
+$\vect\tau$ từ trạng thái $(\q,\dot\q,\ddot\q)$ và thông số cơ học.
+Hai bài toán có đầu vào, đầu ra khác nhau; nghiệm IK chỉ cung cấp vị trí khớp,
+chưa xác định mômen nếu thiếu vận tốc, gia tốc và tải.
+
+Trong dự án, các môđun được dùng như sau:
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}p{0.39\textwidth}Y@{}}\toprule
+Tệp nguồn & Vai trò \\ \midrule
+\file{sr5_analytic/ik_giai_tich.py} & FK, giảm IK về một ẩn, tìm nghiệm và chọn nhánh.\\
+\file{sr5_analytic/newton_euler.py} & Newton--Euler đệ quy, gộp tải cố định.\\
+\file{sr5_dynamics/dynamics.py} & Lagrange với đạo hàm giải tích của ma trận quán tính.\\
+\file{sr5_analytic/so_sanh.py} & Phép đối chiếu gốc và kết quả \file{ket_qua.json}.\\
+\file{sr5_welding_demo/kinematics.cpp} & Gọi IK trong MoveIt 2, kiểm tra giới hạn và va chạm.\\
+\bottomrule\end{tabularx}\end{center}
+
+\textbf{Thuật ngữ cần thống nhất.} Tên ``IK giải tích'' trong mã hiện tại chỉ
+một phương pháp \emph{bán giải tích}: phần lớn góc được tính bằng công thức,
+nhưng một phương trình vô hướng vẫn được giải bằng quét lưới và Brent.
+MoveIt 2 là khung phần mềm cho phép chọn plugin IK; cấu hình dự án chọn KDL,
+là bộ giải số \cite{moveit-config}. ``Đại số'' mô tả các phép tính ma trận ở bên
+trong, không đồng nghĩa với nghiệm đóng của bài toán phi tuyến.
+Newton--Euler và Lagrange ở đây là hai cách biểu diễn cùng định luật cơ học;
+chúng được đánh giá bằng số dấu phẩy động, không phải một bộ tính ký hiệu.
+
+\section{Mô hình hình học và quy ước}
+\subsection{Hệ tọa độ, trục quay và kích thước}
+Góc $q_i$ tuân theo chiều trục trong URDF; đơn vị nội bộ là rad, m, kg, s và
+N\,m. Không đổi trực tiếp các góc này sang góc DH của một bảng khác nếu chưa
+xác định dấu và góc lệch cố định. Các phép quay chủ động là
+\begin{equation}
+\R_z(\theta)=\begin{bmatrix}c&-s&0\\s&c&0\\0&0&1\end{bmatrix},\qquad
+\R_y(\theta)=\begin{bmatrix}c&0&s\\0&1&0\\-s&0&c\end{bmatrix},
+\quad c=\cos\theta,\ s=\sin\theta.
+\end{equation}
+\begin{center}\small
+\begin{tabular}{@{}clcl@{}}\toprule
+Khớp & Độ dời trước phép quay (m) & Trục cục bộ & Giới hạn (rad)\\\midrule
+1 & $(0,0,0.328)$ & $+z$ & $[-6.2832,6.2832]$\\
+2 & $(0,0,0)$ & $+y$ & $[-2.7925,2.618]$\\
+3 & $(0.05,0,0.400)$ & $-y$ & $[-2.9671,2.4435]$\\
+4 & $(-0.05,0,0.400)$ & $+z$ & $[-6.2832,6.2832]$\\
+5 & $(0,0.136,0)$ & $-y$ & $[-6.2832,6.2832]$\\
+6 & $(0,0,0.1035)$ & $+z$ & $[-6.2832,6.2832]$\\\bottomrule
+\end{tabular}\end{center}
+Các góc RPY cố định của sáu khớp trong dữ liệu này đều bằng không. Đặt
+\begin{equation}
+ d_1=0.328,\quad d_w=0.136,\quad d_6=0.1035,\quad d_t=0.18,
+ \quad \vect a=\begin{bmatrix}0.05\\0.400\end{bmatrix},\quad
+ \vect b=\begin{bmatrix}-0.05\\0.400\end{bmatrix}.
+\end{equation}
+TCP mỏ hàn lệch mặt bích $d_t$ theo $+z$. Đây là thông số hình học, khác
+với tọa độ trọng tâm mỏ hàn $0.085$ m dùng trong động lực học.
+
+\subsection{Động học thuận làm chuẩn kiểm tra}
+Gọi $\R_i$ là hướng của khâu sau khớp $i$ trong hệ đế. Khi đó
+\begin{align}
+\R_1&=\R_z(q_1), & \R_2&=\R_1\R_y(q_2), & \R_3&=\R_2\R_y(-q_3),\\
+\R_4&=\R_3\R_z(q_4), & \R_5&=\R_4\R_y(-q_5), & \R_6&=\R_5\R_z(q_6).
+\end{align}
+Với $\vect A=(0.05,0,0.400)^T$, $\vect B=(-0.05,0,0.400)^T$,
+\begin{equation}\label{eq:fk}
+\vect p=\begin{bmatrix}0\\0\\d_1\end{bmatrix}
+ +\R_2\vect A+\R_3\vect B+\R_4\begin{bmatrix}0\\d_w\\0\end{bmatrix}
+ +\R_5\begin{bmatrix}0\\0\\d_6\end{bmatrix}
+ +\R_6\begin{bmatrix}0\\0\\d_t\end{bmatrix},\qquad \R=\R_6.
+\end{equation}
+Công thức này được sử dụng lại để kiểm tra từng nghiệm IK; do đó sai số FK
+rất nhỏ trước hết thể hiện tính nhất quán nội bộ của mô hình.
+
+\section{Thuật toán IK bán giải tích của SR5}
+\subsection{Giảm bài toán xuống một biến cổ tay}
+Viết $\R_d=[\vect x_6\ \vect y_6\ \vect z_6]$. Vì phép quay khớp 6 không
+đổi trục $z$, vị trí tâm khớp 5 được suy ra ngay:
+\begin{equation}\label{eq:o5}
+ \vect O_5=\vect p_d-(d_t+d_6)\vect z_6.
+\end{equation}
+Chọn $u=q_6$. Hướng $+y$ của hệ khâu 5 cũng là hướng $+y$ của khâu 4:
+\begin{equation}\label{eq:y5}
+ \vect y_5(u)=\R_d\R_z(-u)\vect e_y
+ =\sin u\,\vect x_6+\cos u\,\vect y_6,
+ \qquad \vect O_4(u)=\vect O_5-d_w\vect y_5(u).
+\end{equation}
+Lưu ý trục quay vật lý khớp 5 là $-\vect y_5$. Cổ tay có độ lệch $d_w$ nên
+không áp dụng trực tiếp phép tách vị trí--hướng của cổ tay cầu. Điều này
+\emph{không chứng minh rằng mọi biểu diễn giải tích hoặc đại số khác đều
+không tồn tại}; nó chỉ giải thích lựa chọn giảm về một ẩn trong mã hiện tại.
+
+\subsection{Giải ba khớp đầu bằng hình học phẳng}
+Với $\vect v=\vect O_4-(0,0,d_1)^T$ và nhánh vai $s_1\in\{+1,-1\}$,
+\begin{equation}
+q_1=\atan(v_y,v_x)+\begin{cases}0,&s_1=+1,\\\pi,&s_1=-1,\end{cases}
+\qquad v_x'=s_1\sqrt{v_x^2+v_y^2},\quad v_z'=v_z.
+\end{equation}
+Phép quay trong mặt phẳng $(x,z)$ có ma trận
+$\mathcal R(t)=\left[\begin{smallmatrix}\cos t&\sin t\\-\sin t&\cos t\end{smallmatrix}\right]$.
+Đặt $t=-q_3$, khi đó
+\begin{equation}
+ \begin{bmatrix}v_x'\\v_z'\end{bmatrix}
+ =\mathcal R(q_2)\bigl(\vect a+\mathcal R(t)\vect b\bigr).
+\end{equation}
+Bình phương độ dài loại $q_2$ và cho
+\begin{align}
+ k&=\frac{(v_x')^2+(v_z')^2-\|\vect a\|^2-\|\vect b\|^2}{2},\\
+ c_A&=\vect a^T\vect b=0.1575,\qquad
+ c_B=a_xb_z-a_zb_x=0.0400,\\
+ c_A\cos t+c_B\sin t&=k,\qquad
+ \rho=\sqrt{c_A^2+c_B^2}=0.1625\quad(\mathrm{m^2}).
+\end{align}
+Nếu $|k|>\rho$, nhánh tại giá trị $u$ đang xét không đạt được tâm khớp 4.
+Nếu $|k|\leq\rho$, với nhánh khuỷu $s_3\in\{+1,-1\}$:
+\begin{align}\label{eq:arm}
+ t&=\atan(c_B,c_A)+s_3\arccos(k/\rho),& q_3&=-t,\\
+ \vect w&=\vect a+\mathcal R(t)\vect b,&
+ q_2&=\atan(v_x',v_z')-\atan(w_x,w_z).
+\end{align}
+Có bốn tổ hợp vai--khuỷu cho mỗi giá trị $u$; chúng có thể trùng nhau hoặc
+suy biến ở biên miền làm việc. Trên trục đế $v_x=v_y=0$, công thức
+$\atan(v_y,v_x)$ không xác định duy nhất nhánh vai về mặt hình học.
+
+\subsection{Phương trình tương thích hướng và khôi phục cổ tay}
+Từ ba góc đã tính, lập $\R_3=\R_z(q_1)\R_y(q_2-q_3)$ và
+$\vect z_3=\R_3\vect e_z$. Do $\vect y_5=\R_3\R_z(q_4)\vect e_y$,
+điều kiện còn lại là
+\begin{equation}\label{eq:root}
+ f_{s_1,s_3}(u)=\vect z_3(u)^T\vect y_5(u)=0.
+\end{equation}
+Mã chia $[-\pi,\pi]$ thành $N_g=720$ khoảng, đánh giá bốn nhánh, tìm các
+khoảng đổi dấu rồi dùng Brent với \file{xtol=1e-14}. Thuật toán Brent kết
+hợp nội suy và chia đôi trong một khoảng kẹp nghiệm; điều kiện sử dụng là
+hàm liên tục, xác định trong khoảng xét.
+
+Với một nghiệm $u^*$, đặt
+\begin{equation}
+ \mathbf H=\R_3^T\R_d\R_z(-u^*)=\R_z(q_4)\R_y(-q_5).
+\end{equation}
+Các phần tử ma trận được đánh số từ 1 trong tài liệu:
+\begin{align}
+ q_4&=\atan(-H_{12},H_{22}),\\
+ \mathbf K&=\R_z(-q_4)\mathbf H,\qquad
+ q_5=\atan(-K_{13},K_{33}),\qquad q_6=u^*.
+\end{align}
+Chuẩn hóa nghiệm bằng $\wrap(\theta)=(\theta+\pi)\bmod 2\pi-\pi$.
+Nghiệm được giữ nếu tái tạo FK đạt ngưỡng và chưa trùng nghiệm khác theo
+khoảng cách góc modulo $2\pi$.
+
+\begin{algorithm}[htbp]
+\caption{Tạo tập nghiệm IK theo cách giảm một ẩn}
+\begin{algorithmic}[1]
+\Require $\R_d,\vect p_d$; kích thước robot; lưới $u_0,\ldots,u_{N_g}$
+\Ensure Tập nghiệm hình học tìm được $\mathcal S$
+\State $\mathcal S\gets\varnothing$; tính $\vect O_5$ theo \eqref{eq:o5}
+\For{$(s_1,s_3)\in\{+1,-1\}^2$}
+  \State Đánh giá $f_{s_1,s_3}(u_j)$ ở các điểm có nhánh hình học hợp lệ
+  \For{mỗi khoảng kẹp nghiệm hợp lệ}
+    \State Tìm $u^*$ bằng Brent, hoặc nhận điểm đầu mút có $f=0$
+    \State Tính $q_1,q_2,q_3$ từ \eqref{eq:arm}; khôi phục $q_4,q_5,q_6$
+    \State Chuẩn hóa góc; tính lại $(\R(\q),\vect p(\q))$
+    \If{đạt dung sai FK và khác các nghiệm đã lưu}
+      \State $\mathcal S\gets\mathcal S\cup\{\q\}$
+    \EndIf
+  \EndFor
+\EndFor
+\State \Return $\mathcal S$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Chọn nghiệm và giới hạn của mã hiện tại}
+Đối với quỹ đạo, ưu tiên nghiệm gần trạng thái trước đó $\q_{\rm ref}$:
+\begin{equation}\label{eq:select}
+ \q^*=\arg\min_{\q\in\mathcal S,\ \vect k\in\mathbb Z^6}
+ \|\q+2\pi\vect k-\q_{\rm ref}\|_\infty,
+ \quad \q_{\min}\leq\q+2\pi\vect k\leq\q_{\max}.
+\end{equation}
+Hàm \file{nearest()} thử $k_i\in\{-1,0,1\}$ và chọn đại diện gần tham chiếu
+cho từng khớp. Trong phép đối chiếu, tham chiếu là nghiệm KDL đã lưu, nhằm
+so sánh cùng nhánh; điều này chưa phải phép chạy quỹ đạo độc lập của bộ IK mới.
+
+Các điểm sau cần được nêu đúng khi sử dụng kết quả:
+\begin{enumerate}
+\item Quét đổi dấu có thể bỏ sót nghiệm tiếp xúc trục hoành, hai nghiệm nằm
+trong một ô, hoặc nghiệm ở miền khả thi quá hẹp. Vì vậy không thể khẳng định
+đã tìm \emph{mọi nghiệm} chỉ từ lưới 720 khoảng; số tám nghiệm quan sát được
+không phải định lý chung cho mọi tư thế SR5.
+\item Mã gốc nhận đầu trái khi tích hai giá trị đầu mút bằng không, kể cả
+trường hợp chỉ đầu phải bằng không. Giả mã diễn đạt bước chọn đúng đầu mút;
+cần sửa chi tiết này khi nâng cấp triển khai. Điểm mất liên tục hoặc nhánh
+không xác định bên trong khoảng cũng phải được loại trước khi gọi Brent.
+\item \file{ik()} chưa lọc giới hạn khớp và va chạm. Nếu không có đại diện
+$2\pi$ hợp lệ cho một khớp, \file{nearest()} hiện giữ góc ban đầu thay vì
+loại cả nghiệm. Do đó \eqref{eq:select} là tiêu chuẩn cần đạt, không phải
+bảo đảm tổng quát của hàm hiện có.
+\item Với \file{tol=1e-9}, điều kiện vị trí thực tế trong mã là
+$\|\vect p-\vect p_d\|<10^{-6}$ m do nhân thêm $10^3$; điều kiện hướng là
+$\|\R-\R_d\|_F<10^{-6}$. Đây là ngưỡng chấp nhận; sai số đo được có thể nhỏ hơn nhiều.
+\end{enumerate}
+Để đưa vào điều khiển quỹ đạo, cần lọc giới hạn một cách bắt buộc, kiểm tra
+va chạm, kiểm soát bước nhảy góc và xử lý miền suy biến. Các yêu cầu này
+không thay đổi các công thức hình học ở trên.
+
+\section{Động lực học giải tích bằng Newton--Euler}
+\subsection{Phương trình chuyển động và tải cố định}
+Với không có ngoại lực và tiếp xúc, mômen cần cung cấp là
+\begin{equation}\label{eq:dyn}
+\boxed{\vect\tau=\mathbf M(\q)\ddot\q+
+\mathbf C(\q,\dot\q)\dot\q+\vect g(\q)
++\mathbf A\ddot\q+\mathbf B\dot\q.}
+\end{equation}
+$\mathbf M$ là quán tính các vật rắn; $\mathbf A=0.01\I_6$ là quán tính
+bổ sung quy đổi về khớp (kg\,m$^2$); $\mathbf B=0.2\I_6$ là hệ số cản nhớt
+(N\,m\,s/rad). Không cộng $\mathbf A$ hai lần nếu đã dùng ma trận quán tính
+hiệu dụng $\mathbf M_{\rm eff}=\mathbf M+\mathbf A$.
+
+Khối lượng các khâu 1--6 lần lượt là
+$3.167,\ 4.291,\ 2.018,\ 2.005,\ 1.507,\ 0.634$ kg. Ba cấu hình gồm robot
+trần, mỏ hàn $0.35$ kg, và camera $1.00$ kg kèm gá $0.15$ kg. Các cấu hình
+mỏ hàn và camera là hai trường hợp tải thay thế nhau.
+
+Đối với các vật $b$ gắn cứng trên cùng một khâu, đưa COM và tensor về cùng
+hệ tọa độ khâu, rồi gộp bằng định lý trục song song:
+\begin{align}
+ m_i&=\sum_b m_b,\qquad \vect c_i=\frac{\sum_bm_b\vect c_b}{m_i},\\
+ \mathbf I_i&=\sum_b\left[\mathbf I_b+
+ m_b\bigl(\|\vect c_b-\vect c_i\|^2\I_3
+ -(\vect c_b-\vect c_i)(\vect c_b-\vect c_i)^T\bigr)\right].
+\end{align}
+$\mathbf I_b$ ở đây là tensor quanh COM của vật $b$. Thứ tự sáu phần tử
+trong JSON là $(I_{xx},I_{yy},I_{zz},I_{xy},I_{xz},I_{yz})$, với phần tử
+ngoài đường chéo dùng đúng dấu đã lưu.
+Các góc \file{inertial_rpy} hiện tại đều bằng không. Nếu dữ liệu mới có góc
+khác không, phải xoay tensor trước khi gộp; bản Newton--Euler hiện tại chưa
+thực hiện bước xoay bổ sung này.
+
+\subsection{Lượt tiến: vận tốc và gia tốc}
+Tất cả vectơ dưới đây biểu diễn trong hệ đế. Gọi $\vect o_i$ và
+$\vect s_i$ là độ dời và trục đơn vị trong hệ khâu cha; $\vect p_i$ là gốc
+khớp $i$. Khởi tạo
+\begin{equation}
+\R_0=\I_3,\quad\vect p_0=\vect0,\quad
+\vect\omega_0=\vect\alpha_0=\vect0,\quad
+\vect a_0=-\vect g_0,\quad\vect g_0=(0,0,-9.81)^T.
+\end{equation}
+Gia tốc gốc chứa $-\vect g_0$ để đưa trọng lực vào đệ quy. Vì vậy
+$\vect a_i$ là gia tốc dùng cho tính động lực học, không phải chỉ gia tốc
+chuyển động đo bằng đạo hàm vị trí.
+Với mỗi khớp quay $i=1,\ldots,6$:
+\begin{align}
+\vect r_i&=\R_{i-1}\vect o_i,&
+\vect p_i&=\vect p_{i-1}+\vect r_i,&
+\vect z_i&=\R_{i-1}\vect s_i,\\
+\vect a_i&=\vect a_{i-1}+\vect\alpha_{i-1}\times\vect r_i
+ +\vect\omega_{i-1}\times(\vect\omega_{i-1}\times\vect r_i),\\
+\vect\alpha_i&=\vect\alpha_{i-1}+\vect z_i\ddot q_i
+ +\vect\omega_{i-1}\times(\vect z_i\dot q_i),\\
+\vect\omega_i&=\vect\omega_{i-1}+\vect z_i\dot q_i,\qquad
+\R_i=\R_{i-1}\exp([\vect s_i]_\times q_i).
+\end{align}
+$[\vect s]_\times\vect v=\vect s\times\vect v$; phép mũ được tính bằng công
+thức Rodrigues trong mã. Vectơ $\vect z_i$ ở mục này chỉ \emph{trục khớp},
+không nhất thiết trùng trục $+z$ của hệ khâu như $\vect z_3$ trong mục IK.
+Đặt $\vect r_{ci}=\R_i\vect c_i$, $\mathbf I_i^0=\R_i\mathbf I_i\R_i^T$:
+\begin{align}
+\vect a_{ci}&=\vect a_i+\vect\alpha_i\times\vect r_{ci}
+ +\vect\omega_i\times(\vect\omega_i\times\vect r_{ci}),\\
+\vect F_i&=m_i\vect a_{ci},\qquad
+\vect N_i=\mathbf I_i^0\vect\alpha_i+
+\vect\omega_i\times(\mathbf I_i^0\vect\omega_i).
+\end{align}
+
+\subsection{Lượt lùi: lực, mômen và mômen khớp}
+Khởi tạo lực và mômen từ phía sau khâu cuối bằng không. Với $i=6,\ldots,1$,
+\begin{align}
+\vect f_i&=\vect F_i+\vect f_{i+1},\\
+\vect n_i&=\vect N_i+\vect r_{ci}\times\vect F_i+\vect n_{i+1}
+ +(\vect p_{i+1}-\vect p_i)\times\vect f_{i+1},\\
+\tau_i^{\rm rigid}&=\vect z_i^T\vect n_i,\qquad
+\tau_i=\tau_i^{\rm rigid}+A_{ii}\ddot q_i+B_{ii}\dot q_i.
+\end{align}
+Ở $i=6$, bỏ số hạng có $\vect p_7$. Do mọi đại lượng cùng hệ đế, lượt lùi
+không cần nhân thêm phép quay giữa hai khâu. Chi phí đệ quy tuyến tính theo
+số khâu khi mỗi khâu có lượng dữ liệu cố định.
+
+\begin{algorithm}[htbp]
+\caption{Động lực học ngược Newton--Euler của mô hình hiện tại}
+\begin{algorithmic}[1]
+\Require $\q,\dot\q,\ddot\q$; thông số khớp, khâu, tải; $\vect g_0,\mathbf A,\mathbf B$
+\Ensure Mômen $\vect\tau$ theo chiều khớp URDF
+\State Tiền xử lý tải cố định: gộp $m_i,\vect c_i,\mathbf I_i$
+\State Khởi tạo trạng thái đế, đặc biệt $\vect a_0=-\vect g_0$
+\For{$i=1,\ldots,6$}
+ \State Tính $\vect p_i,\vect z_i,\R_i,\vect\omega_i,\vect\alpha_i,\vect a_i$
+ \State Tính $\vect a_{ci},\vect F_i,\vect N_i$; lưu dữ liệu cho lượt lùi
+\EndFor
+\State $\vect f_7\gets\vect0$, $\vect n_7\gets\vect0$
+\For{$i=6,\ldots,1$}
+ \State Cộng lực và mômen của khâu cùng phần chuỗi phía sau
+ \State $\tau_i\gets\vect z_i^T\vect n_i+A_{ii}\ddot q_i+B_{ii}\dot q_i$
+\EndFor
+\State \Return $\vect\tau$
+\end{algorithmic}
+\end{algorithm}
+Nếu lực ngoài tác dụng \emph{lên robot} tại TCP là
+$\vect W_{\rm ext}=[\vect F^T\ \vect N^T]^T$, cùng hệ biểu diễn với Jacobi
+$\mathbf J$, mômen dẫn động cần thiết là
+\begin{equation}
+\vect\tau_{\rm act}=\vect\tau-\mathbf J^T\vect W_{\rm ext}.
+\end{equation}
+Đây là mở rộng của phương trình; \file{NewtonEuler.tau()} hiện không nhận
+đầu vào ngoại lực và phép đối chiếu ở tài liệu không sử dụng ngoại lực.
+
+\section{Đối chiếu giải tích bằng mô hình Lagrange}
+Với mỗi vật $b$, Jacobi vận tốc COM và vận tốc góc có cột
+\begin{equation}
+ \mathbf J_{v,b}^{(:,j)}=\vect z_j\times(\vect p_{c,b}-\vect p_j),\qquad
+ \mathbf J_{\omega,b}^{(:,j)}=\vect z_j
+\end{equation}
+nếu khớp $j$ là tổ tiên của vật; các cột còn lại bằng không. Động năng và
+thế năng dẫn đến
+\begin{align}
+\mathbf M&=\sum_b\left(m_b\mathbf J_{v,b}^T\mathbf J_{v,b}
+ +\mathbf J_{\omega,b}^T\mathbf I_b^0\mathbf J_{\omega,b}\right),\\
+U&=-\sum_bm_b\vect g_0^T\vect p_{c,b},\qquad
+\vect g=\frac{\partial U}{\partial\q}
+       =-\sum_bm_b\mathbf J_{v,b}^T\vect g_0,\\
+\Gamma_{ijk}&=\frac12\left(\frac{\partial M_{ij}}{\partial q_k}
+ +\frac{\partial M_{ik}}{\partial q_j}-\frac{\partial M_{jk}}{\partial q_i}\right),\\
+ C_{ij}&=\sum_k\Gamma_{ijk}\dot q_k,\qquad
+ c_i=\sum_{j,k}\Gamma_{ijk}\dot q_j\dot q_k.
+\end{align}
+Môđun Lagrange lấy đạo hàm tích của phép quay, Jacobi và tensor quán tính;
+không lấy sai phân hữu hạn để tạo $\partial\mathbf M/\partial q_k$ trong
+phép tính chính. Tensor \file{dM[k,i,j]} lưu đạo hàm $\partial M_{ij}/\partial q_k$.
+Cộng các hạng theo \eqref{eq:dyn} cho kết quả có thể đối chiếu với
+Newton--Euler. Ma trận $\mathbf C$ không duy nhất theo mọi quy ước, nên
+đại lượng cần so sánh là $\vect c=\mathbf C\dot\q$ hoặc tổng mômen.
+
+Lagrange thuận tiện khi cần xem riêng $\mathbf M,\mathbf C,\vect g$ và đóng
+góp từng khâu. Newton--Euler thuận tiện khi chỉ cần tổng mômen ở mỗi trạng
+thái. Sự trùng khớp giữa hai mã độc lập hỗ trợ kiểm tra dấu, hệ tọa độ và
+phép cộng tải, nhưng cả hai vẫn dùng chung thông số vật lý đầu vào.
+
+\section{So sánh với IK trong MoveIt 2}
+\subsection{Cơ chế lặp số và phép giải đại số tuyến tính của KDL}
+Từ trạng thái thử $\q_k$, tuyến tính hóa sai lệch tư thế:
+\begin{equation}\label{eq:kdl}
+\mathbf J(\q_k)\Delta\q\simeq\vect e_k,\qquad
+\vect e_k=\begin{bmatrix}\vect p_d-\vect p(\q_k)\\
+\operatorname{Log}(\R_d\R(\q_k)^T)^\vee\end{bmatrix}.
+\end{equation}
+Đây là cách biểu diễn toán học của sai lệch vị trí và góc trong cùng hệ
+đế. Khi không đặt trọng số, bước hiệu chỉnh cơ bản là
+$\Delta\q=\mathbf J^+\vect e_k$, với
+\begin{equation}
+ \mathbf J=\mathbf U\bm\Sigma\mathbf V^T,\qquad
+ \mathbf J^+=\mathbf V\bm\Sigma^+\mathbf U^T.
+\end{equation}
+Ký hiệu $+$ là giả nghịch đảo SVD với xử lý các giá trị suy biến nhỏ.
+Với các ma trận trọng số chéo $\mathbf W_x,\mathbf W_q$, biểu thức tương
+ứng trong mã SVD tham chiếu là
+\begin{equation}
+ \widetilde{\mathbf J}=\mathbf W_x\mathbf J\mathbf W_q,\qquad
+ \Delta\q=\mathbf W_q\widetilde{\mathbf J}^{+}\mathbf W_x\vect e_k.
+\end{equation}
+Bản KDL plugin tham chiếu 2.12.4 cập nhật góc từng bước, cắt bước theo giới
+hạn, giảm bước khi sai số tăng và có thể thử seed khác
+\cite{kdl-source,kdl-svd}. Các phương trình trên giải thích cơ chế cục bộ;
+không thay thế toàn bộ logic plugin bằng một phép $\mathbf J^{-1}$ duy nhất.
+Phiên bản mã tham chiếu cũng không tự chứng minh phiên bản nhị phân đã sinh
+CSV nếu thiếu log build.
+
+\subsection{So sánh theo tiêu chí sử dụng}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}p{0.19\textwidth}YY@{}}\toprule
+Tiêu chí & IK bán giải tích hiện tại & MoveIt 2/KDL của dự án\\\midrule
+Cách giải & Công thức hình học theo nhánh; quét và giải một ẩn $q_6$. & Lặp tuyến tính hóa tư thế; bước khớp qua SVD.\\
+Đầu vào phụ & Kích thước SR5 được mã hóa trực tiếp; tham chiếu để chọn nhánh. & Chuỗi robot, seed, giới hạn và tham số dừng.\\
+Nhiều nghiệm & Sinh tập nghiệm tìm thấy trên bốn nhánh; chưa bảo đảm đầy đủ. & Mỗi lời gọi tìm một nghiệm được chấp nhận; phụ thuộc seed.\\
+Giới hạn, va chạm & Cần bổ sung bộ lọc bắt buộc trước khi sử dụng. & Mã gọi có callback kiểm tra giới hạn và va chạm.\\
+Liên tục quỹ đạo & Chọn gần trạng thái trước; cần xử lý đổi nhánh. & Dùng trạng thái trước làm seed; mã dự án chặn bước nhảy lớn.\\
+Đổi cấu trúc robot & Cần suy ra và sửa công thức. & Dựng chuỗi từ mô tả robot, phù hợp nhiều chuỗi nối tiếp.\\
+\bottomrule\end{tabularx}\end{center}
+Trong mã hàn, các điểm sau điểm đầu được gọi với timeout $0.05$ s; điểm đầu
+có các lần thử $0.25$ s. Đây là tham số giới hạn thời gian, \textbf{không phải
+thời gian thực thi trung bình đã đo}. Script đối chiếu Python đọc kết quả
+KDL từ CSV, không gọi lại MoveIt 2 và không đo thời gian KDL.
+
+Nếu cần so sánh với một plugin mang tính giải tích/đại số trong MoveIt 2,
+đối tượng phù hợp là \emph{IKFast}. IKFast phân tích cấu trúc động học và
+sinh mã C++ tìm nghiệm; nó là plugin khác với KDL \cite{ikfast}.
+Dự án hiện không cấu hình IKFast, vì vậy tài liệu không gán số liệu KDL
+cho IKFast, cũng không khẳng định đã tạo được bộ IKFast cho SR5.
+
+\section{So sánh với động lực học MuJoCo}
+\subsection{Cùng phương trình cơ học, khác tổ chức tính toán}
+MuJoCo dùng RNE cho lực thiên lệch và CRB cho ma trận quán tính
+\cite{mujoco-computation}. Do đó so sánh này là so sánh các triển khai cơ
+học, không phải ``công thức đúng'' đối lập với một phép mô phỏng tùy ý.
+Trong trường hợp liên tục đang xét, đối chiếu các trường MuJoCo cho
+\begin{align}\label{eq:mj}
+ \mathbf M_{\rm MJ}&\leftrightarrow\mathbf M+\mathbf A,\\
+ \vect q_{\rm bias}&\leftrightarrow\mathbf C\dot\q+\vect g,\qquad
+ \vect q_{\rm passive}\leftrightarrow-\mathbf B\dot\q,\\
+ \vect q_{\rm inverse}&=\mathbf M_{\rm MJ}\ddot\q+
+ \vect q_{\rm bias}-\vect q_{\rm passive}-\vect q_{\rm constraint}.
+\end{align}
+Khi tắt ràng buộc và chỉ có cản nhớt thụ động, biểu thức cuối khớp
+\eqref{eq:dyn}. \file{mj_inverse} nhận trạng thái và gia tốc;
+\file{qfrc_inverse} là lực suy rộng cần thiết, không phải trực tiếp lệnh
+\file{ctrl} của servo \cite{mujoco-api}. Muốn chuyển thành lệnh điều khiển
+còn cần mô hình actuator và truyền động.
+
+\subsection{Quy trình đối chiếu cùng điều kiện}
+\begin{enumerate}
+\item Nạp cùng dữ liệu hình học, khối lượng, COM, tensor, tải và trọng lực.
+Giữ nguyên tensor gốc cho bộ giải độc lập; không âm thầm thay bằng tensor
+MuJoCo để làm nhỏ sai số.
+\item Nạp riêng mô hình \file{bare.xml}, \file{torch.xml} hoặc
+\file{camera.xml}; bật cờ \file{mjDSBL_CONSTRAINT} trong phép kiểm chứng.
+\item Gán cùng $\q,\dot\q,\ddot\q$ vào \file{qpos}, \file{qvel},
+\file{qacc}; gọi \file{mj_inverse}, so sánh \file{qfrc_inverse} với mômen
+Newton--Euler và Lagrange.
+\item Dùng sai số $e_\tau=\max_i|\tau_i^{\rm NE}-\tau_i^{\rm MJ}|$.
+Tách sai số mô hình, tensor sau biên dịch và sai số số học nếu kết quả không trùng.
+\end{enumerate}
+Các trạng thái ngẫu nhiên có thể nằm ngoài giới hạn cơ khí vì mục đích là
+kiểm tra phương trình khi ràng buộc bị tắt. Bộ kiểm tra này không đánh giá
+va chạm, lực tiếp xúc, chất lượng bộ điều khiển hoặc độ chính xác của tích
+phân quỹ đạo theo thời gian.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}p{0.18\textwidth}YYY@{}}\toprule
+Tiêu chí & Newton--Euler riêng & Lagrange riêng & MuJoCo\\\midrule
+Kết quả chính & Tổng mômen từ hai lượt đệ quy. & $\mathbf M,\mathbf C,\vect g$ và tổng mômen. & Lực nghịch; động lực học thuận và mô phỏng.\\
+Lợi ích & Dễ kiểm tra cân bằng lực/mômen từng khâu. & Dễ phân tích từng hạng và đạo hàm. & Triển khai biên dịch, hỗ trợ mô hình và ràng buộc tổng quát.\\
+Phạm vi mã so sánh & Đế cố định, sáu khớp, không ngoại lực. & Mô hình tương ứng, cùng thông số. & Bản kiểm chứng đã tắt ràng buộc.\\
+Nguồn khác biệt & Quy ước trục, COM, tải, tensor. & Chỉ số đạo hàm và dấu trọng lực. & Dữ liệu biên dịch, phiên bản, lực thụ động/ràng buộc.\\
+\bottomrule\end{tabularx}\end{center}
+
+\section{Kết quả định lượng và cách diễn giải}
+\subsection{Thiết kế phép kiểm chứng và nguồn số liệu}
+Bảng trong mục này dùng lần chạy kiểm chứng ngày 08/12/2026 với Python
+3.12.3, NumPy 1.26.4, SciPy 1.11.4 và \textbf{MuJoCo 3.12.0}, được lưu ở
+\file{verification.json}. Mã nguồn robot không bị thay đổi khi biên soạn.
+
+IK sử dụng 882 tư thế đích và 882 nghiệm KDL đã lưu của quỹ đạo phôi T.
+Script kiểm tra số dòng và thời gian tương ứng trước khi ghép cặp. Động lực
+học dùng 201 trạng thái cho mỗi cấu hình, tổng 603 trạng thái: một trạng
+thái mẫu cố định và 200 trạng thái giả ngẫu nhiên. Bộ sinh
+\file{default_rng(0)} được khởi tạo một lần, dùng liên tiếp theo thứ tự
+trần, mỏ hàn, camera; các bộ ngẫu nhiên của ba tải vì vậy không giống hệt nhau.
+Miền lấy mẫu là
+\begin{equation}
+q_i\sim\mathcal U(-2.5,2.5)\ \mathrm{rad},\qquad
+\dot q_i\sim\mathcal U(-2,2)\ \mathrm{rad/s},\qquad
+\ddot q_i\sim\mathcal U(-5,5)\ \mathrm{rad/s^2}.
+\end{equation}
+Đây là cùng thiết kế lấy mẫu của script đối chiếu gốc. Thời gian chỉ tính
+phần gọi bộ giải đã khởi tạo; không tính nạp mô hình và không đo một vòng
+điều khiển hoặc cả quá trình lập kế hoạch.
+
+\subsection{Kết quả IK: bán giải tích so với nghiệm KDL đã lưu}
+Các chỉ tiêu sai số được xác định bởi
+\begin{align}
+ e_p&=\|\vect p(\q)-\vect p_d\|_2,\\
+ e_R&=\left\|\operatorname{Log}\bigl(\R(\q)^T\R_d\bigr)^\vee\right\|_2,\\
+ e_q&=\|\q_{\rm semi}-\q_{\rm KDL}\|_\infty,
+\end{align}
+sau khi chọn đại diện góc gần nghiệm KDL. Kết quả:
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}Yrr@{}}\toprule
+Chỉ tiêu & Bán giải tích & KDL đã lưu\\\midrule
+Số tư thế đối chiếu & 882 & 882\\
+Số nghiệm hình học tìm thấy mỗi tư thế & 8 & Một nghiệm lưu\\
+Sai số vị trí lớn nhất (mm) & $6.822\times10^{-13}$ & $9.993\times10^{-3}$\\
+Sai số hướng lớn nhất (độ) & $7.630\times10^{-14}$ & $4.603\times10^{-5}$\\
+Thời gian trung bình lần gọi (ms) & $54.140$ & Chưa đo lại\\\bottomrule
+\end{tabularx}\end{center}
+Sai lệch khớp lớn nhất giữa hai nghiệm cùng nhánh là
+$e_q^{\max}=0.003406^\circ$. Tất cả 882 nghiệm bán giải tích \emph{được chọn}
+đều nằm trong giới hạn của bảng robot; không suy ra rằng mọi nghiệm trong
+tập tám nghiệm đều hợp lệ. Phép kiểm chứng này không kiểm tra lại va chạm
+của nghiệm bán giải tích.
+
+Sai số vị trí cỡ $10^{-13}$ mm là sai số số học của FK trên mô hình lý
+thuyết, không phải độ chính xác cơ khí của robot. KDL có thể dừng khi đạt
+dung sai nên sai số dư lớn hơn không đồng nghĩa với lỗi thuật toán. Không
+thể kết luận bộ giải nào nhanh hơn từ $54.140$ ms của Python và timeout
+$50$ ms của MoveIt, vì một số là thời gian đo, một số là tham số cấu hình.
+
+\subsection{Kết quả động lực học với thông số quán tính gốc}
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Cấu hình & Số trạng thái & NE--MuJoCo (N\,m) & NE--Lagrange (N\,m)\\\midrule
+Robot trần & 201 & $6.000\times10^{-7}$ & $1.421\times10^{-14}$\\
+Mỏ hàn & 201 & $5.814\times10^{-7}$ & $2.132\times10^{-14}$\\
+Camera và gá & 201 & $6.096\times10^{-7}$ & $2.842\times10^{-14}$\\\bottomrule
+\end{tabular}\end{center}
+Các giá trị trên là cực đại theo khớp và trạng thái, không phải sai số trung
+bình. Newton--Euler và Lagrange thống nhất gần mức số học. So với MuJoCo
+3.12.0, sai số lớn nhất toàn bộ phép thử là khoảng
+$6.10\times10^{-7}$ N\,m với tensor gốc.
+
+Để xác định nguồn chênh lệch, một phép chẩn đoán riêng tái dựng tensor trong
+hệ khâu từ \file{body_iquat} và \file{body_inertia} của mô hình đã biên dịch.
+Chênh lệch phần tử tensor lớn nhất là $1.0402\times10^{-7}$ kg\,m$^2$ ở
+khâu 2. Khi chỉ thay tensor của một \emph{bản sao} mô hình Lagrange bằng
+tensor đã biên dịch, sai số mômen trên đúng các trạng thái đó giảm còn
+$2.842\times10^{-14}$, $2.842\times10^{-14}$ và
+$4.263\times10^{-14}$ N\,m, tương ứng ba tải. Kết quả này hỗ trợ xác định
+sự chuyển đổi tensor là nguồn chính của chênh lệch trong lần chạy hiện
+tại. Dữ liệu gốc và bảng kiểm chứng chính vẫn được giữ nguyên.
+
+\subsection{Thời gian thực thi quan sát được}
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Cấu hình & Newton--Euler ($\mu$s) & Lagrange ($\mu$s) & MuJoCo ($\mu$s)\\\midrule
+Robot trần & 705.246 & 1589.247 & 3.178\\
+Mỏ hàn & 699.918 & 1876.536 & 2.887\\
+Camera và gá & 703.573 & 2185.845 & 3.081\\\bottomrule
+\end{tabular}\end{center}
+Các giá trị là trung bình của 201 lần gọi mỗi cấu hình trong một lượt chạy,
+không có phân tích nhiều lượt hay phân vị thời gian. Mã Newton--Euler và
+Lagrange chạy Python/NumPy, trong khi lời gọi Python của MuJoCo vào lõi
+biên dịch. Vì vậy kết quả phản ánh cả triển khai, ngôn ngữ và môi trường;
+không dùng bảng này làm chứng minh về tốc độ của mọi thuật toán cùng họ.
+
+\subsection{Ví dụ mômen tại một trạng thái cụ thể}
+Trạng thái mẫu có chuyển động, không phải chỉ cân bằng trọng lực:
+\begin{align}
+\q&=[0,30,-60,0,-90,0]^T\quad(\text{độ}),\\
+\dot\q&=[0.20,-0.15,0.10,0.25,-0.20,0.30]^T\quad(\mathrm{rad/s}),\\
+\ddot\q&=[0.30,-0.20,0.15,-0.10,0.25,-0.30]^T\quad(\mathrm{rad/s^2}).
+\end{align}
+Với mỏ hàn $0.35$ kg, Newton--Euler cho
+\begin{equation}
+\vect\tau=\begin{bmatrix}
+0.604537\\-38.870382\\18.276870\\3.713413\\-0.050999\\0.056674
+\end{bmatrix}\ \mathrm{N\,m}.
+\end{equation}
+Mômen đã bao gồm quán tính bổ sung và cản nhớt. Dấu âm phản ánh chiều theo
+trục khớp URDF. Không được suy ra động cơ đủ tải chỉ từ giá trị mẫu này;
+việc chọn động cơ còn cần toàn bộ quỹ đạo, mômen cực đại, mômen hiệu dụng
+và đặc tính truyền động.
+
+\subsection{Phân biệt với kết quả cũ trong dự án}
+Tệp gốc \file{sr5_analytic/ket_qua.json} ghi sai số NE--MuJoCo lớn nhất
+$5.684\times10^{-14}$, $2.842\times10^{-14}$ và $7.105\times10^{-14}$ N\,m;
+thời gian IK trung bình $67.284$ ms. README đi kèm ghi phiên bản MuJoCo
+4.1.0, nhưng chính JSON cũ không lưu trường phiên bản. Tài liệu giữ những
+con số đó như \emph{kết quả đã lưu}, không coi chúng là kết quả tái chạy
+bằng MuJoCo 3.12.0. Lần chạy mới có lưu phiên bản và mã băm đầu vào để giúp
+truy xuất về sau. Không trộn số liệu hai môi trường thành một bảng duy nhất.
+
+
+\section{Ứng dụng trong quy trình tính toán của đề tài}
+Quy trình đề xuất là: xác định tư thế TCP từ đường hàn; giải IK và chọn
+nhánh liên tục, hợp lệ; tạo quy luật thời gian cho $\q(t)$; tính
+$\dot\q(t),\ddot\q(t)$; sau đó tính mômen bằng Newton--Euler hoặc Lagrange và
+đối chiếu MuJoCo trên cùng trạng thái. Việc lấy đạo hàm hai lần từ một
+chuỗi góc rời rạc cần được phân biệt với gia tốc của quỹ đạo đã được làm
+trơn hoặc của servo thực tế.
+
+Với bộ mã hiện có, IK bán giải tích phù hợp để giải thích cấu trúc nghiệm
+và kiểm tra lời giải KDL. MoveIt 2 đang đảm nhiệm việc lựa chọn nghiệm gắn
+với giới hạn và kiểm tra va chạm trong cảnh hàn. Newton--Euler cung cấp mômen
+theo đệ quy; Lagrange cung cấp cách tách thành phần; MuJoCo là môi trường
+đối chiếu và mở rộng mô phỏng. Sự khớp nhau về số không thay thế việc hiệu
+chuẩn hình học, nhận dạng quán tính, ma sát và thử nghiệm trên robot thật.
+
+\appendix
+\section{Tái tạo tài liệu và số liệu}
+Tài liệu được tách thành \file{main.tex} (khung biên dịch),
+\file{thuat-toan.tex} (nội dung) và \file{ket-qua.tex} (bảng số liệu).
+Để biên dịch trên Overleaf, tải cả ba tệp, chọn \textbf{XeLaTeX} và đặt
+\file{main.tex} làm tệp chính. Có thể đổi font trong phần đầu nếu cần phù
+hợp mẫu đồ án. Để ghép vào báo cáo khác, đưa nội dung hai tệp con vào vị trí
+mong muốn và khai báo các gói, lệnh tắt tương ứng trong phần mở đầu báo cáo.
+
+Từ thư mục gốc dự án, chạy kiểm chứng bằng:
+\begin{quote}\small\ttfamily
+.venv-ros-mujoco/bin/python sr5\_analytic/report/verify\_report.py
+\end{quote}
+Tệp \file{verification.json} lưu phiên bản Python, NumPy, SciPy, MuJoCo,
+kết quả và SHA-256 của đầu vào. Script yêu cầu các môđun và dữ liệu dự án;
+gói LaTeX có thể biên dịch độc lập nhưng không bao gồm toàn bộ robot và
+quỹ đạo. Script không ghi đè \file{sr5_analytic/ket_qua.json}.
+
+\begin{thebibliography}{9}
+\bibitem{local} Dự án Weldcom, mã và dữ liệu cục bộ: \file{sr5_analytic/},
+\file{sr5_dynamics/}, \file{sr5_welding_demo/}; kiểm tra ngày 08/12/2026.
+\bibitem{moveit-config} MoveIt, \emph{Kinematics Configuration}.
+\url{https://moveit.picknik.ai/main/doc/examples/kinematics_configuration/kinematics_configuration_tutorial.html}.
+\bibitem{kdl-source} MoveIt 2, \emph{KDLKinematicsPlugin}, mã nguồn tag 2.12.4.
+\url{https://github.com/moveit/moveit2/blob/2.12.4/moveit_kinematics/kdl_kinematics_plugin/src/kdl_kinematics_plugin.cpp}.
+\bibitem{kdl-svd} MoveIt 2, \emph{ChainIkSolverVelMimicSVD}, mã nguồn tag 2.12.4.
+\url{https://github.com/moveit/moveit2/blob/2.12.4/moveit_kinematics/kdl_kinematics_plugin/src/chainiksolver_vel_mimic_svd.cpp}.
+\bibitem{ikfast} MoveIt, \emph{IKFast Kinematics Solver}.
+\url{https://moveit.picknik.ai/main/doc/examples/ikfast/ikfast_tutorial.html}.
+\bibitem{mujoco-computation} MuJoCo, \emph{Computation}, tài liệu phiên bản 4.1.0.
+\url{https://mujoco.readthedocs.io/en/4.1.0/computation/index.html}.
+\bibitem{mujoco-api} MuJoCo, \emph{API Functions}, mục \file{mj_inverse}.
+\url{https://mujoco.readthedocs.io/en/stable/APIreference/APIfunctions.html}.
+\end{thebibliography}
+
+\end{document}

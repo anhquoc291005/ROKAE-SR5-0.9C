@@ -1,0 +1,13 @@
+THÔNG SỐ CƠ KHÍ ROKAE SR5-5/0.9C
+
+Tài liệu 8 trang, ngày 08/12/2026.
+
+Biên dịch: tải cả gói lên Overleaf, chọn XeLaTeX và tệp chính Thong_so_co_khi_ROKAE_SR5.tex. Giữ thư mục figures/ cùng cấp với tệp .tex.
+
+Bốn bản vẽ trích từ manual chính thức ROKAE: vùng làm việc, tư thế vận chuyển, đế lắp, mặt bích. Mỗi hình có phiên bản PDF vector và PNG. Nguồn, trang và quyền sở hữu được ghi trong tài liệu; không phải bản CAD do đề tài tự thiết kế.
+
+source_manifest.json ghi đường dẫn nguồn và SHA-256; figure_sources.json ghi trang/vùng trích; urdf_joint_parameters.json ghi giá trị khớp từ mô hình hiện tại.
+
+extract_figures.py cần PyMuPDF và manual ở sources/ROKAE_SR5_Hardware_Installation_Manual_EN.pdf để trích lại. Không cần chạy script để biên dịch LaTeX. Kho kèm manual/datasheet trong sources/; nguồn đầy đủ có trong tài liệu và manifest.
+
+Khác biệt chính: hai biến thể ±175° / ±360°; URDF có effort J1–J3 khác giới hạn mômen trong manual. Không sửa cấu hình mô phỏng của dự án.

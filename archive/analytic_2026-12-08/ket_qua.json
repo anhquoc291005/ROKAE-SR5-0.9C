@@ -1,0 +1,66 @@
+{
+ "ik": {
+  "diem": 882,
+  "so_nghiem_min": 8,
+  "so_nghiem_max": 8,
+  "lech_khop_max_do": 0.0034056495367224327,
+  "sai_so_vitri_giaitich_max_mm": 7.68214217005165e-13,
+  "sai_so_vitri_moveit_max_mm": 0.0099928697889441,
+  "sai_so_huong_moveit_max_do": 4.6028853763873205e-05,
+  "thoi_gian_ik_tb_ms": 67.28441334013488
+ },
+ "dyn_bare": {
+  "trang_thai": 201,
+  "tau_mau_NE_Nm": [
+   0.568248,
+   -36.614935,
+   16.883288,
+   3.228871,
+   -0.044629,
+   0.056679
+  ],
+  "sai_so_NE_vs_MuJoCo_max_Nm": 5.684341886080802e-14,
+  "sai_so_NE_vs_Lagrange_max_Nm": 1.4210854715202004e-14,
+  "thoi_gian_us": {
+   "newton_euler": 1163.1934029827817,
+   "lagrange": 2547.0287562206095,
+   "mujoco": 15.088049753073994
+  }
+ },
+ "dyn_torch": {
+  "trang_thai": 201,
+  "tau_mau_NE_Nm": [
+   0.604537,
+   -38.870382,
+   18.27687,
+   3.713413,
+   -0.050999,
+   0.056674
+  ],
+  "sai_so_NE_vs_MuJoCo_max_Nm": 2.842170943040401e-14,
+  "sai_so_NE_vs_Lagrange_max_Nm": 2.1316282072803006e-14,
+  "thoi_gian_us": {
+   "newton_euler": 1109.6522139325489,
+   "lagrange": 2848.879567162143,
+   "mujoco": 14.253124380780692
+  }
+ },
+ "dyn_camera": {
+  "trang_thai": 201,
+  "tau_mau_NE_Nm": [
+   0.691642,
+   -44.027956,
+   21.462653,
+   4.819292,
+   -0.06509,
+   0.053998
+  ],
+  "sai_so_NE_vs_MuJoCo_max_Nm": 7.105427357601002e-14,
+  "sai_so_NE_vs_Lagrange_max_Nm": 2.842170943040401e-14,
+  "thoi_gian_us": {
+   "newton_euler": 1075.3420149274064,
+   "lagrange": 3202.9792487541936,
+   "mujoco": 14.322328359783533
+  }
+ }
+}

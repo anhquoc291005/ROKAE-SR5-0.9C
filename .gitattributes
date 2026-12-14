@@ -1,0 +1,8 @@
+# Preserve published numerical bytes so recorded SHA-256 values stay valid.
+*.csv -text whitespace=cr-at-eol
+*.dxf binary
+comparison/inputs/*.srdf -text whitespace=-blank-at-eol
+*.pdf binary
+*.png binary
+# SVG figures are generated assets; retain their original byte representation.
+*.svg -text -whitespace

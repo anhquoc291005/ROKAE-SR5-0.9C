@@ -1,0 +1,48 @@
+RÀ SOÁT VÀ VIẾT TIẾP ĐỒ ÁN SR5 — 08/12/2026
+
+1. Tài liệu đã đối chiếu
+- Báo cáo đồ án SR5 hiện hành: outputs/bao_cao_sr5_latex/main.tex và các chương con.
+- Báo cáo thuật toán: sr5_analytic/report/main.tex, thuat-toan.tex, ket-qua.tex.
+- Mã IK bán giải tích, Newton–Euler, Lagrange và dữ liệu quỹ đạo phôi T.
+- Báo cáo mẫu Berkeley Humanoid Robot: 2026-02-05_14-36-32_do_an_tkhtck___cdttm_.16.22m.pdf, phần động học Chương 4, đặc biệt trang in 52 và 63.
+
+2. Nhận xét về báo cáo mẫu
+Bố cục mô hình → bảng D–H → FK → vận tốc/Jacobi → IK và ví dụ số có thể tham khảo. Không sử dụng thông số hoặc kết quả robot humanoid cho SR5.
+Trong phạm vi tài liệu mẫu, không thấy chương xây dựng M, C, g và đối chiếu mômen tương đương phần động lực học của SR5; phần đó dựa trên môđun SR5 và tài liệu cơ học chính thức.
+- Trang in 52 (trang PDF 54): mô tả Newton–Raphson là giảm nhanh nhất theo gradient chưa chính xác. Bước Newton giải hệ tuyến tính hóa; không đồng nhất với bước gradient âm hoặc bảo đảm giảm sai số nhanh nhất.
+- Trang in 63 (trang PDF 65): không thể suy ra có nhiều nghiệm chỉ vì tay có năm biến khớp. Tay 5 bậc tự do nói chung không thỏa được một tư thế 6 chiều tùy ý; phải xét những ràng buộc tác vụ độc lập và tính khả thi.
+Việc rà soát này tập trung vào cách lập luận liên quan đến phần viết tiếp, chưa chứng nhận toàn bộ công thức khai triển và mô hình humanoid.
+
+3. Nội dung đã đưa vào đồ án SR5
+- Mục 2.3: mô hình URDF, quy ước dấu góc và biến đổi đầy đủ từ hệ cuối D–H tới TCP.
+- Mục 2.4: giảm IK về q6; giải vai–khuỷu; điều kiện tương thích hướng; Brent; khôi phục cổ tay; chọn nhánh; ví dụ số tại điểm đầu đường hàn; bảng đối chiếu 882 tư thế và quan hệ q(t), qdot(t), qddot(t).
+- Mục 4.3: Newton–Euler đệ quy, gộp tải, lượt tiến/lượt lùi, dấu trọng lực và ngoại lực; cách tách M, c, g để đối chiếu Lagrange.
+- Mục 4.6: bộ kiểm chứng 603 trạng thái, đối chiếu Newton–Euler/Lagrange/MuJoCo, chẩn đoán tensor quán tính và giới hạn kết luận.
+- Bổ sung nguồn tham khảo Modern Robotics và SciPy; giữ các phần Lagrange và đồ thị mômen hiện có.
+
+4. Các điểm đã chuẩn hóa
+IK được gọi là bán giải tích vì còn giải phương trình vô hướng bằng Brent. Lưới đổi dấu không chứng minh đã tìm mọi nghiệm. Tám nghiệm chỉ là số quan sát trên bộ dữ liệu này.
+Góc D–H và URDF khác dấu ở khớp 2, 6. Đổi hướng và độ dời hệ TCP đồng thời khi so sánh FK.
+Newton–Euler/Lagrange là công thức cơ học tính bằng số, không phải toàn bộ biểu thức ký hiệu được khai triển.
+Không trộn bộ 52 trạng thái ban đầu với bộ 201 trạng thái mỗi tải; không áp dụng máy móc ngưỡng cũ 2e-7 N.m cho bộ mới.
+Không coi sai số máy là độ chính xác cơ khí, không coi mômen từ đạo hàm mẫu IK là mômen đo thực tế, không dùng timeout KDL làm thời gian chạy trung bình.
+
+5. Kiểm chứng đã chạy lại
+- 882 tư thế TCP: 8 nghiệm hình học tìm thấy mỗi tư thế; 882 nghiệm được chọn nằm trong giới hạn khớp; sai lệch lớn nhất so với nhánh KDL là 0.00340565 độ.
+- 201 trạng thái cho mỗi cấu hình robot trần, mỏ hàn, camera: tổng 603. Sai số Newton–Euler/Lagrange lớn nhất 2.8422e-14 N.m; Newton–Euler/MuJoCo lớn nhất 6.0956e-7 N.m với tensor gốc.
+- Chẩn đoán dùng tensor MuJoCo đã biên dịch trên bản sao Lagrange: sai số lớn nhất 4.2633e-14 N.m. Không sửa tensor gốc để tạo kết quả này.
+- 100 cấu hình ngẫu nhiên kiểm tra FK D–H/URDF: sai khác vị trí lớn nhất 5.9074e-16 m; chuẩn sai khác ma trận quay 9.5545e-16.
+- Tách M, c, g từ Newton–Euler tại trạng thái mẫu của ba tải: sai khác với Lagrange dưới 1.3e-14 theo từng thành phần.
+Các JSON trong kiem-chung/ lưu chi tiết. Bộ verify_report chỉ đọc CSV KDL đã lưu, không chạy lại MoveIt và không kiểm tra lại va chạm cho nghiệm mới.
+
+6. Giới hạn mã hiện có đã ghi rõ trong đồ án
+Hàm nearest chưa loại bắt buộc nghiệm có khớp không có đại diện 2π hợp lệ; bước nhận nghiệm tại đầu mút lưới của ik cần hoàn thiện; chưa có bảo đảm tìm đủ nghiệm hoặc xử lý mọi điểm suy biến. Mã Newton–Euler hiện giả định các inertial_rpy bằng không như bộ dữ liệu đang dùng.
+Trong lần này không sửa bộ giải robot hoặc bộ điều khiển. Những giới hạn trên được trình bày đúng với trạng thái triển khai.
+
+7. Tệp bàn giao
+main.pdf: 36 trang, gồm bìa và nội dung hiện hành.
+main.tex và chuong/: nguồn đã cập nhật, chọn XeLaTeX trên Overleaf.
+kiem-chung/: kết quả mới; verification.json có SHA-256 của đầu vào.
+Bản repo Do-an-1---ROKAE-SR5-0.9C-/bao_cao được đồng bộ nội dung; giữ lựa chọn không có bìa như bản repo trước đó.
+Đã sao lưu bản trước sửa tại tmp/pdfs/sr5-review-2026-12-08/backup/.
+Đã biên dịch và xem ảnh render toàn bộ PDF; không có tham chiếu chưa xác định hoặc công thức tràn lề. Không commit hoặc push Git.

@@ -1,0 +1,288 @@
+\section{Mô hình URDF dùng cho lời giải bán giải tích}\label{sec:analytic-geometry}
+\subsection{Hệ tọa độ, trục quay và kích thước}
+Phần D--H ở trên phục vụ xây dựng hệ trục và Jacobi. Để đối chiếu trực tiếp với mã tính toán, phần này sử dụng chuỗi biến đổi URDF của cùng robot. Trong toàn bộ phần bán giải tích, góc $q_i$ tuân theo chiều trục trong URDF; đơn vị nội bộ là rad, m, kg, s và
+N\,m. Quan hệ với góc của bảng~\ref{tab:dh} là $\q^{DH}=S\q$, với $S=\operatorname{diag}(1,-1,1,1,1,-1)$. Các góc lệch $\beta$ trong bảng D--H vẫn được giữ nguyên. Các phép quay chủ động là
+\begin{equation}
+\R_z(\theta)=\begin{bmatrix}c&-s&0\\s&c&0\\0&0&1\end{bmatrix},\qquad
+\R_y(\theta)=\begin{bmatrix}c&0&s\\0&1&0\\-s&0&c\end{bmatrix},
+\quad c=\cos\theta,\ s=\sin\theta.
+\end{equation}
+\begin{center}\small
+\begin{tabular}{@{}clcl@{}}\toprule
+Khớp & Độ dời trước phép quay (m) & Trục cục bộ & Giới hạn (rad)\\\midrule
+1 & $(0,0,0.328)$ & $+z$ & $[-6.2832,6.2832]$\\
+2 & $(0,0,0)$ & $+y$ & $[-2.7925,2.618]$\\
+3 & $(0.05,0,0.400)$ & $-y$ & $[-2.9671,2.4435]$\\
+4 & $(-0.05,0,0.400)$ & $+z$ & $[-6.2832,6.2832]$\\
+5 & $(0,0.136,0)$ & $-y$ & $[-6.2832,6.2832]$\\
+6 & $(0,0,0.1035)$ & $+z$ & $[-6.2832,6.2832]$\\\bottomrule
+\end{tabular}\end{center}
+Các góc RPY cố định của sáu khớp trong dữ liệu này đều bằng không. Đặt
+\begin{equation}
+ d_1=0.328,\quad d_w=0.136,\quad d_6=0.1035,\quad d_t=0.18,
+ \quad \vect a=\begin{bmatrix}0.05\\0.400\end{bmatrix},\quad
+ \vect b=\begin{bmatrix}-0.05\\0.400\end{bmatrix}.
+\end{equation}
+TCP mỏ hàn lệch mặt bích $d_t$ theo $+z$. Đây là thông số hình học, khác
+với tọa độ trọng tâm mỏ hàn $0.085$ m dùng trong động lực học.
+
+Để dùng cùng tư thế TCP với bảng D--H, biến đổi cố định từ hệ 6 của bảng
+đó tới hệ TCP mỏ hàn là
+\begin{equation}
+ {}^{6_{DH}}T_{TCP}=\begin{bmatrix}
+ 1&0&0&0\\0&-1&0&0\\0&0&-1&-0.387\\0&0&0&1
+ \end{bmatrix}.
+\end{equation}
+Do đó ${}^0T_{TCP}=T_{DH}(S\q)\,{}^{6_{DH}}T_{TCP}$.
+Độ dời trong ma trận tính bằng mét; phép quay cố định cũng cần được nhân
+vào khi so sánh hướng, không chỉ hiệu chỉnh vị trí TCP. Kiểm tra độc lập
+trên 100 cấu hình cho sai khác vị trí dưới $6\times10^{-16}$ m và sai khác
+chuẩn Frobenius của ma trận quay dưới $10^{-15}$ giữa hai cách lập FK.
+
+\subsection{Động học thuận làm chuẩn kiểm tra}
+Gọi $\R_i$ là hướng của khâu sau khớp $i$ trong hệ đế. Khi đó
+\begin{align}
+\R_1&=\R_z(q_1), & \R_2&=\R_1\R_y(q_2), & \R_3&=\R_2\R_y(-q_3),\\
+\R_4&=\R_3\R_z(q_4), & \R_5&=\R_4\R_y(-q_5), & \R_6&=\R_5\R_z(q_6).
+\end{align}
+Với $\vect A=(0.05,0,0.400)^T$, $\vect B=(-0.05,0,0.400)^T$,
+\begin{equation}\label{eq:analytic-fk}
+\vect p=\begin{bmatrix}0\\0\\d_1\end{bmatrix}
+ +\R_2\vect A+\R_3\vect B+\R_4\begin{bmatrix}0\\d_w\\0\end{bmatrix}
+ +\R_5\begin{bmatrix}0\\0\\d_6\end{bmatrix}
+ +\R_6\begin{bmatrix}0\\0\\d_t\end{bmatrix},\qquad \R=\R_6.
+\end{equation}
+Công thức này được sử dụng lại để kiểm tra từng nghiệm IK; do đó sai số FK
+rất nhỏ trước hết thể hiện tính nhất quán nội bộ của mô hình.
+
+\input{chuong/fk-jacobian-errors}
+
+\section{Động học ngược bằng phương pháp bán giải tích}\label{sec:analytic-ik}
+Trình tự lập bài toán (cấu trúc, hệ trục, FK làm chuẩn, suy ra công thức IK, ví dụ số rồi bảng kiểm chứng) tham khảo cách trình bày của chương động học trong đồ án~\cite{humanoid}; toàn bộ thông số và kết quả dưới đây là của SR5. Phương pháp này tính phần lớn góc bằng công thức hình học, sau đó giải một phương trình vô hướng bằng Brent. Vì còn bước tìm nghiệm số, thuật ngữ sử dụng là \emph{bán giải tích}, khác với lời giải đóng hoàn toàn và khác bộ giải lặp KDL đã trình bày ở trên.
+
+\subsection{Giảm bài toán xuống một biến cổ tay}
+Viết $\R_d=[\vect x_6\ \vect y_6\ \vect z_6]$. Vì phép quay khớp 6 không
+đổi trục $z$, vị trí tâm khớp 5 được suy ra ngay:
+\begin{equation}\label{eq:analytic-o5}
+ \vect O_5=\vect p_d-(d_t+d_6)\vect z_6.
+\end{equation}
+Chọn $u=q_6$. Hướng $+y$ của hệ khâu 5 cũng là hướng $+y$ của khâu 4:
+\begin{equation}\label{eq:analytic-y5}
+ \vect y_5(u)=\R_d\R_z(-u)\vect e_y
+ =\sin u\,\vect x_6+\cos u\,\vect y_6,
+ \qquad \vect O_4(u)=\vect O_5-d_w\vect y_5(u).
+\end{equation}
+Lưu ý trục quay vật lý khớp 5 là $-\vect y_5$. Cổ tay có độ lệch $d_w$ nên
+không áp dụng trực tiếp phép tách vị trí--hướng của cổ tay cầu. Điều này
+\emph{không chứng minh rằng mọi biểu diễn giải tích hoặc đại số khác đều
+không tồn tại}; nó chỉ giải thích lựa chọn giảm về một ẩn trong mã hiện tại.
+
+\subsection{Giải ba khớp đầu bằng hình học phẳng}
+Với $\vect v=\vect O_4-(0,0,d_1)^T$ và nhánh vai $s_1\in\{+1,-1\}$,
+\begin{equation}
+q_1=\atan(v_y,v_x)+\begin{cases}0,&s_1=+1,\\\pi,&s_1=-1,\end{cases}
+\qquad v_x'=s_1\sqrt{v_x^2+v_y^2},\quad v_z'=v_z.
+\end{equation}
+Phép quay trong mặt phẳng $(x,z)$ có ma trận
+$\mathcal R(t)=\left[\begin{smallmatrix}\cos t&\sin t\\-\sin t&\cos t\end{smallmatrix}\right]$.
+Đặt $t=-q_3$, khi đó
+\begin{equation}
+ \begin{bmatrix}v_x'\\v_z'\end{bmatrix}
+ =\mathcal R(q_2)\bigl(\vect a+\mathcal R(t)\vect b\bigr).
+\end{equation}
+Bình phương độ dài loại $q_2$ và cho
+\begin{align}
+ k&=\frac{(v_x')^2+(v_z')^2-\|\vect a\|^2-\|\vect b\|^2}{2},\\
+ c_A&=\vect a^T\vect b=0.1575,\qquad
+ c_B=a_xb_z-a_zb_x=0.0400,\\
+ c_A\cos t+c_B\sin t&=k,\qquad
+ \rho=\sqrt{c_A^2+c_B^2}=0.1625\quad(\mathrm{m^2}).
+\end{align}
+Nếu $|k|>\rho$, nhánh tại giá trị $u$ đang xét không đạt được tâm khớp 4.
+Nếu $|k|\leq\rho$, với nhánh khuỷu $s_3\in\{+1,-1\}$:
+\begin{align}\label{eq:analytic-arm}
+ t&=\atan(c_B,c_A)+s_3\arccos(k/\rho),& q_3&=-t,\\
+ \vect w&=\vect a+\mathcal R(t)\vect b,&
+ q_2&=\atan(v_x',v_z')-\atan(w_x,w_z).
+\end{align}
+Có bốn tổ hợp vai--khuỷu cho mỗi giá trị $u$; chúng có thể trùng nhau hoặc
+suy biến ở biên miền làm việc. Trên trục đế $v_x=v_y=0$, công thức
+$\atan(v_y,v_x)$ không xác định duy nhất nhánh vai về mặt hình học.
+
+\subsection{Phương trình tương thích hướng và khôi phục cổ tay}
+Từ ba góc đã tính, lập $\R_3=\R_z(q_1)\R_y(q_2-q_3)$ và
+$\vect z_3=\R_3\vect e_z$. Do $\vect y_5=\R_3\R_z(q_4)\vect e_y$,
+điều kiện còn lại là
+\begin{equation}\label{eq:analytic-root}
+ f_{s_1,s_3}(u)=\vect z_3(u)^T\vect y_5(u)=0.
+\end{equation}
+Mã chia $[-\pi,\pi]$ thành $N_g=720$ khoảng, đánh giá bốn nhánh, tìm các
+khoảng đổi dấu rồi dùng Brent với \file{xtol=1e-14}. Thuật toán Brent kết
+hợp nội suy và chia đôi trong một khoảng kẹp nghiệm; điều kiện sử dụng là
+hàm liên tục, xác định trong khoảng xét~\cite{scipy-brent}.
+
+Với một nghiệm $u^*$, đặt
+\begin{equation}
+ \mathbf H=\R_3^T\R_d\R_z(-u^*)=\R_z(q_4)\R_y(-q_5).
+\end{equation}
+Các phần tử ma trận được đánh số từ 1 trong tài liệu:
+\begin{align}
+ q_4&=\atan(-H_{12},H_{22}),\\
+ \mathbf K&=\R_z(-q_4)\mathbf H,\qquad
+ q_5=\atan(-K_{13},K_{33}),\qquad q_6=u^*.
+\end{align}
+Chuẩn hóa nghiệm bằng $\wrap(\theta)=(\theta+\pi)\bmod 2\pi-\pi$.
+Nghiệm được giữ nếu tái tạo FK đạt ngưỡng và chưa trùng nghiệm khác theo
+khoảng cách góc modulo $2\pi$.
+
+\begin{algorithm}[htbp]
+\caption{Tạo tập nghiệm IK theo cách giảm một ẩn}
+\begin{algorithmic}[1]
+\Require $\R_d,\vect p_d$; kích thước robot; lưới $u_0,\ldots,u_{N_g}$
+\Ensure Tập nghiệm hình học tìm được $\mathcal S$
+\State $\mathcal S\gets\varnothing$; tính $\vect O_5$ theo \eqref{eq:analytic-o5}
+\For{$(s_1,s_3)\in\{+1,-1\}^2$}
+  \State Đánh giá $f_{s_1,s_3}(u_j)$ ở các điểm có nhánh hình học hợp lệ
+  \For{mỗi khoảng kẹp nghiệm hợp lệ}
+    \State Tìm $u^*$ bằng Brent, hoặc nhận điểm đầu mút có $f=0$
+    \State Tính nhánh vai $q_1$ và cặp $(q_2,q_3)$; khôi phục $q_4,q_5,q_6$
+    \State Chuẩn hóa góc; tính lại $(\R(\q),\vect p(\q))$
+    \If{đạt dung sai FK và khác các nghiệm đã lưu}
+      \State $\mathcal S\gets\mathcal S\cup\{\q\}$
+    \EndIf
+  \EndFor
+\EndFor
+\State \Return $\mathcal S$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Lựa chọn nhánh nghiệm và phạm vi áp dụng}
+Đối với quỹ đạo, ưu tiên nghiệm gần trạng thái trước đó $\q_{\rm ref}$ và bắt buộc
+nằm trong giới hạn khớp:
+\begin{equation}\label{eq:analytic-select}
+ \q^*=\arg\min_{\q\in\mathcal S,\ \vect k\in\mathbb Z^6}
+ \|\q+2\pi\vect k-\q_{\rm ref}\|_\infty,
+ \quad \q_{\min}\leq\q+2\pi\vect k\leq\q_{\max}.
+\end{equation}
+Hàm \file{nearest()} của bộ tính ngày 09/12/2026 xét với từng khớp mọi số
+nguyên $k_i$ thỏa giới hạn, chọn đại diện gần tham chiếu nhất; nếu một khớp
+không có đại diện hợp lệ thì loại cả nghiệm. Ở điểm đầu của đường hàn, bộ
+bán giải tích và KDL dùng chung một seed cố định làm $\q_{\rm ref}$. Từ điểm
+thứ hai, mỗi bộ giải dùng nghiệm trước \emph{của chính nó}; bộ bán giải tích
+không lấy nghiệm KDL tại từng điểm để chọn nhánh. Nhờ đó hai chuỗi nghiệm
+được theo dõi độc lập trên cùng đường TCP.
+
+Các điểm sau cần được nêu đúng khi sử dụng kết quả:
+\begin{enumerate}
+\item Quét đổi dấu có thể bỏ sót nghiệm tiếp xúc trục hoành, hai nghiệm nằm
+trong một ô, hoặc nghiệm ở miền khả thi quá hẹp. Vì vậy không thể khẳng định
+đã tìm \emph{mọi nghiệm} chỉ từ lưới 720 khoảng; số tám nghiệm quan sát được
+trên bộ dữ liệu đã thử không phải định lý chung cho mọi tư thế SR5.
+\item Một giá trị đầu mút được nhận làm nghiệm khi $|f|\leq10^{-12}$, xét
+riêng cả đầu trái và đầu phải của ô lưới; ô có nhánh hình học không xác định
+bị bỏ qua trước khi gọi Brent. Các trường hợp $q_6=0^\circ,15^\circ,\pm180^\circ$
+(nằm đúng trên nút lưới) và một tư thế ngoài tầm với đã được thử riêng.
+\item Nghiệm được chấp nhận khi FK tự lập cho $\|\vect p-\vect p_d\|<10^{-9}$ m
+và $\|\R-\R_d\|_F<10^{-9}$. Đây là ngưỡng chấp nhận; sai số đo được nhỏ hơn nhiều.
+\item Bộ bán giải tích đã lọc giới hạn khớp nhưng \emph{chưa kiểm tra va chạm}.
+\end{enumerate}
+Để đưa vào điều khiển quỹ đạo, cần bổ sung kiểm tra va chạm, kiểm soát bước
+nhảy góc và xử lý miền suy biến. Các yêu cầu này không thay đổi các công
+thức hình học ở trên.
+
+\subsection{Ví dụ tính tại điểm đầu của đường hàn phôi T}
+Dùng tư thế TCP đầu tiên trong dữ liệu mục tiêu, với vị trí tính bằng mét:
+\begin{equation}
+ \vect p_d=\begin{bmatrix}0.49489514\\-0.05870000\\0.30397743\end{bmatrix},\qquad
+ \R_d\simeq\begin{bmatrix}
+ 0&0.79548593&0.60597206\\
+ 1&0&0\\
+ 0&0.60597206&-0.79548593
+ \end{bmatrix}.
+\end{equation}
+Các số được làm tròn để trình bày; chương trình sử dụng dữ liệu đầy đủ.
+
+\noindent\textbf{Bước 1: tâm khớp 5.} Lùi theo trục dụng cụ
+$\vect z_6=[0.60597206,\,0,\,-0.79548593]^T$ một đoạn $d_t+d_6=0.2835$ m:
+\[
+ \vect O_5=\vect p_d-0.2835\,\vect z_6\simeq[0.32310206,\,-0.05870000,\,0.52949769]^T\ \mathrm{m}.
+\]
+\noindent\textbf{Bước 2: tìm $u=q_6$.} Quét $f_{s_1,s_3}(u)$ của
+\eqref{eq:analytic-root} trên bốn nhánh, tìm được tám nghiệm. Nhánh gần seed
+chung là $s_1=-1$, $s_3=-1$ với $u=q_6\simeq29.274991^\circ$.
+
+\noindent\textbf{Bước 3: vai--khuỷu.} Thay $u$ vào \eqref{eq:analytic-y5}:
+\begin{align*}
+ \vect y_5&\simeq[0.69388870,\,0.48900175,\,0.52857901]^T,\\
+ \vect O_4&=\vect O_5-0.136\,\vect y_5\simeq[0.22873320,\,-0.12520424,\,0.45761095]^T\ \mathrm{m},\\
+ k&\simeq-0.12010301\ \mathrm{m^2},\qquad |k|<\rho=0.1625\ \mathrm{m^2}.
+\end{align*}
+Công thức \eqref{eq:analytic-arm} cho
+$q_1\simeq151.304535^\circ$, $q_2\simeq-1.867965^\circ$,
+$q_3\simeq123.404387^\circ$.
+
+\noindent\textbf{Bước 4: cổ tay.} Lập $\mathbf H=\R_3^T\R_d\R_z(-u)$ và áp
+dụng công thức khôi phục, được $q_4\simeq-139.651280^\circ$,
+$q_5\simeq-26.705323^\circ$. So sánh với nghiệm KDL tại cùng điểm:
+\begin{table}[H]
+\centering\small
+\caption{Nghiệm IK tại điểm đầu đường hàn phôi T (độ).}\label{tab:ik-example}
+\begin{tabular}{@{}crrr@{}}\toprule
+Khớp & Bán giải tích & MoveIt~2/KDL & Hiệu ($10^{-9}$ độ)\\\midrule
+1 & 151.304535014 & 151.304535021 & $-6.7$\\
+2 & $-1.867965327$ & $-1.867965321$ & $-6.1$\\
+3 & 123.404387068 & 123.404387083 & $-15.6$\\
+4 & $-139.651280362$ & $-139.651280339$ & $-22.7$\\
+5 & $-26.705322606$ & $-26.705322588$ & $-18.8$\\
+6 & 29.274990721 & 29.274990703 & $17.9$\\\bottomrule
+\end{tabular}
+\end{table}
+Giá trị $u$ là kết quả của bước giải $f(u)=0$, không phải dữ liệu biết
+trước. Thay lại sáu góc vào FK \eqref{eq:analytic-fk} để kiểm tra đồng thời
+vị trí và hướng. Seed đầu đã gần nghiệm nên sai lệch hai bộ giải ở điểm này
+rất nhỏ; đánh giá trên toàn quỹ đạo được trình bày ở mục sau.
+
+\subsection{Đối chiếu với quỹ đạo hàn phôi T}
+Phép đối chiếu ngày 09/12/2026 dùng 882 tư thế TCP của đường hàn phôi T.
+KDL được chạy lại bằng MoveIt~2.12.4; bộ bán giải tích chạy trên Python
+3.12.3, NumPy 1.26.4, SciPy 1.11.4. Hai bộ giải dùng chung seed đầu, sau đó
+mỗi bộ theo nghiệm trước của chính nó như mục trên. Sai số tư thế của
+\emph{cả hai} bộ được kiểm tra bằng FK của MuJoCo 3.12.0 tại
+\textit{welding\_tcp}, đồng thời đối chiếu chéo với FK tự lập (sai khác vị trí
+lớn nhất $4.5\times10^{-16}$ m). Với mẫu $k=1,\ldots,N$, $N=882$:
+\begin{align}
+ e_p(k)&=\|\vect p(\q_k)-\vect p_{d,k}\|_2,\qquad
+ e_R(k)=\|\operatorname{Log}(\R(\q_k)^T\R_{d,k})^\vee\|_2,\\
+ \Delta q_i(k)&=q_i^{\rm semi}(k)-q_i^{\rm KDL}(k),\\
+ E_{\max}&=\max_{k,i}|e_i(k)|,\qquad
+ E_{\rm RMS}=\sqrt{\frac{1}{6N}\sum_{k=1}^N\sum_{i=1}^6 e_i(k)^2}.
+\end{align}
+Phép Log trả về vectơ quay tương đương; $e_R$ tính bằng radian rồi đổi sang
+độ khi trình bày, tránh trừ trực tiếp các góc Euler. Công thức RMSE gộp sáu
+khớp áp dụng cho $\Delta q$; với $e_p,e_R$ là số vô hướng ở mỗi mẫu, dùng
+$E_{\rm RMS}=\sqrt{N^{-1}\sum_k e(k)^2}$.
+\input{chuong/dong-hoc-giai-tich-ket-qua}
+
+\subsubsection*{Phân tích sai số giữa bán giải tích và MoveIt/KDL}
+Sai số FK rất nhỏ của bộ bán giải tích là sai số làm tròn trên mô hình,
+không phải độ chính xác định vị của robot thực. Sai số dư của KDL lớn hơn
+vì bộ giải dừng khi đạt dung sai. Hai chuỗi nghiệm đi cùng nhánh nên sai
+lệch góc nhỏ; nếu khác nhánh, góc có thể khác nhiều dù cả hai tư thế TCP đều
+đúng, khi đó phải đánh giá bằng $e_p,e_R$. Không so sánh tốc độ hai phương
+pháp, vì giới hạn thời gian của KDL không phải thời gian chạy đã đo.
+
+\subsection{Liên hệ giữa động học, quỹ đạo và mômen khớp}
+Một nghiệm IK chỉ xác định cấu hình. Để chuyển tới bài toán động lực học,
+cần có quỹ đạo đủ trơn và quy luật thời gian. Nếu biểu diễn đường khớp bằng
+$\q(s)$ và tiến độ bằng $s(t)$ thì
+\begin{equation}
+ \dot\q=\frac{d\q}{ds}\dot s,\qquad
+ \ddot\q=\frac{d^2\q}{ds^2}\dot s^2+\frac{d\q}{ds}\ddot s.
+\end{equation}
+Với chuỗi mẫu $(t_k,\q_k)$ từ IK, đồ án ước lượng $\dot\q_k,\ddot\q_k$ bằng
+\file{numpy.gradient} hai lần theo vectơ thời gian thực, \file{edge_order=2}.
+Từ bộ $(\q,\dot\q,\ddot\q)$ mới tính được mômen yêu cầu bằng phương trình ở
+Chương~\ref{chap:dong-luc-hoc} (mục~\ref{sec:traj-torque}). Đạo hàm sai phân
+của các mẫu IK chỉ là ước lượng phục vụ phân tích; nó không tự bảo đảm vận
+tốc và gia tốc liên tục khi phát lại quỹ đạo. Sau khi chọn nhánh hoặc làm
+trơn quỹ đạo, cần kiểm tra lại FK, sai số hướng, giới hạn và va chạm.

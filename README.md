@@ -25,6 +25,7 @@ Cho trước một dãy điểm trên đường hàn theo thứ tự di chuyển
 | `ik ( demo)/` | `tee.cpp` và `v_path.cpp` gọi MoveIt 2/KDL, kiểm tra giới hạn khớp và va chạm, xuất nghiệm IK theo thời gian. CMake của từng ví dụ biên dịch tệp tương ứng. |
 | `trajectory/tee/` | Tạo phôi chữ T và quỹ đạo hàn thẳng. |
 | `trajectory/v_path/` | Tạo phôi tấm và quỹ đạo hai đoạn chữ V. Trong mỗi ví dụ, `prepare_robot.py` tạo mô hình có mỏ, `prepare_workpiece.py` tạo phôi và các tư thế đích, `analyze.py` kiểm tra kết quả. |
+| [`dynamics/`](dynamics/README_VI.md) | Tính M, C, g, mômen sáu khớp bằng Lagrange độc lập, đối chiếu MuJoCo cho robot trần/mỏ/camera và các quỹ đạo hàn; hướng dẫn từng bước ở Chương 4. |
 | `simulation/mujoco/` | Dựng mô hình vật lý, điều khiển sáu khớp theo quỹ đạo chữ V, đo sai số bám và hiển thị robot. |
 | `simulation/camera/` | Dựng cảnh camera gắn trên mặt bích, giải IK cho tư thế quan sát, mô phỏng dừng chụp và xuất các điểm chụp. |
 
@@ -125,3 +126,26 @@ bash simulation/camera/run.sh --part all
 Mỗi phôi có một thư mục kết quả riêng trong `simulation/camera/results/`. Tệp `camera_waypoints.csv` chứa tư thế camera tại thời điểm chụp, với quaternion theo thứ tự qw, qx, qy, qz. Camera và gá lắp là mô hình giả định của đồ án.
 
 
+
+## Tính động lực học và so sánh giải tích
+
+Đã bổ sung [Chương 4](bao_cao/chuong/dong-luc-hoc.tex) và [bản hướng dẫn riêng](dynamics/report/main.pdf): tham số khâu, Jacobi tâm khối, năng lượng, ma trận M, hạng Coriolis/ly tâm, trọng lực, tải dụng cụ, giảm chấn và armature. Có ví dụ thay số từng bước, bảng CSV để điền kết quả tính tay và kiểm chứng toàn bộ quỹ đạo hàn T/V.
+
+```bash
+.venv-mujoco/bin/python dynamics/calculate.py --model torch
+.venv-mujoco/bin/python dynamics/compare.py
+```
+
+Xem [cách nhập góc, vận tốc, gia tốc và lực ngoài](dynamics/README_VI.md). Bộ dữ liệu đã đóng gói để chạy không cần mesh hoặc ROS; kết quả là kiểm chứng mô hình, chưa phải đo mômen trên robot thật.
+
+## Bản cập nhật đầy đủ ngày 14/12/2026
+
+Đã tập hợp phần giải tay, mã tính, mô phỏng và dữ liệu đối chiếu SR5 vào kho này. [Hướng dẫn bộ so sánh](comparison/README.md) là điểm bắt đầu để chạy lại; [báo cáo đồ án](bao_cao/main.pdf) trình bày công thức và ví dụ thay số.
+
+- **Động học:** D–H, URDF, FK ký hiệu, Jacobian, IK bán giải tích và MoveIt/KDL. Mỗi phần đối chiếu có phân tích sai số riêng.
+- **Động lực học:** giải Lagrange, Newton–Euler và MuJoCo; so tất cả các cặp với cực đại/RMSE, phân tích tensor, trọng lực, hạng vận tốc, tải, damping và armature.
+- **Quỹ đạo:** mômen hàn T/V và phân tích sai số đạo hàm; phân biệt sai số tính mômen với sai số bám mô phỏng.
+- **Tài liệu liên quan:** [thông số cơ khí](mechanical_specs/Thong_so_co_khi_ROKAE_SR5.pdf), [cấu tạo](forward_kinematics/CAU_TAO_SR5_VI.md), [dữ liệu mô phỏng](evidence/README.md), [bản vẽ CAD](cad/README_VI.txt), [bản tính cũ](archive/README.md).
+- **ROS 2–MuJoCo:** `simulation/mujoco/ros_trajectory.py` nhận `FollowJointTrajectory`, dùng bộ mô phỏng vật lý trong `simulate.py`. Chạy `bash simulation/mujoco/run_ros.sh`; môi trường `MUJOCO_ROS_PYTHON` cần truy cập được cả ROS 2 và MuJoCo (tạo venv từ `/usr/bin/python3 --system-site-packages` nếu cần).
+
+`forward_kinematics/fk_symbolic.py` nay dùng đúng dấu khớp và hệ cuối của bảng D–H trong báo cáo: `symbolic_fk()` trả hệ 6 D–H; `symbolic_tcp_fk()` trả TCP sau phép đổi hệ cố định. Đây là hai hệ khác nhau; không gọi trực tiếp hệ 6 D–H là mặt bích URDF.

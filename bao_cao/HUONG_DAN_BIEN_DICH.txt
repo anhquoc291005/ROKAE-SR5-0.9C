@@ -1,0 +1,11 @@
+BÁO CÁO ĐỒ ÁN SR5 — CẬP NHẬT 14/12/2026
+
+Bản trong kho GitHub gồm 41 trang, không thêm bìa; nguồn bìa được giữ trong chuong/bia.tex nếu cần dùng riêng.
+Biên dịch từ thư mục bao_cao bằng XeLaTeX hai lần hoặc tectonic main.tex.
+Overleaf: tải toàn bộ thư mục, chọn main.tex và XeLaTeX; giữ nguyên thư mục chuong/, hinh/, kiem-chung/.
+Font ưu tiên Liberation Serif, sau đó TeX Gyre Termes; đổi font có thể làm đổi ngắt trang.
+
+Chương 2: giải tay D–H, động học thuận, Jacobian, IK bán giải tích và MoveIt/KDL; từng phép so sánh có phân tích sai số.
+Chương 4: Lagrange, Newton–Euler, MuJoCo, ví dụ thay số, ba tải và mômen quỹ đạo; bảng max/RMSE đầy đủ theo cặp phương pháp.
+Bộ số liệu thiết kế ngày 09/12 được kiểm chứng lại ngày 14/12. Mã và dữ liệu nằm trong ../comparison/; hướng dẫn chạy ở ../comparison/README.md.
+Các kiểm chứng ngày 08/12 được giữ để truy xuất và không dùng thay bảng kết quả hiện hành.

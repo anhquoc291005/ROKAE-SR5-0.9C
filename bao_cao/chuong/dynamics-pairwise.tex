@@ -1,0 +1,24 @@
+\begin{table}[H]
+\centering\small
+\caption{Sai số đầy đủ từng cặp phương pháp trên 201 trạng thái/tải (N.m).}
+\begin{tabularx}{\textwidth}{@{}Yrr@{}}\toprule
+Chỉ tiêu & Cực đại & RMSE\\\midrule
+Trần: NE / Lagrange & $2.132\times10^{-14}$ & $2.595\times10^{-15}$\\
+Trần: NE / MuJoCo & $6.185\times10^{-7}$ & $1.224\times10^{-7}$\\
+Trần: Lagrange / MuJoCo & $6.185\times10^{-7}$ & $1.224\times10^{-7}$\\
+Mỏ hàn: NE / Lagrange & $2.842\times10^{-14}$ & $2.933\times10^{-15}$\\
+Mỏ hàn: NE / MuJoCo & $6.185\times10^{-7}$ & $1.224\times10^{-7}$\\
+Mỏ hàn: Lagrange / MuJoCo & $6.185\times10^{-7}$ & $1.224\times10^{-7}$\\
+Camera và gá: NE / Lagrange & $2.132\times10^{-14}$ & $3.347\times10^{-15}$\\
+Camera và gá: NE / MuJoCo & $6.185\times10^{-7}$ & $1.224\times10^{-7}$\\
+Camera và gá: Lagrange / MuJoCo & $6.185\times10^{-7}$ & $1.224\times10^{-7}$\\
+\bottomrule\end{tabularx}\end{table}
+\subsubsection*{Phân tích sai số giữa từng cặp phương pháp động lực học}
+Newton--Euler và Lagrange dùng cùng tensor gốc, nhưng đi từ hai cách triển
+khai độc lập (đệ quy lực--mômen và năng lượng/Jacobi). Sai số cỡ $10^{-14}$
+N.m xác nhận tính nhất quán số trên tập thử. Cả hai cặp so với MuJoCo có
+sai số cỡ $10^{-7}$ N.m; việc chúng gần bằng nhau phù hợp với một nguồn sai
+khác chung từ tensor đã biên dịch, được kiểm tra riêng ở mục tiếp theo.
+Không dùng sai số phần trăm tại khớp có mômen gần zero. Bộ 201 trạng thái
+có vận tốc/gia tốc lớn hơn các quỹ đạo hàn, nên không chuyển ngưỡng kiểm tra
+của quỹ đạo hoặc bộ 52 trạng thái sang bộ này mà bỏ qua miền thử.

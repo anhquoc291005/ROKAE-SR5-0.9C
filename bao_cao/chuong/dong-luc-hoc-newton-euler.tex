@@ -1,0 +1,130 @@
+\section{Động lực học nghịch bằng Newton--Euler đệ quy}\label{sec:newton-euler}
+Bên cạnh cách lập ma trận Lagrange, đồ án sử dụng Newton--Euler để tính trực tiếp mômen bằng hai lượt đệ quy: lượt tiến xác định chuyển động từng khâu, lượt lùi cộng lực và mômen từ khâu cuối về đế~\cite{modern-ne}. Hai cách xây dựng dùng cùng bộ tham số và cùng quy ước URDF, tạo cơ sở đối chiếu độc lập về cách triển khai.
+
+\subsection{Phương trình chuyển động và tải cố định}
+Với không có ngoại lực và tiếp xúc, mômen cần cung cấp là
+\begin{equation}\label{eq:analytic-dyn}
+\boxed{\vect\tau=\mathbf M(\q)\ddot\q+
+\mathbf C(\q,\dot\q)\dot\q+\vect g(\q)
++\mathbf A\ddot\q+\mathbf B\dot\q.}
+\end{equation}
+$\mathbf M$ là quán tính các vật rắn; $\mathbf A=0.01\I_6$ là quán tính
+bổ sung quy đổi về khớp (kg\,m$^2$); $\mathbf B=0.2\I_6$ là hệ số cản nhớt
+(N\,m\,s/rad). Không cộng $\mathbf A$ hai lần nếu đã dùng ma trận quán tính
+hiệu dụng $\mathbf M_{\rm eff}=\mathbf M+\mathbf A$.
+
+Khối lượng các khâu 1--6 lần lượt là
+$3.167,\ 4.291,\ 2.018,\ 2.005,\ 1.507,\ 0.634$ kg. Ba cấu hình gồm robot
+trần, mỏ hàn $0.35$ kg, và camera $1.00$ kg kèm gá $0.15$ kg. Các cấu hình
+mỏ hàn và camera là hai trường hợp tải thay thế nhau.
+
+Đối với các vật $b$ gắn cứng trên cùng một khâu, đưa COM và tensor về cùng
+hệ tọa độ khâu, rồi gộp bằng định lý trục song song:
+\begin{align}
+ m_i&=\sum_b m_b,\qquad \vect c_i=\frac{\sum_bm_b\vect c_b}{m_i},\\
+ \mathbf I_i&=\sum_b\left[\mathbf I_b+
+ m_b\bigl(\|\vect c_b-\vect c_i\|^2\I_3
+ -(\vect c_b-\vect c_i)(\vect c_b-\vect c_i)^T\bigr)\right].
+\end{align}
+$\mathbf I_b$ ở đây là tensor quanh COM của vật $b$. Thứ tự sáu phần tử
+trong JSON là $(I_{xx},I_{yy},I_{zz},I_{xy},I_{xz},I_{yz})$, với phần tử
+ngoài đường chéo dùng đúng dấu đã lưu.
+Các góc \file{inertial_rpy} hiện tại đều bằng không. Nếu dữ liệu mới có góc
+khác không, phải xoay tensor trước khi gộp; bản Newton--Euler hiện tại chưa
+thực hiện bước xoay bổ sung này.
+
+\subsection{Lượt tiến: vận tốc và gia tốc}
+Tất cả vectơ dưới đây biểu diễn trong hệ đế. Gọi $\vect o_i$ và
+$\vect s_i$ là độ dời và trục đơn vị trong hệ khâu cha; $\vect p_i$ là gốc
+khớp $i$. Khởi tạo
+\begin{equation}
+\R_0=\I_3,\quad\vect p_0=\vect0,\quad
+\vect\omega_0=\vect\alpha_0=\vect0,\quad
+\vect a_0=-\vect g_0,\quad\vect g_0=(0,0,-9.81)^T.
+\end{equation}
+Gia tốc gốc chứa $-\vect g_0$ để đưa trọng lực vào đệ quy. Vì vậy
+$\vect a_i$ là gia tốc dùng cho tính động lực học, không phải chỉ gia tốc
+chuyển động đo bằng đạo hàm vị trí.
+Với mỗi khớp quay $i=1,\ldots,6$:
+\begin{align}
+\vect r_i&=\R_{i-1}\vect o_i,&
+\vect p_i&=\vect p_{i-1}+\vect r_i,&
+\vect z_i&=\R_{i-1}\vect s_i,\\
+\vect a_i&=\vect a_{i-1}+\vect\alpha_{i-1}\times\vect r_i
+ +\vect\omega_{i-1}\times(\vect\omega_{i-1}\times\vect r_i),\\
+\vect\alpha_i&=\vect\alpha_{i-1}+\vect z_i\ddot q_i
+ +\vect\omega_{i-1}\times(\vect z_i\dot q_i),\\
+\vect\omega_i&=\vect\omega_{i-1}+\vect z_i\dot q_i,\qquad
+\R_i=\R_{i-1}\exp([\vect s_i]_\times q_i).
+\end{align}
+$[\vect s]_\times\vect v=\vect s\times\vect v$; phép mũ được tính bằng công
+thức Rodrigues trong mã. Vectơ $\vect z_i$ ở mục này chỉ \emph{trục khớp},
+không nhất thiết trùng trục $+z$ của hệ khâu như $\vect z_3$ trong mục IK.
+Đặt $\vect r_{ci}=\R_i\vect c_i$, $\mathbf I_i^0=\R_i\mathbf I_i\R_i^T$:
+\begin{align}
+\vect a_{ci}&=\vect a_i+\vect\alpha_i\times\vect r_{ci}
+ +\vect\omega_i\times(\vect\omega_i\times\vect r_{ci}),\\
+\vect F_i&=m_i\vect a_{ci},\qquad
+\vect N_i=\mathbf I_i^0\vect\alpha_i+
+\vect\omega_i\times(\mathbf I_i^0\vect\omega_i).
+\end{align}
+
+\subsection{Lượt lùi: lực, mômen và mômen khớp}
+Khởi tạo lực và mômen từ phía sau khâu cuối bằng không. Với $i=6,\ldots,1$,
+\begin{align}
+\vect f_i&=\vect F_i+\vect f_{i+1},\\
+\vect n_i&=\vect N_i+\vect r_{ci}\times\vect F_i+\vect n_{i+1}
+ +(\vect p_{i+1}-\vect p_i)\times\vect f_{i+1},\\
+\tau_i^{\rm rigid}&=\vect z_i^T\vect n_i,\qquad
+\tau_i=\tau_i^{\rm rigid}+A_{ii}\ddot q_i+B_{ii}\dot q_i.
+\end{align}
+Ở $i=6$, bỏ số hạng có $\vect p_7$. Do mọi đại lượng cùng hệ đế, lượt lùi
+không cần nhân thêm phép quay giữa hai khâu. Chi phí đệ quy tuyến tính theo
+số khâu khi mỗi khâu có lượng dữ liệu cố định.
+
+\begin{algorithm}[htbp]
+\caption{Động lực học ngược Newton--Euler của mô hình hiện tại}
+\begin{algorithmic}[1]
+\Require $\q,\dot\q,\ddot\q$; thông số khớp, khâu, tải; $\vect g_0,\mathbf A,\mathbf B$
+\Ensure Mômen $\vect\tau$ theo chiều khớp URDF
+\State Tiền xử lý tải cố định: gộp $m_i,\vect c_i,\mathbf I_i$
+\State Khởi tạo trạng thái đế, đặc biệt $\vect a_0=-\vect g_0$
+\For{$i=1,\ldots,6$}
+ \State Tính $\vect p_i,\vect z_i,\R_i,\vect\omega_i,\vect\alpha_i,\vect a_i$
+ \State Tính $\vect a_{ci},\vect F_i,\vect N_i$; lưu dữ liệu cho lượt lùi
+\EndFor
+\State $\vect f_7\gets\vect0$, $\vect n_7\gets\vect0$
+\For{$i=6,\ldots,1$}
+ \State Cộng lực và mômen của khâu cùng phần chuỗi phía sau
+ \State $\tau_i\gets\vect z_i^T\vect n_i+A_{ii}\ddot q_i+B_{ii}\dot q_i$
+\EndFor
+\State \Return $\vect\tau$
+\end{algorithmic}
+\end{algorithm}
+Nếu lực ngoài tác dụng \emph{lên robot} tại TCP là
+$\vect W_{\rm ext}=[\vect F^T\ \vect N^T]^T$, cùng hệ biểu diễn với Jacobi
+$\mathbf J$, mômen dẫn động cần thiết là
+\begin{equation}
+\vect\tau_{\rm act}=\vect\tau-\mathbf J^T\vect W_{\rm ext}.
+\end{equation}
+Đây là mở rộng của phương trình; \file{NewtonEuler.tau()} hiện không nhận
+đầu vào ngoại lực và phép đối chiếu ở tài liệu không sử dụng ngoại lực.
+
+
+\subsection{Tách các thành phần để đối chiếu với Lagrange}
+Gọi $\mathcal N(\q,\dot\q,\ddot\q)$ là mômen trả về từ bộ Newton--Euler,
+đã bao gồm $\mathbf A$ và $\mathbf B$. Với $\vect e_j$ là vectơ đơn vị thứ
+$j$ trong không gian khớp, các đại lượng của phương trình Lagrange được
+kiểm tra bằng
+\begin{align}
+ \vect g(\q)&=\mathcal N(\q,\vect0,\vect0),\\
+ \mathbf M_{:,j}(\q)&=\mathcal N(\q,\vect0,\vect e_j)
+                         -\vect g(\q)-\mathbf A\vect e_j,\\
+ \vect c(\q,\dot\q)&=\mathcal N(\q,\dot\q,\vect0)
+                         -\vect g(\q)-\mathbf B\dot\q.
+\end{align}
+Cách thử này tách sai dấu trọng lực, sai cột ma trận quán tính và sai hạng
+phụ thuộc vận tốc. Khi dùng ma trận hiệu dụng $\mathbf M+\mathbf A$, bỏ
+phép trừ $\mathbf A\vect e_j$ ở hàng thứ hai. Cần so sánh vectơ
+$\vect c=\mathbf C\dot\q$, vì cách biểu diễn ma trận $\mathbf C$ có thể
+khác nhau giữa các phương pháp dù cho cùng lực suy rộng.

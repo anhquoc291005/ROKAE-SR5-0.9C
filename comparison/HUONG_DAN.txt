@@ -1,0 +1,5 @@
+BỘ SO SÁNH SR5 — ĐÃ ĐÓNG GÓI TRONG KHO GITHUB
+Xem README.md trong thư mục này để biết cách chạy lại, nguồn dữ liệu và phân tích sai số.
+Dữ liệu thiết kế ngày 09/12/2026, chạy kiểm chứng lại ngày 14/12/2026.
+Mọi lệnh trong README được chạy từ thư mục gốc kho.
+PDF chính: ../bao_cao/main.pdf. PDF công thức riêng: report/main.pdf.

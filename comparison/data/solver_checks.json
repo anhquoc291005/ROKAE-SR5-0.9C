@@ -1,0 +1,22 @@
+{
+  "grid_boundary_examples": [
+    {
+      "q6_deg": 0,
+      "nearest_gap_rad": 2.220446049250313e-16
+    },
+    {
+      "q6_deg": 15,
+      "nearest_gap_rad": 2.220446049250313e-16
+    },
+    {
+      "q6_deg": -180,
+      "nearest_gap_rad": 2.220446049250313e-16
+    },
+    {
+      "q6_deg": 180,
+      "nearest_gap_rad": 2.220446049250313e-16
+    }
+  ],
+  "reject_invalid_limit": true,
+  "unreachable_pose": true
+}

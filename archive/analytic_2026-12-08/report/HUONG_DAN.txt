@@ -1,0 +1,10 @@
+TÀI LIỆU THUẬT TOÁN IK VÀ ĐỘNG LỰC HỌC SR5
+
+1. Cách đơn giản: tải Thuat_toan_IK_Dong_luc_hoc_SR5.tex lên Overleaf, chọn XeLaTeX và biên dịch. Tệp này chứa toàn bộ nội dung, không cần tệp con.
+2. Bản chia nhỏ: main.tex + thuat-toan.tex + ket-qua.tex. Chọn main.tex làm tài liệu chính và dùng XeLaTeX.
+3. PDF đã biên dịch nằm trong gói.
+4. verification.json chứa kết quả mới với MuJoCo 3.12.0; inertia_diagnostic.json là phép chẩn đoán tensor riêng. Các số liệu cũ với phiên bản ghi trong README 4.1.0 được phân biệt trong tài liệu.
+5. verify_report.py và check_inertia.py chạy trong vị trí sr5_analytic/report của workspace Weldcom, với môi trường Python có NumPy, SciPy và MuJoCo. Chúng cần mô hình và quỹ đạo của dự án; các dữ liệu đó không nằm trong gói LaTeX.
+6. Số liệu bảng LaTeX là ảnh chụp của lần kiểm chứng; nếu chạy lại script, cần cập nhật ket-qua.tex và tạo lại tệp LaTeX gộp trước khi xuất PDF.
+
+Không sửa mã IK, Newton–Euler, Lagrange và kết quả JSON gốc của dự án.

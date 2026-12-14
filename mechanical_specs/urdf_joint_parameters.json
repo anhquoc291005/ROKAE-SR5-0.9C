@@ -1,0 +1,56 @@
+[
+  {
+    "name": "joint1",
+    "effort": "113",
+    "lower": "-6.2832",
+    "upper": "6.2832",
+    "velocity": "3.141592653589793",
+    "axis": "0 0 1",
+    "origin_xyz": "0.0 0.0 0.328"
+  },
+  {
+    "name": "joint2",
+    "effort": "113",
+    "lower": "-2.7925",
+    "upper": "2.618",
+    "velocity": "3.141592653589793",
+    "axis": "0 1 0",
+    "origin_xyz": "0.0 0.0 0.0"
+  },
+  {
+    "name": "joint3",
+    "effort": "70",
+    "lower": "-2.9671",
+    "upper": "2.4435",
+    "velocity": "3.141592653589793",
+    "axis": "0 -1 0",
+    "origin_xyz": "0.05 0.0 0.4"
+  },
+  {
+    "name": "joint4",
+    "effort": "25",
+    "lower": "-6.2832",
+    "upper": "6.2832",
+    "velocity": "3.141592653589793",
+    "axis": "0 0 1",
+    "origin_xyz": "-0.05 0.0 0.4"
+  },
+  {
+    "name": "joint5",
+    "effort": "25",
+    "lower": "-6.2832",
+    "upper": "6.2832",
+    "velocity": "3.141592653589793",
+    "axis": "0 -1 0",
+    "origin_xyz": "0.0 0.136 0.0"
+  },
+  {
+    "name": "joint6",
+    "effort": "19",
+    "lower": "-6.2832",
+    "upper": "6.2832",
+    "velocity": "3.141592653589793",
+    "axis": "0 0 1",
+    "origin_xyz": "0.0 0.0 0.1035"
+  }
+]

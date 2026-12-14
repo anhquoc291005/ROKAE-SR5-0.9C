@@ -6,3 +6,15 @@ external/
 **/generated/
 **/results/
 *.log
+
+# Published evidence and the reproducible comparison are intentional inputs.
+!comparison/moveit/results/
+!comparison/moveit/results/*.csv
+!comparison/moveit/results/*.json
+!comparison/moveit/results/run.log
+*.aux
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk

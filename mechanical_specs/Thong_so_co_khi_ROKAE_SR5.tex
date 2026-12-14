@@ -1,0 +1,348 @@
+% Biên dịch: XeLaTeX (2 lần) hoặc tectonic.
+% Cần giữ thư mục figures/ cùng cấp với tệp .tex.
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.78]
+\usepackage[margin=2.1cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,graphicx,float,caption}
+\usepackage{enumitem,xcolor,fancyhdr,microtype,xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\degval}[1]{$#1^\circ$}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Nguồn tài liệu}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{1.2em}\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep,leftmargin=*}
+\renewcommand{\arraystretch}{1.18}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small WELDCOM • Thông số cơ khí ROKAE SR5}
+\fancyfoot[C]{\thepage}
+\hypersetup{pdftitle={Thông số cơ khí và bản vẽ ROKAE SR5-5/0.9C},pdfauthor={Dự án Weldcom}}
+\begin{document}
+\begin{center}
+{\Large\sffamily\bfseries THÔNG SỐ CƠ KHÍ VÀ BẢN VẼ}\par
+\medskip
+{\LARGE\bfseries ROKAE SR5-5/0.9C}\par
+\medskip
+{\large Kích thước • Tầm với • Giới hạn khớp • Giao diện lắp}\par
+\smallskip
+{\small Tổng hợp và đối chiếu ngày 08/12/2026}
+\end{center}
+
+\section{Nhận diện robot và thông số chính}
+Robot của đề tài dùng mô hình \file{xMateSR5} từ kho ROS 2 của ROKAE.
+Tài liệu này tổng hợp phần cơ khí cho \textbf{SR5-5/0.9C}, loại sáu khớp
+quay nối tiếp. Hậu tố phần cứng cần phân biệt: \file{BxxxAxC} và
+\file{WxxxBxC} có phạm vi quay khác nhau. URDF hiện tại gần với biến thể
+\file{WxxxBxC} về giới hạn góc; điều đó chưa xác nhận biến thể của robot
+thật khi chưa đọc nhãn máy.
+
+\begin{table}[H]\centering
+\caption{Thông số công bố cho SR5-5/0.9C. Nguồn: datasheet ROKAE, trang 1; manual, trang in 23--24 \cite{datasheet,manual}.}
+\begin{tabularx}{\textwidth}{@{}p{0.49\textwidth}Y@{}}\toprule
+Thông số & Giá trị\\\midrule
+Cấu trúc / số trục & Tay máy nối tiếp, 6 khớp quay (6R)\\
+Tải trọng tối đa công bố & 5 kg\\
+Tầm với tối đa công bố & 919 mm\\
+Khối lượng thân robot & Khoảng 16.5 kg\\
+Độ lặp lại vị trí & $\pm0.03$ mm\\
+Tốc độ tối đa J1--J6 & $180^\circ$/s mỗi khớp, tương đương $\pi$ rad/s\\
+Tốc độ tối đa đầu công tác & $\leq2.0$ m/s\\
+Cấp bảo vệ thân robot & IP54\\
+Tư thế lắp đặt & Cho phép lắp ở mọi góc theo hướng dẫn hãng\\
+Nhiệt độ làm việc & $0$ đến $50\,^{\circ}$C\\
+Độ ẩm làm việc & $\leq93\%$ RH, không ngưng tụ\\
+Nguồn cấp robot & 48 VDC\\
+Công suất điển hình trong datasheet & 225 W\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Cách sử dụng số liệu.} Tải 5 kg gồm dụng cụ, gá và vật mang ở đầu
+robot; còn phải xét vị trí trọng tâm và quán tính tải. Độ lặp lại
+$\pm0.03$ mm khác độ chính xác tuyệt đối, sai số bám đường hàn và dung sai
+IK. Chiều dài mỏ hàn 180 mm trong đề tài là phần gắn thêm, không thuộc
+thông số kích thước thân robot của hãng.
+
+\textbf{Bản vẽ kèm theo.} Bốn hình ở các trang sau được trích trực tiếp từ
+manual chính thức: vùng làm việc, tư thế vận chuyển, đế lắp và mặt bích.
+Các hình giữ kích thước ghi trên bản gốc, không dựng lại bằng AI. Đây là
+bản vẽ tham chiếu trong manual, không phải tệp CAD chế tạo do đề tài phát hành.
+
+\clearpage
+\section{Giới hạn góc và tốc độ khớp}
+\begin{table}[H]\centering\small
+\caption{Giới hạn theo biến thể phần cứng; manual, trang in 23--24 \cite{manual}.}
+\begin{tabular}{@{}cllc@{}}\toprule
+Khớp & Bản \file{BxxxAxC} & Bản \file{WxxxBxC} & Tốc độ tối đa\\\midrule
+J1 & $[-175^\circ,+175^\circ]$ & $[-360^\circ,+360^\circ]$ & $180^\circ$/s\\
+J2 & $[-160^\circ,+150^\circ]$ & $[-160^\circ,+150^\circ]$ & $180^\circ$/s\\
+J3 & $[-170^\circ,+140^\circ]$ & $[-170^\circ,+140^\circ]$ & $180^\circ$/s\\
+J4 & $[-175^\circ,+175^\circ]$ & $[-360^\circ,+360^\circ]$ & $180^\circ$/s\\
+J5 & $[-175^\circ,+175^\circ]$ & $[-360^\circ,+360^\circ]$ & $180^\circ$/s\\
+J6 & $[-175^\circ,+175^\circ]$ & $[-360^\circ,+360^\circ]$ & $180^\circ$/s\\\bottomrule
+\end{tabular}
+\end{table}
+Giới hạn $\pm360^\circ$ là một khoảng góc hữu hạn; không có nghĩa khớp
+được phép quay vô hạn hoặc cáp dụng cụ có thể xoắn liên tục.
+
+\begin{table}[H]\centering\small
+\caption{Giá trị chính xác đang khai báo trong URDF của dự án \cite{urdf}.}
+\begin{tabular}{@{}crrr@{}}\toprule
+Khớp & $q_{\min}$ (rad) & $q_{\max}$ (rad) & $\dot q_{\max}$ (rad/s)\\\midrule
+J1 & $-6.2832$ & $6.2832$ & $3.141592654$\\
+J2 & $-2.7925$ & $2.6180$ & $3.141592654$\\
+J3 & $-2.9671$ & $2.4435$ & $3.141592654$\\
+J4 & $-6.2832$ & $6.2832$ & $3.141592654$\\
+J5 & $-6.2832$ & $6.2832$ & $3.141592654$\\
+J6 & $-6.2832$ & $6.2832$ & $3.141592654$\\\bottomrule
+\end{tabular}
+\end{table}
+Các số rad trong URDF đã làm tròn, nên không hoàn toàn bằng phép đổi chính
+xác từ bảng độ. Khi trình bày thông số máy, dùng bảng hãng; khi tái tạo
+mô phỏng hiện tại, dùng đúng giá trị URDF. Chưa có giới hạn gia tốc và jerk
+được xác minh từ các trang thông số này, vì vậy không suy ra chúng từ tốc độ.
+
+\subsection{Giới hạn mômen: manual và URDF không hoàn toàn trùng}
+\begin{table}[H]\centering\small
+\caption{Mômen khớp theo manual, trang in 28, và trường \file{effort} trong URDF. Đơn vị: N\,m.}
+\begin{tabular}{@{}crrl@{}}\toprule
+Khớp & Manual & URDF & Nhận xét\\\midrule
+J1 & 110 & 113 & URDF cao hơn 3\\
+J2 & 110 & 113 & URDF cao hơn 3\\
+J3 & 60 & 70 & URDF cao hơn 10\\
+J4 & 25 & 25 & Trùng\\
+J5 & 25 & 25 & Trùng\\
+J6 & 19 & 19 & Trùng\\\bottomrule
+\end{tabular}
+\end{table}
+Trường \file{effort} là khai báo của mô hình, không thay thế giới hạn phần
+cứng. Các giá trị manual được gọi là \emph{joint torque limit}, không tự
+đổi tên thành mômen liên tục định mức hoặc mômen cho phép của tải cổ tay.
+Tài liệu này chỉ ghi nhận khác biệt, không sửa cấu hình mô phỏng đang dùng.
+
+\clearpage
+\section{Kích thước hình học dùng trong tính toán}
+Bảng dưới biểu diễn độ dời giữa các gốc khớp trong \emph{hệ tọa độ khâu
+cha}, trước phép quay khớp. Đây là thông số URDF của hãng, không phải một
+bảng DH và không phải kích thước bao của vỏ robot \cite{urdf}.
+
+\begin{table}[H]\centering
+\caption{Thông số hình học của chuỗi khớp xMateSR5.}
+\begin{tabular}{@{}clrrrc@{}}\toprule
+Khớp & Liên kết & $x$ (mm) & $y$ (mm) & $z$ (mm) & Trục quay\\\midrule
+J1 & Đế $\to$ L1 & 0 & 0 & 328 & $+z$\\
+J2 & L1 $\to$ L2 & 0 & 0 & 0 & $+y$\\
+J3 & L2 $\to$ L3 & 50 & 0 & 400 & $-y$\\
+J4 & L3 $\to$ L4 & $-50$ & 0 & 400 & $+z$\\
+J5 & L4 $\to$ L5 & 0 & 136 & 0 & $-y$\\
+J6 & L5 $\to$ L6 & 0 & 0 & 103.5 & $+z$\\\bottomrule
+\end{tabular}
+\end{table}
+Các góc RPY cố định trong sáu phép nối đều bằng không. Hai thành phần
+400 mm có kèm lệch 50 mm, nên khoảng cách giữa các gốc tương ứng là
+\begin{equation}
+L=\sqrt{400^2+50^2}=403.112887\ \text{mm}.
+\end{equation}
+Ở cấu hình $q_1=\cdots=q_6=0$, vị trí mặt bích tính theo hệ đế URDF là
+\begin{equation}
+\mathbf p_{\rm flange}=(0,136,1231.5)^T\ \text{mm}.
+\end{equation}
+Chiều cao 1231.5 mm trong tư thế duỗi đứng cũng xuất hiện ở hình hãng
+trang kế tiếp. Chiều cao này không phải thông số tầm với 919 mm.
+
+\subsection{Phân biệt tầm với, vùng làm việc và TCP dụng cụ}
+\begin{itemize}
+\item \textbf{919 mm}: tầm với tối đa công bố của SR5-5/0.9C trong bảng
+thông số. Đây là con số dùng khi giới thiệu robot.
+\item \textbf{Vùng làm việc ở Hình~\ref{fig:workspace}}: manual mô tả theo
+điểm tham chiếu cổ tay là giao điểm đường trục J4 và J5. Bản vẽ ghi
+$R806.23$, cùng các biên trong và cung chuyển tiếp. Con số này không nên
+thay thế cho tầm với 919 mm vì điểm tham chiếu khác nhau.
+\item \textbf{Vùng với của TCP hàn}: phụ thuộc mặt bích và phép biến đổi
+dụng cụ; nó còn bị giới hạn bởi hướng mỏ hàn, giới hạn khớp và va chạm.
+\end{itemize}
+Với mỏ hàn hiện tại, TCP lệch mặt bích 180 mm theo $+z$ của mặt bích:
+\begin{equation}
+\mathbf p_{\rm TCP}=\mathbf p_{\rm flange}
++\mathbf R_{\rm flange}\begin{bmatrix}0\\0\\180\end{bmatrix}
+\quad(\text{mm}).
+\end{equation}
+Không lấy $919+180=1099$ mm làm một tầm với làm việc được hãng bảo đảm.
+Để xác định robot tới được mối hàn, phải kiểm tra cả vị trí và hướng TCP
+qua IK trên mô hình đã gắn đúng dụng cụ.
+
+\subsection{Phần gắn thêm trong dự án}
+Mỏ hàn mô phỏng có khối lượng 0.35 kg, COM cách mặt bích 85 mm và TCP
+cách mặt bích 180 mm. Cấu hình camera khác có camera 1 kg và gá 0.15 kg.
+Đây là dữ liệu tải của đề tài trong \file{sr5_dynamics/inputs/parameters.json},
+không phải các phụ kiện mặc định trong thông số thân robot của ROKAE.
+
+\clearpage
+\section{Bản vẽ vùng làm việc của nhà sản xuất}
+\begin{figure}[H]\centering
+\includegraphics[height=0.66\textheight,keepaspectratio]{figures/workspace.pdf}
+\caption{Vùng làm việc và hình chiếu kích thước SR5-5/0.9C.
+Trích Hình 4-2, trang in 26 (trang PDF 30), manual ROKAE \cite{manual}.
+Kích thước ghi trên hình tính bằng mm; hình thu phóng, không dùng tỷ lệ
+in để đo.}\label{fig:workspace}
+\end{figure}
+\noindent\textbf{Đọc bản vẽ.} Hình chiếu bên thể hiện 50, 400, 400, 136,
+103.5 và chiều cao 1231.5 mm. Biên ngoài vùng của điểm tham chiếu cổ tay
+được ghi $R806.23$, gần bằng $2\sqrt{400^2+50^2}$ mm. Bản vẽ này thể hiện
+miền hình học của điểm cổ tay, không đảm bảo mọi hướng dụng cụ đều đạt
+được tại từng điểm trong vùng tô xám.
+
+\clearpage
+\section{Kích thước bao khi gập và giao diện đế}
+\begin{figure}[H]\centering
+\includegraphics[height=0.31\textheight,keepaspectratio]{figures/transport.pdf}
+\caption{Kích thước tham chiếu trong tư thế vận chuyển: rộng 262 mm,
+sâu 427 mm, cao 756 mm. Trích Hình 5-3, trang in 33 (PDF 37), manual
+ROKAE \cite{manual}. Đây không phải kích thước bao khi robot chuyển động.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/base_mount.pdf}
+\caption{Giao diện đế, lỗ lắp và mặt cắt A--A. Trích Hình 5-4,
+trang in 34 (PDF 38), manual ROKAE \cite{manual}. Giữ nguyên các ký hiệu
+dung sai, chuẩn A/B và kích thước của hình gốc.}
+\end{figure}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}p{0.43\textwidth}Y@{}}\toprule
+Hạng mục & Thông số đọc từ manual/bản vẽ\\\midrule
+Bu lông cố định đế & 4 bu lông M8$\times$30, cấp bền 12.9\\
+Mômen siết được manual chỉ định & 35 N\,m\\
+Tấm lắp & Chiều dày ít nhất 25 mm\\
+Vòng bố trí lỗ ghi trên hình & $\varnothing132$ mm\\
+Lỗ xuyên bắt bu lông & 4 lỗ $\varnothing8.4$ FG8; khoét bậc $\varnothing15$, sâu 16.5 mm\\
+Định vị & Lỗ tròn và lỗ dài theo kích thước 8 FG8, sâu 8.5 mm trên bản vẽ\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\clearpage
+\section{Mặt bích lắp dụng cụ}
+\begin{figure}[H]\centering
+\includegraphics[width=0.88\textwidth]{figures/tool_flange.pdf}
+\caption{Mặt bích dụng cụ và mặt cắt E--E. Trích Hình 5-6,
+trang in 36 (PDF 40), manual ROKAE \cite{manual}. Kích thước: mm.}
+\end{figure}
+\begin{table}[H]\centering\small
+\caption{Các kích thước cần đối chiếu khi thiết kế gá mỏ hàn/camera.}
+\begin{tabularx}{\textwidth}{@{}p{0.44\textwidth}Y@{}}\toprule
+Đặc trưng & Giá trị trên bản vẽ hãng\\\midrule
+Lỗ bắt dụng cụ & 4 lỗ ren M6, chiều sâu ren ghi 8 mm, phân bố đều\\
+Đường tròn tâm lỗ ren & $\varnothing50$ mm\\
+Lỗ chốt định vị & $\varnothing6$ H7, sai lệch $0/+0.012$ mm\\
+Chiều sâu lỗ chốt & $6.2\pm0.1$ mm\\
+Đường kính ở mặt cắt E--E & $\varnothing31.5$ H7, sai lệch $0/+0.025$ mm\\
+Bề mặt trụ $\varnothing63$ & h7, sai lệch $-0.03/0$ mm\\
+Đường kính ngoài ở hình nhìn đầu & $\varnothing88$ mm\\
+Mômen siết M6 trong phần mô tả & 15.6 N\,m (manual, trang in 35)\\\bottomrule
+\end{tabularx}
+\end{table}
+Tâm, chuẩn, hướng chốt và các bậc lắp phải theo hình gốc. Chiều dài bu lông
+được chọn theo chiều dày gá và chiều sâu ren cho phép; không đồng nhất
+chiều sâu ren 8 mm với chiều dài toàn bộ bu lông. Khi dựng CAD, nhập kích
+thước và dung sai ghi trên hình thay vì đo khoảng cách trên ảnh.
+
+\subsection{Liên hệ với mô hình tính toán}
+Gá và dụng cụ tạo một phép biến đổi cố định từ mặt bích đến TCP. Nếu thay
+gá, cần cập nhật vị trí/hướng TCP cho IK, đồng thời cập nhật khối lượng,
+COM và tensor quán tính cho động lực học. Vị trí chốt định vị giúp lặp lại
+hướng lắp cơ khí; nó không thay thế việc xác định phép biến đổi TCP.
+
+\clearpage
+\section{Khả năng tải cổ tay và tải tác dụng lên đế}
+\begin{table}[H]\centering
+\caption{Mômen và quán tính tải cổ tay cho phép; manual, trang in 27 \cite{manual}.}
+\begin{tabular}{@{}crr@{}}\toprule
+Trục & Mômen cho phép (N\,m) & Quán tính cho phép (kg\,m$^2$)\\\midrule
+J4 & 11.8 & 0.44\\
+J5 & 11.8 & 0.44\\
+J6 & 5.4 & 0.10\\\bottomrule
+\end{tabular}
+\end{table}
+Đây là giới hạn cho tải ở cổ tay, khác bảng giới hạn mômen khớp ở mục 2.
+Một cụm dụng cụ dưới 5 kg vẫn có thể không đáp ứng nếu COM đặt quá xa hoặc
+quán tính lớn. Manual còn có đồ thị tải theo vị trí COM ở Hình 4-3, trang
+in 27 (PDF 31); cần dùng đồ thị đó khi chốt phương án gá thực tế.
+
+\begin{table}[H]\centering
+\caption{Giá trị giới hạn phản lực và mômen tại đế được hãng liệt kê;
+manual, trang in 35 \cite{manual}.}
+\begin{tabular}{@{}llr@{}}\toprule
+Ký hiệu & Đại lượng & Giới hạn\\\midrule
+$F_{xy}$ & Lực theo phương trong mặt phẳng $XY$ & 480 N\\
+$F_z$ & Lực theo phương $Z$ & 652 N\\
+$M_{xy}$ & Mômen uốn theo phương trong mặt phẳng $XY$ & 120 N\,m\\
+$M_z$ & Mômen quanh phương $Z$ & 151 N\,m\\\bottomrule
+\end{tabular}
+\end{table}
+Hãng ghi các cực trị này không đạt đồng thời. Vì vậy không coi bốn số là
+một trạng thái tải đo được duy nhất, cũng không xem chúng là bảng mômen
+động cơ. Hệ tọa độ và chiều các thành phần xem Hình 5-5 của manual.
+
+\section{Các khác biệt cần giữ khi dùng cho đề tài}
+\begin{enumerate}
+\item \textbf{Biến thể máy:} bảng URDF cho phạm vi gần bản $\pm360^\circ$;
+bản phần cứng $\pm175^\circ$ có không gian cấu hình hẹp hơn ở J1/J4/J5/J6.
+\item \textbf{Giới hạn mômen:} giá trị URDF cao hơn manual 3 N\,m ở
+J1/J2 và 10 N\,m ở J3. Không dùng cột URDF để tự nâng giới hạn cho phép
+của robot thật.
+\item \textbf{Tầm với và kích thước:} 919 mm là thông số tầm với; 1231.5 mm
+là chiều cao tư thế đứng trong bản vẽ; kích thước gập là 262 mm rộng,
+427 mm sâu và 756 mm cao trong tư thế vận chuyển. Ba nhóm thông số có
+ý nghĩa khác nhau.
+\item \textbf{Nguồn phiên bản:} datasheet được tải có ngày 2026-10-30.
+Trang thông tin manual ghi 2.0-B, trong khi đầu trang nội dung còn ghi
+2.0-A. Tài liệu dẫn mã DOC-00001796 và số trang để truy xuất đúng bản đã đọc.
+\end{enumerate}
+
+\clearpage
+\section{Nguồn, truy xuất và sử dụng tệp}
+\begin{table}[H]\centering\small
+\caption{Vị trí thông tin trong tài liệu chính thức. Số trang PDF tính từ 1.}
+\begin{tabularx}{\textwidth}{@{}Ycc@{}}\toprule
+Nội dung trong manual ROKAE & Trang in & Trang PDF\\\midrule
+Biến thể và giới hạn góc & 23--24 & 27--28\\
+Vùng làm việc, Hình 4-2 & 26 & 30\\
+Tải cổ tay, đồ thị COM & 27 & 31\\
+Giới hạn mômen khớp & 28 & 32\\
+Kích thước gập, Hình 5-3 & 33 & 37\\
+Đế lắp, Hình 5-4 & 34 & 38\\
+Phản lực đế và hướng dẫn mặt bích & 35 & 39\\
+Bản vẽ mặt bích, Hình 5-6 & 36 & 40\\\bottomrule
+\end{tabularx}
+\end{table}
+Các bản vẽ được trích giữ tỷ lệ hình học từ PDF gốc, chỉ cắt vùng trống và
+phần văn bản ngoài hình để bố trí trong báo cáo; không sửa thông số hay
+tái vẽ nét. Bản quyền hình gốc thuộc ROKAE. Các liên kết dưới đây dẫn đến
+nguồn hãng để tra cứu bản đầy đủ và phiên bản cập nhật.
+
+\begin{thebibliography}{9}
+\bibitem{datasheet} ROKAE, \emph{xMate SR Series Datasheet}, bản ghi ngày
+2026-10-30, trang 1, cột SR5-5/0.9C. Truy cập 08/12/2026.\newline
+\url{https://static.rokae.com/Downloads/DataSheet/ROKAE_xMate%20SR_EN.pdf}
+\bibitem{manual} ROKAE, \emph{SR5-5/0.9C Hardware Installation Manual},
+DOC-00001796; trang thông tin ghi 2.0-B, đầu trang nội dung ghi 2.0-A.
+Truy cập 08/12/2026.\newline
+\url{https://static.rokae.com/Downloads/Manual/SR5-5%200.9C%20Hardware%20Installation%20Manual.pdf}
+\bibitem{urdf} RokaeRobot, \emph{rokae\_ros2}, tệp
+\file{rokae_description/urdf/xMateSR5.urdf.xacro}, commit
+\file{d6a508c38513d4c39b2f10f14275d0e26df7fb43}.\newline
+\url{https://github.com/RokaeRobot/rokae_ros2/blob/d6a508c38513d4c39b2f10f14275d0e26df7fb43/rokae_description/urdf/xMateSR5.urdf.xacro}
+\end{thebibliography}
+
+\subsection*{Biên dịch và đưa vào báo cáo}
+Gói LaTeX gồm \file{Thong_so_co_khi_ROKAE_SR5.tex} và thư mục
+\file{figures/} chứa bốn hình PDF vector. Trên Overleaf, tải cả gói ZIP,
+chọn \textbf{XeLaTeX} và biên dịch tệp chính. Thông tin trang trích và mã
+băm nguồn được lưu riêng trong \file{figure_sources.json} và
+\file{source_manifest.json}. Các tệp PDF hình có thể được dùng lại trong
+báo cáo chính với chú thích nguồn tương ứng.
+\end{document}

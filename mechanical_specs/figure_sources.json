@@ -1,0 +1,43 @@
+{
+  "workspace": {
+    "pdf_page_1_based": 30,
+    "printed_page": 26,
+    "clip_pdf_points": [
+      151.78109252929687,
+      151.56,
+      422.60617919921873,
+      580.9799999999999
+    ]
+  },
+  "transport": {
+    "pdf_page_1_based": 37,
+    "printed_page": 33,
+    "clip_pdf_points": [
+      167.85203173828123,
+      298.90999999999997,
+      431.5344787597656,
+      548.142
+    ]
+  },
+  "base_mount": {
+    "pdf_page_1_based": 38,
+    "printed_page": 34,
+    "clip_pdf_points": [
+      153.56675244140627,
+      239.96999999999997,
+      544.6262731933595,
+      421.0
+    ]
+  },
+  "tool_flange": {
+    "pdf_page_1_based": 40,
+    "printed_page": 36,
+    "clip_pdf_points": [
+      152.97153247070312,
+      88.41,
+      504.1513151855469,
+      307.33
+    ]
+  },
+  "manual_sha256": "f6f1c2fed2a4ba14f11de53513b98719a6baa99bd62eb66a7541ac25bdd8fdde"
+}

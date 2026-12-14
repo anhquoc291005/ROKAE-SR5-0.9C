@@ -1,0 +1,69 @@
+% Biên dịch bằng XeLaTeX (2 lần), hoặc tectonic main.tex.
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\usepackage[margin=2.25cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{algorithm,algpseudocode}
+\usepackage{enumitem,xcolor,fancyhdr}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\floatname{algorithm}{Thuật toán}
+\algrenewcommand\algorithmicrequire{\textbf{Đầu vào:}}
+\algrenewcommand\algorithmicensure{\textbf{Đầu ra:}}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\newcommand{\R}{\mathbf R}
+\newcommand{\I}{\mathbf I}
+\newcommand{\q}{\mathbf q}
+\newcommand{\vect}[1]{\boldsymbol{#1}}
+\newcommand{\atan}{\operatorname{atan2}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\wrap}{\operatorname{wrap}}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlist{itemsep=3pt,topsep=5pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small ROKAE SR5 • Thuật toán IK và động lực học}
+\fancyfoot[C]{\thepage}
+\hypersetup{pdftitle={Thuật toán IK và động lực học giải tích SR5},pdfauthor={Dự án Weldcom}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+{\Large\sffamily DỰ ÁN WELDCOM\par}
+\vspace{1.5cm}
+{\huge\bfseries Thuật toán động học ngược\par và động lực học giải tích\par}
+\vspace{0.7cm}
+{\LARGE ROKAE xMateSR5\par}
+\vspace{1cm}
+{\large Xây dựng công thức, giả mã và đối chiếu\par với MoveIt 2/KDL và MuJoCo\par}
+\vfill
+\begin{minipage}{0.88\textwidth}
+\textbf{Cơ sở biên soạn.} Mã nguồn trong \file{sr5_analytic/} và
+\file{sr5_dynamics/}; quỹ đạo hàn phôi T đã lưu trong dự án.
+Tài liệu mô tả đúng quy ước góc của URDF và phân biệt kết quả kiểm chứng
+số với độ chính xác trên robot thật.\par
+\medskip
+\textbf{Phạm vi.} Robot sáu khớp quay, đế cố định; IK của TCP mỏ hàn;
+động lực học ngược với ba cấu hình tải. So sánh MuJoCo được thực hiện khi
+tắt ràng buộc khớp và tiếp xúc.
+\end{minipage}
+\vfill
+{\large Ngày 08 tháng 12 năm 2026\par}
+\end{titlepage}
+\pagenumbering{roman}\hypersetup{pageanchor=true}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\input{thuat-toan.tex}
+\end{document}

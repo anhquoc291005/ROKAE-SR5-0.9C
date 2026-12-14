@@ -131,16 +131,23 @@ Các góc trong bảng tính bằng radian. Từ bảng thông số D--H, ma tr�
 \subsection{Động học nghịch robot}
 \subsubsection*{Cơ sở lý thuyết của bài toán động học nghịch}
 \noindent\textbf{Phát biểu tổng quát.}
-Theo tài liệu ME3209~\cite[mục 3.2.1, tr.~66--68]{me3209}, cho tư thế đích của khâu cuối
+Cho trước vị trí \(\mathbf p_d\) và hướng \(R_d\) của khâu cuối trong hệ đế. Hai đại lượng này xác định ma trận tư thế đích
 \[
  H=\begin{bmatrix}R_d&\mathbf p_d\\\mathbf 0^{\mathsf T}&1\end{bmatrix}.
 \]
-Cần tìm \(\mathbf q=[q_1,\ldots,q_n]^{\mathsf T}\) sao cho \(T(\mathbf q)=H\).
-So sánh ba hàng đầu của hai ma trận cho 12 phương trình đại số phi tuyến. Ba phần tử của vectơ vị trí và ba tham số độc lập của ma trận quay tạo thành sáu điều kiện tư thế. Bài toán có thể không có nghiệm, có một nghiệm, có nhiều nghiệm rời rạc hoặc có vô số nghiệm, tùy tư thế đích và cấu trúc tay máy. Mỗi nghiệm phải thỏa giới hạn cơ khí \(q_{i,\min}\le q_i\le q_{i,\max}\).
+Gọi \(T(\mathbf q)\) là ma trận biến đổi thuần nhất của khâu cuối tính từ động học thuận. Bài toán động học nghịch tìm vectơ biến khớp \(\mathbf q=[q_1,\ldots,q_n]^{\mathsf T}\) thỏa mãn
+\[
+ T(\mathbf q)=H
+ \quad\Leftrightarrow\quad
+ T_{ij}(\mathbf q)=H_{ij},\qquad i=1,2,3,\quad j=1,2,3,4.
+\]
+Hàng cuối của hai ma trận đều bằng \([0,0,0,1]\), nên chỉ cần so sánh ba hàng đầu, thu được 12 phương trình đại số phi tuyến. Trong đó, ba phương trình xác định vị trí và chín phương trình xác định hướng. Các phần tử của ma trận quay liên hệ với nhau qua điều kiện trực chuẩn, nên hướng chỉ có ba tham số độc lập. Vì vậy, tư thế đích đặt ra sáu điều kiện độc lập, gồm ba điều kiện vị trí và ba điều kiện hướng.
+
+Tùy tư thế đích và cấu trúc tay máy, bài toán có thể không có nghiệm, có một nghiệm, có nhiều nghiệm rời rạc hoặc có vô số nghiệm. Chỉ những nghiệm thỏa \(q_{i,\min}\le q_i\le q_{i,\max}\) với mọi khớp \(i\) mới phù hợp với giới hạn cơ khí của tay máy.
 
 \medskip
 \noindent\textbf{Giải bằng phương pháp hình học.}
-Dựa vào cấu trúc khâu và trục khớp, chọn các điểm trung gian để rút hệ phương trình tư thế về các quan hệ hình học đơn giản. Nghiệm giải tích cho phép tính trực tiếp biến khớp và liệt kê các nhánh trước khi kiểm tra giới hạn khớp. Khả năng áp dụng phụ thuộc vào cấu trúc tay máy~\cite[mục 3.2.2, tr.~68--70]{me3209}.
+Dựa vào cấu trúc khâu và trục khớp, chọn các điểm trung gian để rút hệ phương trình tư thế về các quan hệ hình học đơn giản. Nghiệm giải tích cho phép tính trực tiếp biến khớp và liệt kê các nhánh trước khi kiểm tra giới hạn khớp. Khả năng áp dụng phụ thuộc vào cấu trúc tay máy.
 
 Với tay máy phẳng ba khớp quay, gọi \(a_i\) là chiều dài khâu \(i\) và \((x_E,y_E,\phi)\) là tư thế đích. Gốc của khâu cuối nằm tại \(x_B=x_E-a_3\cos\phi\), \(y_B=y_E-a_3\sin\phi\). Áp dụng định lý cosin cho hai khâu đầu, đặt \(D=(x_B^2+y_B^2-a_1^2-a_2^2)/(2a_1a_2)\). Với \(|D|\leq 1\), các góc khớp được tính theo
 \begin{align*}
@@ -161,7 +168,7 @@ Hai dấu ở căn tạo ra hai nhánh khuỷu khi \(|D|<1\). Tại \(|D|=1\) ha
  J_f(\mathbf q^{(j)})\Delta\mathbf q &=-\mathbf f(\mathbf q^{(j)}),\qquad
  \mathbf q^{(j+1)}=\mathbf q^{(j)}+\Delta\mathbf q .
 \end{align*}
-Khi \(m=n\) và \(J_f\) khả nghịch, bước lý thuyết là \(\Delta\mathbf q=-J_f^{-1}\mathbf f\). Trình tự lặp theo ME3209~\cite[mục 3.2.3, tr.~71--72]{me3209} gồm:
+Khi \(m=n\) và \(J_f\) khả nghịch, bước lý thuyết là \(\Delta\mathbf q=-J_f^{-1}\mathbf f\). Thực hiện phép lặp theo các bước sau:
 \begin{enumerate}
   \item Chọn \(\mathbf q^{(0)}\), dung sai \(\varepsilon\) và số vòng lặp tối đa \(M\).
   \item Tính \(\mathbf f(\mathbf q^{(j)})\). Nếu \(\|\mathbf f(\mathbf q^{(j)})\|<\varepsilon\), chấp nhận nghiệm. Nếu đã hết số vòng lặp, kết thúc lần tìm nghiệm.
@@ -171,7 +178,7 @@ Có thể theo dõi thêm chuẩn của bước \(\Delta\mathbf q\). Nếu bư�
 
 \medskip
 \noindent\textbf{Chuyển thành bài toán tối ưu có ràng buộc.}
-Theo ME3209~\cite[mục 3.2.4, tr.~72--73]{me3209}, có thể tối thiểu hóa sai lệch bình phương giữa các phần tử của ma trận động học thuận và tư thế đích:
+Bài toán động học nghịch có thể viết thành bài toán tối thiểu hóa tổng bình phương sai lệch giữa các phần tử tương ứng của ma trận động học thuận và ma trận tư thế đích:
 \[
  \min_{\mathbf q}\;
  \frac12\sum_{a=1}^{3}\sum_{b=1}^{4}c_{ab}\bigl(T_{ab}(\mathbf q)-H_{ab}\bigr)^2,
@@ -179,7 +186,7 @@ Theo ME3209~\cite[mục 3.2.4, tr.~72--73]{me3209}, có thể tối thiểu hóa
 \]
 Với mọi \(c_{ab}>0\), giá trị mục tiêu bằng không tương ứng với nghiệm tư thế chính xác. Giá trị tối ưu dương cho một tư thế gần đúng và cần được kiểm tra theo dung sai. Khi chỉ yêu cầu vị trí, đặt trọng số của ba cột hướng bằng không. Với tay máy dư dẫn động, có thể bổ sung tiêu chí như giữ khoảng cách tới giới hạn khớp hoặc tránh vật cản.
 
-Ví dụ, với tay máy SCARA, có thể lập hàm mục tiêu từ bốn phần dư tương ứng với ba tọa độ và góc phương vị. Đặt \(q_{12}=q_1+q_2\). Với chiều trục trong ví dụ của ME3209, vectơ phần dư là
+Ví dụ, với tay máy SCARA, có thể lập hàm mục tiêu từ bốn phần dư tương ứng với ba tọa độ và góc phương vị. Đặt \(q_{12}=q_1+q_2\). Chọn chiều dương của \(q_3\) hướng xuống và chiều dương của \(q_4\) làm giảm góc phương vị. Vectơ phần dư là
 \[
  \mathbf f_{\mathrm{SCARA}}=
  \begin{bmatrix}
@@ -198,7 +205,7 @@ Với tay máy sáu khớp có cổ tay cầu, ba trục khớp cuối giao nhau
  \mathbf p_C=\mathbf p_d+R_d\,{}^{n}\mathbf r_C
              =\mathbf p_C(q_1,q_2,q_3).
 \]
-Giải ba phương trình vị trí trước, sau đó giải \({}^3 R_n(q_4,q_5,q_6)=({}^0R_3)^{\mathsf T}R_d\) để tìm các góc cổ tay. Trong ví dụ RTT--RRR của ME3209, \({}^{n}\mathbf r_C=[0,0,-d_6]^{\mathsf T}\) và bài toán vị trí có dạng tọa độ trụ. Phương pháp tách này cần kiểm tra điều kiện hình học của các trục trước khi áp dụng~\cite[mục 3.2.5, tr.~73--75]{me3209}.
+Giải ba phương trình vị trí trước, sau đó giải \({}^3 R_n(q_4,q_5,q_6)=({}^0R_3)^{\mathsf T}R_d\) để tìm các góc cổ tay. Với tay máy RTT--RRR có tâm cổ tay nằm trên trục cuối, \({}^{n}\mathbf r_C=[0,0,-d_6]^{\mathsf T}\) và bài toán vị trí có dạng tọa độ trụ. Phương pháp tách này cần kiểm tra điều kiện hình học của các trục trước khi áp dụng.
 
 \subsubsection*{Thiết lập và giải bài toán động học nghịch cho SR5}
 \noindent\textbf{Đặt bài toán.}
@@ -253,6 +260,16 @@ Plugin \textit{KDLKinematicsPlugin} tính bước hiệu chỉnh bằng phân r�
   \label{eq:sr5-ik-kdl}
 \end{equation}
 Các phần tử đường chéo của \(\Sigma^+\) bằng \(1/\sigma_i\) đối với các giá trị kỳ dị được giữ lại và bằng \(0\) đối với các giá trị dưới ngưỡng của phép giải SVD. KDL giới hạn bước cập nhật theo giới hạn góc khớp và có thể giảm bước nếu sai số pose tăng. Sau mỗi lần cập nhật, bộ giải tính lại động học thuận. Nghiệm hội tụ khi cả chuẩn sai số vị trí và chuẩn sai số hướng đạt dung sai của bộ giải.
+
+\noindent\textbf{Seed, điều kiện dừng và kiểm tra nghiệm trong dự án.}
+Các công thức trên mô tả một bước cục bộ; plugin còn cắt bước theo giới hạn, giảm bước khi sai số tăng và có thể thử lại từ seed khác~\cite{kdl-source,kdl-svd}. Vì vậy KDL là bộ IK \emph{số}: phép giải đại số tuyến tính bằng SVD chỉ là một bước bên trong vòng lặp, không phải lời giải đóng. Dự án cấu hình \textit{KDLKinematicsPlugin}, không dùng IKFast. Chương trình gọi MoveIt~2.12.4 cho bài hàn phôi T thực hiện như sau:
+\begin{enumerate}
+ \item Điểm đầu: thử lần lượt một danh sách seed cố định, mỗi lần gọi giới hạn \(0{,}25\) s; nếu không đạt mới thử seed ngẫu nhiên. Từ điểm thứ hai, seed là nghiệm của điểm trước, giới hạn thời gian mỗi lần gọi \(0{,}05\) s. Đây là tham số giới hạn, không phải thời gian chạy đã đo.
+ \item Mỗi nghiệm phải qua hàm kiểm tra hợp lệ: nằm trong giới hạn khớp và không va chạm với bàn và phôi trong cảnh lập kế hoạch.
+ \item Nghiệm bị từ chối nếu bước nhảy góc lớn nhất so với điểm trước vượt \(0{,}05\) rad, nhằm tránh đổi nhánh giữa quỹ đạo.
+ \item Sau khi giải, tính lại FK tại \textit{welding\_tcp}, ghi sai số vị trí, sai số góc, ma trận Jacobi và giá trị kỳ dị nhỏ nhất của Jacobi đã chuẩn hóa (hàng tịnh tiến chia cho tầm với \(0{,}919\) m).
+\end{enumerate}
+Trên 882 tư thế, bước nhảy lớn nhất là \(0{,}0746^\circ\), giá trị kỳ dị chuẩn hóa nhỏ nhất là \(0{,}0993\), tức quỹ đạo không đi qua điểm suy biến. Jacobi hình học do MoveIt tính khớp với Jacobi sai phân hữu hạn tới \(2{,}36\times10^{-10}\). Kiểm tra thêm 5.286 mẫu nội suy giữa các điểm không phát hiện va chạm hay vượt giới hạn~\cite{sr5-comparison}.
 
 \subsection{Động học vi phân}
 \subsubsection*{Công thức tổng quát của ma trận Jacobi}
@@ -314,6 +331,7 @@ Với Jacobi hình học, đạo hàm phương trình vận tốc theo thời gi
  \dot J_E=\sum_{i=1}^{n}\frac{\partial J_E}{\partial q_i}\dot q_i .
 \]
 
+\newpage
 \subsubsection*{Áp dụng cho robot SR5}
 Cả sáu cột của \(J_E\) lấy nhánh khớp quay trong phương trình~\eqref{eq:sr5-jacobian-column}. Theo quy ước D--H tiêu chuẩn, trục khớp \(i\) đi qua \(O_{i-1}\) và có hướng \(z_{i-1}\):
 \[
@@ -342,3 +360,5 @@ Gọi \(J_E^{\mathrm{DH}}\) là ma trận tính theo phương trình~\eqref{eq:s
   = J_E^{\mathrm{DH}}(S\mathbf q^{\mathrm{ROS}})\,S.
   \label{eq:sr5-jacobian-ros}
 \end{equation}
+
+\input{chuong/dong-hoc-giai-tich}

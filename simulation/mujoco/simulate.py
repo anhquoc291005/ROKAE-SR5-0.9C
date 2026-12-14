@@ -13,16 +13,14 @@ SOURCE=ROOT.parents[1]/'trajectory/v_path'
 RESULTS=ROOT/'results'
 KP=np.array([600.,600.,400.,120.,100.,70.])
 KD=np.array([50.,50.,35.,10.,8.,6.])
+JOINT_NAMES = tuple(f'joint{i}' for i in range(1, 7))
 
 
-class Simulation:
+class Physics:
     def __init__(self):
         self.model=mujoco.MjModel.from_xml_path(str(ROOT/'generated/sr5_scene.xml'))
         self.data=mujoco.MjData(self.model)
-        self.trajectory=np.loadtxt(SOURCE/'results/trajectory.csv',delimiter=',',skiprows=1)
-        self.targets=np.loadtxt(SOURCE/'generated/targets.csv',delimiter=',',skiprows=1)
-        self.velocity=np.gradient(self.trajectory[:,1:7],self.trajectory[:,0],axis=0)
-        self.joints=[self.model.joint(f'joint{i}') for i in range(1,7)]
+        self.joints=[self.model.joint(name) for name in JOINT_NAMES]
         self.qadr=np.array([int(j.qposadr[0]) for j in self.joints])
         self.dadr=np.array([int(j.dofadr[0]) for j in self.joints])
         self.tcp=int(self.model.site('tcp').id)
@@ -30,23 +28,14 @@ class Simulation:
         self.probe=int(self.model.body('contact_probe').id)
         self.limits=self.model.actuator_ctrlrange[:,1]
         self.last_force=np.zeros(6)
-        self.reset()
 
-    def reset(self):
+    def reset_pose(self, positions):
         mujoco.mj_resetData(self.model,self.data)
         # Initial pose assignment only; subsequent q values come from integration.
-        self.data.qpos[self.qadr]=self.trajectory[0,1:7]
+        self.data.qpos[self.qadr]=positions
         mujoco.mj_forward(self.model,self.data)
 
-    def reference(self,t):
-        q=np.array([np.interp(t,self.trajectory[:,0],self.trajectory[:,j]) for j in range(1,7)])
-        v=np.array([np.interp(t,self.trajectory[:,0],self.velocity[:,j]) for j in range(6)])
-        if t>=self.trajectory[-1,0]:v*=0
-        p=np.array([np.interp(t,self.targets[:,0],self.targets[:,j]) for j in range(1,4)])
-        return q,v,p
-
-    def step(self,disturb=False,control=True):
-        q,v,_=self.reference(self.data.time)
+    def step_reference(self,q,v,disturb=False,control=True):
         # qfrc_bias contains gravity and Coriolis/centrifugal terms.
         tau=KP*(q-self.data.qpos[self.qadr])+KD*(v-self.data.qvel[self.dadr])+self.data.qfrc_bias[self.dadr]
         self.data.ctrl[:]=np.clip(tau,-self.limits,self.limits) if control else 0
@@ -68,6 +57,29 @@ class Simulation:
                 mujoco.mj_contactForce(self.model,self.data,i,self.last_force)
                 max_force=max(max_force,float(np.linalg.norm(self.last_force[:3])))
         return robot_contacts,probe_contacts,max_force
+
+
+class Simulation(Physics):
+    def __init__(self):
+        super().__init__()
+        self.trajectory=np.loadtxt(SOURCE/'results/trajectory.csv',delimiter=',',skiprows=1)
+        self.targets=np.loadtxt(SOURCE/'generated/targets.csv',delimiter=',',skiprows=1)
+        self.velocity=np.gradient(self.trajectory[:,1:7],self.trajectory[:,0],axis=0)
+        self.reset()
+
+    def reset(self):
+        self.reset_pose(self.trajectory[0,1:7])
+
+    def reference(self,t):
+        q=np.array([np.interp(t,self.trajectory[:,0],self.trajectory[:,j]) for j in range(1,7)])
+        v=np.array([np.interp(t,self.trajectory[:,0],self.velocity[:,j]) for j in range(6)])
+        if t>=self.trajectory[-1,0]:v*=0
+        p=np.array([np.interp(t,self.targets[:,0],self.targets[:,j]) for j in range(1,4)])
+        return q,v,p
+
+    def step(self,disturb=False,control=True):
+        q,v,_=self.reference(self.data.time)
+        return self.step_reference(q,v,disturb=disturb,control=control)
 
 
 def validate(seconds=None,disturbance=False):

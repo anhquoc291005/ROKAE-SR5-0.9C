@@ -1,0 +1,37 @@
+\begin{table}[H]
+\centering\small
+\caption{Sai số IK trên 882 tư thế phôi T, bộ tính ngày 09/12/2026.}\label{tab:ik-errors}
+\begin{tabularx}{\textwidth}{@{}Yrr@{}}\toprule
+Chỉ tiêu & Cực đại & RMSE\\\midrule
+Bán giải tích: vị trí TCP (mm) & $7.511\times10^{-13}$ & $3.224\times10^{-13}$\\
+MoveIt~2/KDL: vị trí TCP (mm) & $9.993\times10^{-3}$ & $1.925\times10^{-3}$\\
+Bán giải tích: hướng (độ) & $8.434\times10^{-14}$ & $3.478\times10^{-14}$\\
+MoveIt~2/KDL: hướng (độ) & $4.603\times10^{-5}$ & $2.322\times10^{-5}$\\
+Sai lệch góc hai bộ IK, gộp sáu khớp (độ) & $3.406\times10^{-3}$ & $3.152\times10^{-4}$\\\bottomrule
+\end{tabularx}
+\end{table}
+Tại mỗi tư thế quan sát được tám nghiệm hình học; 882/882 nghiệm được chọn
+nằm trong giới hạn khớp. Bước nhảy góc lớn nhất giữa hai mẫu liên tiếp là
+$0.0746^\circ$ với cả hai bộ giải. Sai lệch theo từng khớp:
+\begin{table}[H]
+\centering\small
+\caption{Sai lệch góc bán giải tích -- KDL theo từng khớp (độ).}\label{tab:ik-joint-gap}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+ & Khớp 1 & Khớp 2 & Khớp 3 & Khớp 4 & Khớp 5 & Khớp 6\\\midrule
+Cực đại & 0.0015071 & 0.0003429 & 0.0009253 & 0.0023462 & 0.0003982 & 0.0034056\\
+RMSE & 0.0002731 & 0.0000492 & 0.0001448 & 0.0003900 & 0.0000778 & 0.0005831\\\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=.94\textwidth]{hinh/02-dong-hoc/2.4-so-sanh-ik/ik_pose_errors.png}
+\caption{Sai số vị trí và hướng TCP của hai bộ IK theo thời gian, kiểm tra
+bằng FK MuJoCo. Trục tung thang log; giá trị dưới $10^{-16}$ được đặt tại
+ngưỡng này khi vẽ.}\label{fig:ik-pose-errors}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.94\textwidth]{hinh/02-dong-hoc/2.4-so-sanh-ik/joint_differences.png}
+\caption{Sai lệch góc có dấu từng khớp: nghiệm bán giải tích trừ nghiệm KDL.}\label{fig:ik-joint-diff}
+\end{figure}
+KDL đã kiểm tra thêm 5.286 mẫu nội suy, không phát hiện va chạm hay vượt
+giới hạn. Nghiệm bán giải tích chưa được kiểm tra lại va chạm. Số liệu đầy
+đủ từng mẫu nằm trong bộ tính so sánh~\cite{sr5-comparison}.

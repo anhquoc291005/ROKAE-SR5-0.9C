@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 635" width="1320" height="635" role="img" aria-labelledby="title description">
+<title id="title">Điều khiển robot SR5 trong MuJoCo qua ROS 2</title>
+<desc id="description">Các pose hàn có mốc thời gian vào MoveIt 2 KDL. Client gửi tệp quỹ đạo ghép từ góc khớp và thời gian qua action FollowJointTrajectory. Server nội suy rồi dùng PD mômen cho MuJoCo. Góc và vận tốc đo được phản hồi về PD và phát lên joint_states để hiển thị.</desc>
+<defs>
+<marker id="command" orient="auto" markerWidth="8" markerHeight="8" refX="7" refY="4"><path d="M0 0L8 4L0 8Z" fill="#1b5795"/></marker>
+<marker id="measured" orient="auto" markerWidth="8" markerHeight="8" refX="7" refY="4"><path d="M0 0L8 4L0 8Z" fill="#166957"/></marker>
+</defs>
+<rect width="1320" height="635" fill="#ffffff"/>
+<text x="36" y="48" font-family="DejaVu Sans" font-size="29" font-weight="700" fill="#142741" text-anchor="start">Điều khiển robot SR5 trong MuJoCo qua ROS 2</text>
+<text x="36" y="89" font-family="DejaVu Sans" font-size="13" font-weight="700" fill="#1b5795" text-anchor="start">LẬP QUỸ ĐẠO HÀN CHỮ V</text>
+<rect x="36" y="105" width="282" height="87" rx="12" fill="#eef5fc" stroke="#b9cfe5" stroke-width="1.4"/>
+<text x="52" y="131" font-family="DejaVu Sans" font-size="17" font-weight="700" fill="#142741" text-anchor="start">Điểm hàn + hướng mỏ</text>
+<text x="52" y="154" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#465b73" text-anchor="start">Tạo pose TCP và mốc thời gian</text>
+<text x="52" y="175" font-family="DejaVu Sans Mono" font-size="12" font-weight="400" fill="#1b5795" text-anchor="start">prepare_workpiece.py → targets.csv</text>
+<rect x="358" y="105" width="282" height="87" rx="12" fill="#eef5fc" stroke="#b9cfe5" stroke-width="1.4"/>
+<text x="374" y="131" font-family="DejaVu Sans" font-size="17" font-weight="700" fill="#142741" text-anchor="start">MoveIt 2 / KDL</text>
+<text x="374" y="154" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#465b73" text-anchor="start">Giải IK cho từng pose TCP</text>
+<text x="374" y="175" font-family="DejaVu Sans Mono" font-size="12" font-weight="400" fill="#1b5795" text-anchor="start">kinematics.cpp</text>
+<rect x="680" y="105" width="282" height="87" rx="12" fill="#eef5fc" stroke="#b9cfe5" stroke-width="1.4"/>
+<text x="696" y="131" font-family="DejaVu Sans" font-size="17" font-weight="700" fill="#142741" text-anchor="start">Quỹ đạo sáu khớp</text>
+<text x="696" y="154" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#465b73" text-anchor="start">Góc khớp (rad) và thời gian (s)</text>
+<text x="696" y="175" font-family="DejaVu Sans Mono" font-size="12" font-weight="400" fill="#1b5795" text-anchor="start">trajectory.csv</text>
+<rect x="1002" y="105" width="282" height="87" rx="12" fill="#eef5fc" stroke="#b9cfe5" stroke-width="1.4"/>
+<text x="1018" y="131" font-family="DejaVu Sans" font-size="17" font-weight="700" fill="#142741" text-anchor="start">Client ROS 2</text>
+<text x="1018" y="154" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#465b73" text-anchor="start">Đóng gói JointTrajectory</text>
+<text x="1018" y="175" font-family="DejaVu Sans Mono" font-size="12" font-weight="400" fill="#1b5795" text-anchor="start">ros_trajectory.py send</text>
+<path d="M318 148.5H352" fill="none" stroke="#1b5795" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#command)"/>
+<path d="M640 148.5H674" fill="none" stroke="#1b5795" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#command)"/>
+<path d="M962 148.5H996" fill="none" stroke="#1b5795" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#command)"/>
+<text x="36" y="250" font-family="DejaVu Sans" font-size="13" font-weight="700" fill="#1b5795" text-anchor="start">THỰC THI QUỸ ĐẠO TRONG MÔ PHỎNG</text>
+<path d="M1143 193V263" fill="none" stroke="#1b5795" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#command)"/>
+<rect x="1036" y="215" width="212" height="26" rx="6" fill="#ffffff"/>
+<text x="1142" y="233" font-family="DejaVu Sans Mono" font-size="13" font-weight="700" fill="#1b5795" text-anchor="middle">FollowJointTrajectory</text>
+<rect x="1002" y="269" width="282" height="87" rx="12" fill="#eef5fc" stroke="#b9cfe5" stroke-width="1.4"/>
+<text x="1018" y="295" font-family="DejaVu Sans" font-size="17" font-weight="700" fill="#142741" text-anchor="start">Action server ROS 2</text>
+<text x="1018" y="318" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#465b73" text-anchor="start">Nhận quỹ đạo và trả kết quả</text>
+<text x="1018" y="339" font-family="DejaVu Sans Mono" font-size="12" font-weight="400" fill="#1b5795" text-anchor="start">ros_trajectory.py serve</text>
+<rect x="680" y="269" width="282" height="87" rx="12" fill="#eef5fc" stroke="#b9cfe5" stroke-width="1.4"/>
+<text x="696" y="295" font-family="DejaVu Sans" font-size="17" font-weight="700" fill="#142741" text-anchor="start">Nội suy theo thời gian</text>
+<text x="696" y="318" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#465b73" text-anchor="start">Tạo góc và vận tốc khớp đặt</text>
+<text x="696" y="339" font-family="DejaVu Sans Mono" font-size="12" font-weight="400" fill="#1b5795" text-anchor="start">q_ref, dq_ref</text>
+<rect x="358" y="269" width="282" height="87" rx="12" fill="#eef5fc" stroke="#b9cfe5" stroke-width="1.4"/>
+<text x="374" y="295" font-family="DejaVu Sans" font-size="17" font-weight="700" fill="#142741" text-anchor="start">PD mômen + bù bias</text>
+<text x="374" y="318" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#465b73" text-anchor="start">Tính mômen cho sáu khớp</text>
+<text x="374" y="339" font-family="DejaVu Sans Mono" font-size="12" font-weight="400" fill="#1b5795" text-anchor="start">simulate.py</text>
+<rect x="36" y="269" width="282" height="87" rx="12" fill="#eef5fc" stroke="#b9cfe5" stroke-width="1.4"/>
+<text x="52" y="295" font-family="DejaVu Sans" font-size="17" font-weight="700" fill="#142741" text-anchor="start">MuJoCo · robot SR5</text>
+<text x="52" y="318" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#465b73" text-anchor="start">Tích phân vật lý và tiếp xúc</text>
+<text x="52" y="339" font-family="DejaVu Sans Mono" font-size="12" font-weight="400" fill="#1b5795" text-anchor="start">mj_step · 2 ms</text>
+<path d="M1002 312.5H968" fill="none" stroke="#1b5795" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#command)"/>
+<path d="M680 312.5H646" fill="none" stroke="#1b5795" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#command)"/>
+<path d="M358 312.5H324" fill="none" stroke="#1b5795" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#command)"/>
+<path d="M230 357V405H499V362" fill="none" stroke="#166957" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#measured)"/>
+<text x="365" y="425" font-family="DejaVu Sans" font-size="13" font-weight="700" fill="#166957" text-anchor="middle">Góc và vận tốc khớp đo được</text>
+<text x="36" y="475" font-family="DejaVu Sans" font-size="13" font-weight="700" fill="#166957" text-anchor="start">PHÁT TRẠNG THÁI VÀ HIỂN THỊ</text>
+<path d="M115 357V455H294V491" fill="none" stroke="#166957" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#measured)"/>
+<rect x="36" y="497" width="282" height="87" rx="12" fill="#ebf7f3" stroke="#b7dacd" stroke-width="1.4"/>
+<text x="52" y="523" font-family="DejaVu Sans" font-size="17" font-weight="700" fill="#142741" text-anchor="start">/joint_states</text>
+<text x="52" y="546" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#465b73" text-anchor="start">Góc và vận tốc khớp từ MuJoCo</text>
+<text x="52" y="567" font-family="DejaVu Sans Mono" font-size="12" font-weight="400" fill="#166957" text-anchor="start">sensor_msgs/JointState</text>
+<rect x="358" y="497" width="282" height="87" rx="12" fill="#ebf7f3" stroke="#b7dacd" stroke-width="1.4"/>
+<text x="374" y="523" font-family="DejaVu Sans" font-size="17" font-weight="700" fill="#142741" text-anchor="start">robot_state_publisher</text>
+<text x="374" y="546" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#465b73" text-anchor="start">Cập nhật tư thế các khâu</text>
+<text x="374" y="567" font-family="DejaVu Sans Mono" font-size="12" font-weight="400" fill="#166957" text-anchor="start">/tf và /tf_static</text>
+<rect x="680" y="497" width="282" height="87" rx="12" fill="#ebf7f3" stroke="#b7dacd" stroke-width="1.4"/>
+<text x="696" y="523" font-family="DejaVu Sans" font-size="17" font-weight="700" fill="#142741" text-anchor="start">RViz</text>
+<text x="696" y="546" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#465b73" text-anchor="start">Hiển thị trạng thái robot</text>
+<text x="696" y="567" font-family="DejaVu Sans Mono" font-size="12" font-weight="400" fill="#166957" text-anchor="start">chạy kèm khi cần</text>
+<path d="M318 541H352" fill="none" stroke="#166957" stroke-width="2.1" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#measured)"/>
+<path d="M640 541H674" fill="none" stroke="#166957" stroke-width="2.1" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#measured)"/>
+</svg>

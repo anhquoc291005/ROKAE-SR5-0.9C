@@ -1,0 +1,188 @@
+\section{Kết quả tính toán và so sánh sai số}
+\input{fk-jacobian-errors.tex}
+\subsection{Các chỉ tiêu đánh giá}
+Tư thế mục tiêu là $(R_d,p_d)$. Với mỗi nghiệm IK, dùng FK của MuJoCo làm
+bộ kiểm tra độc lập; đồng thời đối chiếu FK tự lập để kiểm tra hai mô hình.
+\begin{align}
+ e_p(k)&=\|p(q_k)-p_{d,k}\|_2,\\
+ e_R(k)&=\|\operatorname{Log}(R(q_k)^TR_{d,k})^\vee\|_2,\\
+ \Delta q_i(k)&=q_i^{semi}(k)-q_i^{KDL}(k),\\
+ E_{\max}&=\max_{k,i}|e_i(k)|,\qquad
+ E_{RMS}=\sqrt{\frac{1}{6N}\sum_{k=1}^N\sum_{i=1}^6 e_i(k)^2}.
+\end{align}
+Công thức RMSE cuối áp dụng cho sai lệch góc hoặc mômen gộp sáu khớp.
+Với sai số vị trí/hướng đã là một số vô hướng tại mỗi mẫu, dùng
+$E_{RMS}=\sqrt{N^{-1}\sum_ke(k)^2}$. Sai lệch mômen được tính trên cùng
+$(q,\dot q,\ddot q)$; không lấy quỹ đạo khác nhau cho mỗi bộ giải động lực học.
+Không dùng phần trăm tương đối khi mômen tham chiếu gần zero.
+
+\subsection{Kết quả IK trên 882 tư thế hàn}
+MoveIt 2.12.4 được biên dịch chương trình gọi và chạy lại; KDL giải đủ vị trí
+và hướng, sử dụng kiểm tra giới hạn và va chạm. Hai chuỗi nghiệm có cùng
+seed đầu và mỗi chuỗi dùng nghiệm trước của chính nó từ điểm thứ hai.
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}\toprule
+Chỉ tiêu & Cực đại & RMSE\\\midrule
+Bán giải tích: vị trí (mm) & $7.511\times10^{-13}$ & $3.224\times10^{-13}$\\
+KDL: vị trí (mm) & $9.993\times10^{-3}$ & $1.925\times10^{-3}$\\
+Bán giải tích: hướng (độ) & $8.434\times10^{-14}$ & $3.478\times10^{-14}$\\
+KDL: hướng (độ) & $4.603\times10^{-5}$ & $2.322\times10^{-5}$\\
+Sai lệch góc hai bộ giải (độ) & $3.406\times10^{-3}$ & $3.152\times10^{-4}$\\
+\bottomrule\end{tabular}\end{center}
+Tại mỗi tư thế tìm thấy tám nghiệm hình học; 882 nghiệm được chọn đều nằm
+trong giới hạn khớp. Hai chuỗi nghiệm theo cùng nhánh, nên có thể diễn giải
+sai lệch góc nhỏ trong bảng. Nếu chọn khác nhánh, góc có thể khác nhiều dù
+hai tư thế TCP đều đúng; khi đó phải ưu tiên $e_p,e_R$ để đánh giá.
+KDL đã kiểm tra thêm 5.286 mẫu nội suy và không phát hiện va chạm hoặc vượt
+giới hạn. Nghiệm bán giải tích chưa được kiểm tra lại va chạm.
+
+\subsubsection*{Phân tích sai số giữa hai bộ IK}
+Sai số cực nhỏ của bán giải tích là sai số số học trên mô hình. KDL có sai
+số dư lớn hơn vì dừng theo dung sai; kết quả này không chứng minh robot
+thực có độ chính xác tương ứng, cũng không chứng minh một phương pháp
+nhanh hơn. Không so thời gian Python với timeout KDL.
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}\toprule
+Khớp & Cực đại $|\Delta q_i|$ (độ) & RMSE $\Delta q_i$ (độ)\\\midrule
+1 & 0.0015071 & 0.0002731\\
+2 & 0.0003429 & 0.0000492\\
+3 & 0.0009253 & 0.0001448\\
+4 & 0.0023462 & 0.0003900\\
+5 & 0.0003982 & 0.0000778\\
+6 & 0.0034056 & 0.0005831\\
+\bottomrule\end{tabular}\end{center}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.94\textwidth]{../figures/ik_pose_errors.png}
+\caption{Sai số tư thế của hai bộ IK, được kiểm tra bằng FK MuJoCo. Trục tung dùng thang log; giá trị dưới $10^{-16}$ được đặt tại ngưỡng này khi vẽ.}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.94\textwidth]{../figures/joint_differences.png}
+\caption{Sai lệch góc có dấu: nghiệm bán giải tích trừ nghiệm KDL theo thời gian.}
+\end{figure}
+
+\subsection{Ví dụ nghiệm tại điểm đầu đường hàn}
+Tư thế đầu vào, vị trí tính bằng mét, là
+\[
+ p_d=\begin{bmatrix}0.49489514\\-0.05870000\\0.30397743\end{bmatrix},\qquad
+ R_d\simeq\begin{bmatrix}0&0.79548593&0.60597206\\1&0&0\\0&0.60597206&-0.79548593\end{bmatrix}.
+\]
+Các số trong ma trận được làm tròn khi in. Kết quả góc (độ):
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}\toprule
+Khớp & Bán giải tích & MoveIt 2/KDL\\\midrule
+1 & 151.304535014 & 151.304535021\\
+2 & -1.867965327 & -1.867965321\\
+3 & 123.404387068 & 123.404387083\\
+4 & -139.651280362 & -139.651280339\\
+5 & -26.705322606 & -26.705322588\\
+6 & 29.274990721 & 29.274990703\\
+\bottomrule\end{tabular}\end{center}
+Seed đầu đã gần nghiệm nên sai lệch tại điểm đầu rất nhỏ; bảng cực đại
+phía trên được tính trên toàn bộ 882 tư thế, không chỉ ví dụ này.
+
+\subsection{Động lực học trên cùng bộ trạng thái của ba tải}
+Dùng 201 trạng thái cho mỗi cấu hình tải, tổng 603 lần đối chiếu. Bộ 201
+trạng thái gồm một trạng thái mẫu cố định và 200 trạng thái giả ngẫu nhiên
+với hạt giống 20261209; cùng một bộ được dùng cho cả ba tải. Mỗi góc nằm
+trong giao của $[-2.5,2.5]$ rad với giới hạn cơ khí tương ứng. Vận tốc lấy
+trong $[-2,2]$ rad/s và gia tốc trong $[-5,5]$ rad/s$^2$.
+Môi trường là Python 3.12.3, NumPy 1.26.4, SciPy 1.11.4, MuJoCo 3.12.0.
+
+Các bảng sau dùng tensor gốc. Cản nhớt và armature được giữ giống nhau ở
+mọi bộ tính; tắt ràng buộc, không có ngoại lực hoặc tiếp xúc.
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Tải & NE--MJ max (N.m) & NE--MJ RMSE & NE--Lagrange max\\\midrule
+Trần & $6.185\times10^{-7}$ & $1.224\times10^{-7}$ & $2.132\times10^{-14}$\\
+Mỏ hàn & $6.185\times10^{-7}$ & $1.224\times10^{-7}$ & $2.842\times10^{-14}$\\
+Camera và gá & $6.185\times10^{-7}$ & $1.224\times10^{-7}$ & $2.132\times10^{-14}$\\
+\bottomrule\end{tabular}\end{center}
+NE là Newton--Euler, MJ là MuJoCo; toàn bộ cột sai số có đơn vị N.m.
+Sai số của ba tải gần như trùng nhau khi làm tròn vì dùng cùng trạng thái
+và cùng các tensor khâu robot. Đây không phải ba bộ ngẫu nhiên khác nhau
+như phép thử cũ ngày 08/12. Bảng riêng từng khớp cho cấu hình mỏ hàn:
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}\toprule
+Khớp & NE--MuJoCo max (N.m) & NE--MuJoCo RMSE (N.m)\\\midrule
+1 & $6.185\times10^{-7}$ & $2.413\times10^{-7}$\\
+2 & $4.862\times10^{-7}$ & $1.781\times10^{-7}$\\
+3 & $4.369\times10^{-9}$ & $1.629\times10^{-9}$\\
+4 & $5.169\times10^{-9}$ & $1.440\times10^{-9}$\\
+5 & $4.868\times10^{-9}$ & $1.524\times10^{-9}$\\
+6 & $2.586\times10^{-12}$ & $6.587\times10^{-13}$\\
+\bottomrule\end{tabular}\end{center}
+\input{dynamics-pairwise.tex}
+\subsection{Phân tích sai số do tensor}
+Sai khác phần tử tensor lớn nhất giữa dữ liệu gốc và tensor dựng lại từ
+mô hình MuJoCo đã biên dịch là $1.0402\times10^{-7}$ kg.m$^2$, ở khâu 2.
+Phép chẩn đoán chỉ thay tensor trên một bản sao mô hình Lagrange, rồi tính
+lại trên cùng bộ trạng thái. Sai số cực đại Lagrange--MuJoCo khi đó là
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}\toprule
+Tải & Sai số khi dùng tensor đã biên dịch (N.m)\\\midrule
+Robot trần & $3.553\times10^{-14}$\\
+Mỏ hàn & $3.553\times10^{-14}$\\
+Camera và gá & $4.263\times10^{-14}$\\
+\bottomrule\end{tabular}\end{center}
+Đây là bằng chứng cho thấy chênh lệch tensor sau biên dịch là nguồn chính
+của sai khác trong phép thử. Kết quả chính vẫn giữ tham số gốc. Sai số
+Newton--Euler/Lagrange ở mức $10^{-14}$ N.m thể hiện hai triển khai cơ học
+nhất quán, không phải sai số đo mômen trên robot thật.
+
+\subsection{Ví dụ tính mômen sáu khớp}
+Với robot gắn mỏ hàn, dùng
+\begin{align*}
+ q&=[0,30,-60,0,-90,0]^T\quad(\text{độ}),\\
+ \dot q&=[0.20,-0.15,0.10,0.25,-0.20,0.30]^T\ \mathrm{rad/s},\\
+ \ddot q&=[0.30,-0.20,0.15,-0.10,0.25,-0.30]^T\ \mathrm{rad/s^2}.
+\end{align*}
+Mômen dưới đây đã gồm armature và giảm chấn, không có ngoại lực.
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Khớp & Newton--Euler & Lagrange & MuJoCo\\\midrule
+1 & 0.604537008 & 0.604537008 & 0.604536988\\
+2 & -38.870382227 & -38.870382227 & -38.870382200\\
+3 & 18.276869598 & 18.276869598 & 18.276869598\\
+4 & 3.713413317 & 3.713413317 & 3.713413317\\
+5 & -0.050998600 & -0.050998600 & -0.050998600\\
+6 & 0.056674218 & 0.056674218 & 0.056674218\\
+\bottomrule\end{tabular}\end{center}
+Đơn vị là N.m, dấu theo chiều dương URDF. Những chênh lệch ở chữ số cuối
+có thể không nhìn thấy khi làm tròn; dữ liệu CSV giữ đủ độ chính xác số.
+
+\subsection{Mômen trên quỹ đạo hàn phôi T}
+Dùng cùng 882 trạng thái góc từ lần chạy KDL mới. Vận tốc và gia tốc được
+ước lượng bằng hai lần \file{numpy.gradient} theo vectơ thời gian thực,
+\file{edge_order=2}. Mỗi bộ tính nhận cùng ba vectơ $(q,\dot q,\ddot q)$.
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}\toprule
+Đối chiếu trên quỹ đạo & Sai số cực đại (N.m) & RMSE (N.m)\\\midrule
+NE--MuJoCo & $3.885\times10^{-10}$ & $3.446\times10^{-11}$\\
+NE--Lagrange & $1.066\times10^{-14}$ & $1.716\times10^{-15}$\\
+\bottomrule\end{tabular}\end{center}
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}\toprule
+Khớp & Mômen yêu cầu cực đại tuyệt đối (N.m)\\\midrule
+1 & 0.002373\\
+2 & 12.788835\\
+3 & 16.107728\\
+4 & 3.123307\\
+5 & 0.604181\\
+6 & 0.005487\\
+\bottomrule\end{tabular}\end{center}
+\begin{figure}[H]\centering
+\includegraphics[width=.96\textwidth]{../figures/trajectory_torques.png}
+\caption{Mômen trên quỹ đạo phôi T. Ký hiệu Lagrange và MuJoCo được lấy thưa để dễ đọc; phép so sánh sai số dùng đủ 882 mẫu.}
+\end{figure}
+Các đường gần như chồng nhau. Đây là ước lượng mômen từ mẫu quỹ đạo, chưa
+phải log mômen của servo. Các đỉnh nhọn có thể bị ảnh hưởng bởi đạo hàm sai
+phân của nghiệm IK. Nội suy tuyến tính giữa các mẫu không có gia tốc liên
+tục tại nút, nên cần làm trơn và kiểm tra lại trước khi sử dụng làm lệnh.
+
+\input{trajectory-errors.tex}
+\subsection{Kết luận trong phạm vi phép thử}
+Hai bộ IK đều tái tạo được đường TCP đã chọn; sai lệch góc nhỏ khi theo cùng
+nhánh. Newton--Euler, Lagrange và MuJoCo cho mômen nhất quán trên các trạng
+thái và tải đã xét. Không suy rộng thành độ chính xác tuyệt đối của robot,
+khả năng tìm mọi nghiệm IK, khả năng tránh va chạm của bộ bán giải tích
+hoặc độ chính xác của bộ điều khiển thực.

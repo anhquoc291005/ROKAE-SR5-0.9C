@@ -1,0 +1,49 @@
+\subsection{So sánh động học thuận và Jacobi tại cùng góc khớp}
+Phép kiểm tra ngày 14/12/2026 sử dụng đủ 882 bộ góc KDL trên phôi T.
+Tích D--H của bảng trong báo cáo được đổi dấu khớp bằng $S$ và nhân biến đổi
+cuối đã nêu; FK URDF độc lập, MoveIt và MuJoCo cùng trả tư thế TCP trong hệ đế.
+Đây là so sánh cách tính tại cùng $q$, khác với sai số IK so với tư thế đích.
+Với vị trí, dùng chuẩn Euclid; với hướng, dùng góc của phép quay tương đối.
+\begin{table}[H]
+\centering\small
+\caption{Sai khác động học thuận trên cùng 882 cấu hình.}
+\begin{tabularx}{\textwidth}{@{}Yrr@{}}\toprule
+Chỉ tiêu & Cực đại & RMSE\\\midrule
+D--H / URDF vị trí (m) & $4.887\times10^{-16}$ & $2.075\times10^{-16}$\\
+D--H / URDF hướng (rad) & $5.641\times10^{-16}$ & $2.665\times10^{-16}$\\
+URDF / MoveIt vị trí (m) & $7.997\times10^{-16}$ & $3.323\times10^{-16}$\\
+URDF / MoveIt hướng (rad) & $1.491\times10^{-15}$ & $6.458\times10^{-16}$\\
+URDF / MuJoCo vị trí (m) & $4.084\times10^{-16}$ & $1.764\times10^{-16}$\\
+URDF / MuJoCo hướng (rad) & $5.402\times10^{-16}$ & $2.111\times10^{-16}$\\
+\bottomrule\end{tabularx}\end{table}
+\subsubsection*{Phân tích sai số động học thuận}
+Sai khác cỡ $10^{-16}$--$10^{-15}$ phù hợp với tích lũy làm tròn khi nhân
+ma trận theo thứ tự khác nhau. Phải đổi đúng hệ cuối, chiều khớp 2 và 6 và
+độ dời TCP trước khi so sánh. Nếu bỏ các phép đổi này, sai khác là sai mô
+hình/quy ước, không thể giải thích bằng dung sai bộ giải. Mã ký hiệu cũng
+được thay số ở 102 cấu hình độc lập, sai khác vị trí dưới $10^{-15}$ m.
+Bộ D--H trong tài liệu minh họa cũ dùng cách gán trục khác; chỉ so tư thế
+sau khi chuyển về cùng hệ, không so trực tiếp từng hàng tham số.
+
+Ma trận Jacobi hình học được biểu diễn trong hệ đế, hàng tịnh tiến trước,
+hàng quay sau. Đối chiếu với MoveIt, MuJoCo và sai phân trung tâm có bước
+$h=10^{-6}$ rad. RMSE được tính riêng trên 18 phần tử của mỗi khối và 882
+mẫu, tránh cộng các đại lượng khác đơn vị.
+\begin{table}[H]
+\centering\small
+\caption{Sai khác Jacobi, tách riêng khối tịnh tiến và khối quay.}
+\begin{tabularx}{\textwidth}{@{}Yrr@{}}\toprule
+Chỉ tiêu & Cực đại & RMSE\\\midrule
+URDF / MoveIt: $J_v$ (m/rad) & $9.992\times10^{-16}$ & $1.415\times10^{-16}$\\
+URDF / MoveIt: $J_\omega$ (rad/rad) & $9.992\times10^{-16}$ & $2.398\times10^{-16}$\\
+URDF / MuJoCo: $J_v$ (m/rad) & $6.661\times10^{-16}$ & $9.670\times10^{-17}$\\
+URDF / MuJoCo: $J_\omega$ (rad/rad) & $1.554\times10^{-15}$ & $1.508\times10^{-16}$\\
+URDF / sai phân: $J_v$ (m/rad) & $2.294\times10^{-10}$ & $4.449\times10^{-11}$\\
+URDF / sai phân: $J_\omega$ (rad/rad) & $2.804\times10^{-10}$ & $6.618\times10^{-11}$\\
+\bottomrule\end{tabularx}\end{table}
+\subsubsection*{Phân tích sai số Jacobi}
+Cách tính hình học tự lập và hai thư viện trùng nhau gần độ chính xác máy.
+Sai phân có sai số lớn hơn do đồng thời có sai số cắt cụt $O(h^2)$ và
+sai số làm tròn bị khuếch đại khi chia cho $h$. Giảm $h$ tùy ý không bảo đảm
+kết quả tốt hơn. Sự phù hợp của $J$ không thay cho kiểm tra điều kiện kỳ dị;
+khi một giá trị kỳ dị nhỏ, một sai số tư thế nhỏ vẫn có thể gây bước khớp lớn.

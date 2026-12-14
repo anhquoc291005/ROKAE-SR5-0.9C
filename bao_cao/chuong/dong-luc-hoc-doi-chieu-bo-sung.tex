@@ -1,0 +1,112 @@
+\section{Kiểm chứng Newton--Euler, Lagrange và MuJoCo trên cùng bộ trạng thái}
+\label{sec:validation-ne}
+\subsection{MuJoCo giải cùng phương trình cơ học}
+MuJoCo tính lực thiên lệch bằng thuật toán Newton--Euler đệ quy (RNE) và ma
+trận quán tính bằng thuật toán vật rắn tổ hợp (CRB)~\cite{mujoco-dynamics}.
+Vì vậy đối chiếu Newton--Euler, Lagrange với MuJoCo là đối chiếu các
+\emph{cách triển khai} cùng một phương trình chuyển động. Khi tắt ràng buộc
+và chỉ có cản nhớt thụ động, các trường của MuJoCo tương ứng với
+\eqref{eq:analytic-dyn} như sau:
+\begin{align}
+ \mathbf M_{\rm MJ}&\leftrightarrow\mathbf M+\mathbf A,\qquad
+ \vect q_{\rm bias}\leftrightarrow\mathbf C\dot\q+\vect g,\qquad
+ \vect q_{\rm passive}\leftrightarrow-\mathbf B\dot\q,\\
+ \vect q_{\rm inverse}&=\mathbf M_{\rm MJ}\ddot\q+\vect q_{\rm bias}-\vect q_{\rm passive}.
+\end{align}
+Armature đã nằm trong $\mathbf M_{\rm MJ}$ nên không cộng $\mathbf A\ddot\q$
+thêm lần nữa. \file{qfrc_inverse} là lực suy rộng cần thiết, chưa phải lệnh
+điều khiển servo~\cite{mujoco-api}.
+
+\subsection{Thiết kế phép thử và chỉ tiêu sai số}
+Bộ kiểm chứng ngày 09/12/2026 dùng 201 trạng thái: trạng thái mẫu cố định
+của mục ví dụ và 200 trạng thái giả ngẫu nhiên sinh bằng hạt giống
+\file{20261209}. \emph{Cùng một tập trạng thái} được dùng cho ba tải (robot
+trần, mỏ hàn, camera và gá), tổng 603 lần đối chiếu. Phân bố lấy mẫu là
+\begin{equation}
+ q_i\sim\mathcal U\bigl(\max(-2.5,q_{i,\min}),\,\min(2.5,q_{i,\max})\bigr)\ \mathrm{rad},\quad
+ \dot q_i\sim\mathcal U(-2,2)\ \mathrm{rad/s},\quad
+ \ddot q_i\sim\mathcal U(-5,5)\ \mathrm{rad/s^2}.
+\end{equation}
+Các góc nằm trong giới hạn khớp nhưng chưa được kiểm tra va chạm; chúng phục
+vụ kiểm tra phương trình. Các bộ tính dùng cùng trọng lực, tải, armature và
+hệ số giảm chấn; MuJoCo tắt ràng buộc bằng \file{mjDSBL_CONSTRAINT}, không
+có tiếp xúc hay ngoại lực. Môi trường chạy: Python 3.12.3, NumPy 1.26.4,
+SciPy 1.11.4, MuJoCo 3.12.0. Với $N=201$, chỉ tiêu là
+\begin{equation}
+ E_{\max}=\max_{k,i}|\tau_{i,k}^{A}-\tau_{i,k}^{B}|,\qquad
+ E_{\rm RMS}=\sqrt{\frac{1}{6N}\sum_{k=1}^{N}\sum_{i=1}^{6}
+ \bigl(\tau_{i,k}^{A}-\tau_{i,k}^{B}\bigr)^2}.
+\end{equation}
+Không dùng sai số phần trăm vì nhiều mômen tham chiếu gần không.
+
+\begin{table}[H]
+\centering\small
+\caption{Sai số mômen trên 201 trạng thái cho mỗi tải, tensor gốc (N.m).}\label{tab:ne-validation}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Tải & NE--MuJoCo cực đại & NE--MuJoCo RMSE & NE--Lagrange cực đại\\\midrule
+Robot trần & $6.185\times10^{-7}$ & $1.224\times10^{-7}$ & $2.132\times10^{-14}$\\
+Mỏ hàn & $6.185\times10^{-7}$ & $1.224\times10^{-7}$ & $2.842\times10^{-14}$\\
+Camera và gá & $6.185\times10^{-7}$ & $1.224\times10^{-7}$ & $2.132\times10^{-14}$\\\bottomrule
+\end{tabular}
+\end{table}
+NE là Newton--Euler. Sai số NE--MuJoCo của ba tải trùng nhau khi làm tròn
+vì dùng cùng trạng thái và cùng tensor các khâu robot; tải chỉ thay đổi khâu
+cuối. Sai số theo từng khớp với robot gắn mỏ hàn:
+\begin{table}[H]
+\centering\small
+\caption{Sai số NE--MuJoCo theo khớp, robot gắn mỏ hàn (N.m).}\label{tab:ne-joint}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+ & Khớp 1 & Khớp 2 & Khớp 3 & Khớp 4 & Khớp 5 & Khớp 6\\\midrule
+Cực đại & $6.19\!\times\!10^{-7}$ & $4.86\!\times\!10^{-7}$ & $4.37\!\times\!10^{-9}$ & $5.17\!\times\!10^{-9}$ & $4.87\!\times\!10^{-9}$ & $2.59\!\times\!10^{-12}$\\
+RMSE & $2.41\!\times\!10^{-7}$ & $1.78\!\times\!10^{-7}$ & $1.63\!\times\!10^{-9}$ & $1.44\!\times\!10^{-9}$ & $1.52\!\times\!10^{-9}$ & $6.59\!\times\!10^{-13}$\\\bottomrule
+\end{tabular}
+\end{table}
+Bộ thử này thay cho bộ 201 trạng thái ngày 08/12 (ba bộ ngẫu nhiên khác nhau,
+hạt giống 0). Không áp dụng máy móc ngưỡng $2\times10^{-7}$ N.m của bộ
+52 trạng thái ở mục trước cho bộ này; miền vận tốc, gia tốc khác nhau.
+
+\input{chuong/dynamics-pairwise}
+
+\subsection{Phân tích sai số do tham số và công thức}
+Sai khác tập trung ở khớp 1 và 2. Dựng lại tensor từ \file{body_iquat} và
+\file{body_inertia} của mô hình MuJoCo đã biên dịch, chênh lệch phần tử lớn
+nhất so với tensor gốc là $1.040\times10^{-7}$ kg.m$^2$, ở khâu 2; sai khác
+phần tử $\mathbf M+\mathbf A$ lớn nhất $1.050\times10^{-7}$ kg.m$^2$ và sai
+khác lực thiên lệch lớn nhất $3.885\times10^{-7}$ N.m. Lực thụ động trùng
+hoàn toàn. Khi thay tensor trong \emph{một bản sao} của mô hình Lagrange
+bằng tensor đã biên dịch, sai khác Lagrange--MuJoCo trên cùng 201 trạng thái
+giảm còn $3.55\times10^{-14}$, $3.55\times10^{-14}$ và $4.26\times10^{-14}$
+N.m, tương ứng robot trần, mỏ hàn và camera.
+
+Do đó phép chuyển tensor sang trục chính khi MuJoCo biên dịch là nguồn chính
+của sai khác cỡ $10^{-7}$ N.m, không phải thiếu một hạng động lực học.
+Kết quả chính vẫn dùng tensor gốc; không thay tham số chỉ để giảm sai số.
+
+\subsection{Ví dụ mômen sáu khớp}
+Với robot gắn mỏ hàn, $\q=[0,30,-60,0,-90,0]^T$ độ,
+$\dot\q=[0.20,-0.15,0.10,0.25,-0.20,0.30]^T$ rad/s và
+$\ddot\q=[0.30,-0.20,0.15,-0.10,0.25,-0.30]^T$ rad/s$^2$, ba bộ tính cho:
+\begin{table}[H]
+\centering\small
+\caption{Mômen tại trạng thái mẫu, robot gắn mỏ hàn, đã gồm armature và giảm chấn (N.m).}\label{tab:ne-example}
+\begin{tabular}{@{}crrr@{}}\toprule
+Khớp & Newton--Euler & Lagrange & MuJoCo\\\midrule
+1 & 0.604537008 & 0.604537008 & 0.604536988\\
+2 & $-38.870382227$ & $-38.870382227$ & $-38.870382200$\\
+3 & 18.276869598 & 18.276869598 & 18.276869598\\
+4 & 3.713413317 & 3.713413317 & 3.713413317\\
+5 & $-0.050998600$ & $-0.050998600$ & $-0.050998600$\\
+6 & 0.056674218 & 0.056674218 & 0.056674218\\\bottomrule
+\end{tabular}
+\end{table}
+Kết quả phù hợp với phép cộng từng thành phần Lagrange ở mục ví dụ. Dấu mômen
+theo trục URDF; nó không cho biết động cơ đủ tải nếu chưa so với đặc tính
+truyền động và toàn bộ chu kỳ làm việc.
+
+\subsection{Nhận xét trong phạm vi mô hình}
+Lagrange thuận tiện khi cần phân tích riêng ma trận quán tính, hạng vận tốc
+và trọng lực. Newton--Euler thuận tiện khi tính tổng mômen trực tiếp cho
+nhiều trạng thái. Sự thống nhất giữa hai cách triển khai và MuJoCo xác nhận
+tính nhất quán của phép tính trong các điều kiện đã nêu; nó chưa xác nhận
+tham số quán tính thực, chất lượng mối hàn hay độ chính xác bám của robot.
+Những vấn đề đó cần hiệu chuẩn, nhận dạng và thí nghiệm riêng.

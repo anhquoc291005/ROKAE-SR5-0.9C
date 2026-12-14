@@ -1,0 +1,113 @@
+\subsection{Thiết kế phép kiểm chứng và nguồn số liệu}
+Bảng trong mục này dùng lần chạy kiểm chứng ngày 08/12/2026 với Python
+3.12.3, NumPy 1.26.4, SciPy 1.11.4 và \textbf{MuJoCo 3.12.0}, được lưu ở
+\file{verification.json}. Mã nguồn robot không bị thay đổi khi biên soạn.
+
+IK sử dụng 882 tư thế đích và 882 nghiệm KDL đã lưu của quỹ đạo phôi T.
+Script kiểm tra số dòng và thời gian tương ứng trước khi ghép cặp. Động lực
+học dùng 201 trạng thái cho mỗi cấu hình, tổng 603 trạng thái: một trạng
+thái mẫu cố định và 200 trạng thái giả ngẫu nhiên. Bộ sinh
+\file{default_rng(0)} được khởi tạo một lần, dùng liên tiếp theo thứ tự
+trần, mỏ hàn, camera; các bộ ngẫu nhiên của ba tải vì vậy không giống hệt nhau.
+Miền lấy mẫu là
+\begin{equation}
+q_i\sim\mathcal U(-2.5,2.5)\ \mathrm{rad},\qquad
+\dot q_i\sim\mathcal U(-2,2)\ \mathrm{rad/s},\qquad
+\ddot q_i\sim\mathcal U(-5,5)\ \mathrm{rad/s^2}.
+\end{equation}
+Đây là cùng thiết kế lấy mẫu của script đối chiếu gốc. Thời gian chỉ tính
+phần gọi bộ giải đã khởi tạo; không tính nạp mô hình và không đo một vòng
+điều khiển hoặc cả quá trình lập kế hoạch.
+
+\subsection{Kết quả IK: bán giải tích so với nghiệm KDL đã lưu}
+Các chỉ tiêu sai số được xác định bởi
+\begin{align}
+ e_p&=\|\vect p(\q)-\vect p_d\|_2,\\
+ e_R&=\left\|\operatorname{Log}\bigl(\R(\q)^T\R_d\bigr)^\vee\right\|_2,\\
+ e_q&=\|\q_{\rm semi}-\q_{\rm KDL}\|_\infty,
+\end{align}
+sau khi chọn đại diện góc gần nghiệm KDL. Kết quả:
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}Yrr@{}}\toprule
+Chỉ tiêu & Bán giải tích & KDL đã lưu\\\midrule
+Số tư thế đối chiếu & 882 & 882\\
+Số nghiệm hình học tìm thấy mỗi tư thế & 8 & Một nghiệm lưu\\
+Sai số vị trí lớn nhất (mm) & $6.822\times10^{-13}$ & $9.993\times10^{-3}$\\
+Sai số hướng lớn nhất (độ) & $7.630\times10^{-14}$ & $4.603\times10^{-5}$\\
+Thời gian trung bình lần gọi (ms) & $54.140$ & Chưa đo lại\\\bottomrule
+\end{tabularx}\end{center}
+Sai lệch khớp lớn nhất giữa hai nghiệm cùng nhánh là
+$e_q^{\max}=0.003406^\circ$. Tất cả 882 nghiệm bán giải tích \emph{được chọn}
+đều nằm trong giới hạn của bảng robot; không suy ra rằng mọi nghiệm trong
+tập tám nghiệm đều hợp lệ. Phép kiểm chứng này không kiểm tra lại va chạm
+của nghiệm bán giải tích.
+
+Sai số vị trí cỡ $10^{-13}$ mm là sai số số học của FK trên mô hình lý
+thuyết, không phải độ chính xác cơ khí của robot. KDL có thể dừng khi đạt
+dung sai nên sai số dư lớn hơn không đồng nghĩa với lỗi thuật toán. Không
+thể kết luận bộ giải nào nhanh hơn từ $54.140$ ms của Python và timeout
+$50$ ms của MoveIt, vì một số là thời gian đo, một số là tham số cấu hình.
+
+\subsection{Kết quả động lực học với thông số quán tính gốc}
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Cấu hình & Số trạng thái & NE--MuJoCo (N\,m) & NE--Lagrange (N\,m)\\\midrule
+Robot trần & 201 & $6.000\times10^{-7}$ & $1.421\times10^{-14}$\\
+Mỏ hàn & 201 & $5.814\times10^{-7}$ & $2.132\times10^{-14}$\\
+Camera và gá & 201 & $6.096\times10^{-7}$ & $2.842\times10^{-14}$\\\bottomrule
+\end{tabular}\end{center}
+Các giá trị trên là cực đại theo khớp và trạng thái, không phải sai số trung
+bình. Newton--Euler và Lagrange thống nhất gần mức số học. So với MuJoCo
+3.12.0, sai số lớn nhất toàn bộ phép thử là khoảng
+$6.10\times10^{-7}$ N\,m với tensor gốc.
+
+Để xác định nguồn chênh lệch, một phép chẩn đoán riêng tái dựng tensor trong
+hệ khâu từ \file{body_iquat} và \file{body_inertia} của mô hình đã biên dịch.
+Chênh lệch phần tử tensor lớn nhất là $1.0402\times10^{-7}$ kg\,m$^2$ ở
+khâu 2. Khi chỉ thay tensor của một \emph{bản sao} mô hình Lagrange bằng
+tensor đã biên dịch, sai số mômen trên đúng các trạng thái đó giảm còn
+$2.842\times10^{-14}$, $2.842\times10^{-14}$ và
+$4.263\times10^{-14}$ N\,m, tương ứng ba tải. Kết quả này hỗ trợ xác định
+sự chuyển đổi tensor là nguồn chính của chênh lệch trong lần chạy hiện
+tại. Dữ liệu gốc và bảng kiểm chứng chính vẫn được giữ nguyên.
+
+\subsection{Thời gian thực thi quan sát được}
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Cấu hình & Newton--Euler ($\mu$s) & Lagrange ($\mu$s) & MuJoCo ($\mu$s)\\\midrule
+Robot trần & 705.246 & 1589.247 & 3.178\\
+Mỏ hàn & 699.918 & 1876.536 & 2.887\\
+Camera và gá & 703.573 & 2185.845 & 3.081\\\bottomrule
+\end{tabular}\end{center}
+Các giá trị là trung bình của 201 lần gọi mỗi cấu hình trong một lượt chạy,
+không có phân tích nhiều lượt hay phân vị thời gian. Mã Newton--Euler và
+Lagrange chạy Python/NumPy, trong khi lời gọi Python của MuJoCo vào lõi
+biên dịch. Vì vậy kết quả phản ánh cả triển khai, ngôn ngữ và môi trường;
+không dùng bảng này làm chứng minh về tốc độ của mọi thuật toán cùng họ.
+
+\subsection{Ví dụ mômen tại một trạng thái cụ thể}
+Trạng thái mẫu có chuyển động, không phải chỉ cân bằng trọng lực:
+\begin{align}
+\q&=[0,30,-60,0,-90,0]^T\quad(\text{độ}),\\
+\dot\q&=[0.20,-0.15,0.10,0.25,-0.20,0.30]^T\quad(\mathrm{rad/s}),\\
+\ddot\q&=[0.30,-0.20,0.15,-0.10,0.25,-0.30]^T\quad(\mathrm{rad/s^2}).
+\end{align}
+Với mỏ hàn $0.35$ kg, Newton--Euler cho
+\begin{equation}
+\vect\tau=\begin{bmatrix}
+0.604537\\-38.870382\\18.276870\\3.713413\\-0.050999\\0.056674
+\end{bmatrix}\ \mathrm{N\,m}.
+\end{equation}
+Mômen đã bao gồm quán tính bổ sung và cản nhớt. Dấu âm phản ánh chiều theo
+trục khớp URDF. Không được suy ra động cơ đủ tải chỉ từ giá trị mẫu này;
+việc chọn động cơ còn cần toàn bộ quỹ đạo, mômen cực đại, mômen hiệu dụng
+và đặc tính truyền động.
+
+\subsection{Phân biệt với kết quả cũ trong dự án}
+Tệp gốc \file{sr5_analytic/ket_qua.json} ghi sai số NE--MuJoCo lớn nhất
+$5.684\times10^{-14}$, $2.842\times10^{-14}$ và $7.105\times10^{-14}$ N\,m;
+thời gian IK trung bình $67.284$ ms. README đi kèm ghi phiên bản MuJoCo
+4.1.0, nhưng chính JSON cũ không lưu trường phiên bản. Tài liệu giữ những
+con số đó như \emph{kết quả đã lưu}, không coi chúng là kết quả tái chạy
+bằng MuJoCo 3.12.0. Lần chạy mới có lưu phiên bản và mã băm đầu vào để giúp
+truy xuất về sau. Không trộn số liệu hai môi trường thành một bảng duy nhất.

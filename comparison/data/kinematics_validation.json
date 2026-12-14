@@ -1,0 +1,75 @@
+{
+  "samples": 882,
+  "jacobian_order": "linear xyz then angular xyz; world frame",
+  "finite_difference_step_rad": 1e-06,
+  "rmse": "Pose: over samples; Jacobian: separate linear/angular blocks, over 18 entries and samples.",
+  "errors": {
+    "dh_urdf_position_m": {
+      "max_abs": 4.887365971079175e-16,
+      "rmse": 2.074749740162048e-16
+    },
+    "dh_urdf_rotation_rad": {
+      "max_abs": 5.640733585967482e-16,
+      "rmse": 2.66454419996239e-16
+    },
+    "urdf_moveit_position_m": {
+      "max_abs": 7.996604840713163e-16,
+      "rmse": 3.3234943158491057e-16
+    },
+    "urdf_moveit_rotation_rad": {
+      "max_abs": 1.4909972477228097e-15,
+      "rmse": 6.458271231332448e-16
+    },
+    "urdf_mujoco_position_m": {
+      "max_abs": 4.0840858248338395e-16,
+      "rmse": 1.7642857616579065e-16
+    },
+    "urdf_mujoco_rotation_rad": {
+      "max_abs": 5.402375266580887e-16,
+      "rmse": 2.1105867014692048e-16
+    },
+    "jacobian_urdf_moveit_linear_m_per_rad": {
+      "max_abs": 9.992007221626409e-16,
+      "rmse": 1.4150632009611528e-16
+    },
+    "jacobian_urdf_moveit_angular_rad_per_rad": {
+      "max_abs": 9.992007221626409e-16,
+      "rmse": 2.3981403643412364e-16
+    },
+    "jacobian_urdf_mujoco_linear_m_per_rad": {
+      "max_abs": 6.661338147750939e-16,
+      "rmse": 9.670165402489585e-17
+    },
+    "jacobian_urdf_mujoco_angular_rad_per_rad": {
+      "max_abs": 1.5543122344752192e-15,
+      "rmse": 1.5076201357986725e-16
+    },
+    "jacobian_urdf_finite_difference_linear_m_per_rad": {
+      "max_abs": 2.2939017352285873e-10,
+      "rmse": 4.4491554579911174e-11
+    },
+    "jacobian_urdf_finite_difference_angular_rad_per_rad": {
+      "max_abs": 2.8044466748866625e-10,
+      "rmse": 6.618480401605965e-11
+    }
+  },
+  "boundary_checks": [
+    {
+      "q6_deg": 0,
+      "max_joint_error_rad": 2.220446049250313e-16
+    },
+    {
+      "q6_deg": 15,
+      "max_joint_error_rad": 2.220446049250313e-16
+    },
+    {
+      "q6_deg": -180,
+      "max_joint_error_rad": 2.220446049250313e-16
+    },
+    {
+      "q6_deg": 180,
+      "max_joint_error_rad": 2.220446049250313e-16
+    }
+  ],
+  "passed": true
+}

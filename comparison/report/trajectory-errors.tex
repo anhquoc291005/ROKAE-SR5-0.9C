@@ -1,0 +1,22 @@
+\subsection{Phân tích sai số mômen trên quỹ đạo}
+\begin{table}[H]
+\centering\small
+\caption{Sai số mômen trên các quỹ đạo, cùng trạng thái cho từng cặp (N.m).}
+\begin{tabularx}{\textwidth}{@{}Yrr@{}}\toprule
+Chỉ tiêu & Cực đại & RMSE\\\midrule
+NE / MuJoCo, phôi T (09/12) & $3.885\times10^{-10}$ & $3.446\times10^{-11}$\\
+NE / Lagrange, phôi T (09/12) & $1.066\times10^{-14}$ & $1.716\times10^{-15}$\\
+Lagrange / MuJoCo, phôi T (09/12) & $3.885\times10^{-10}$ & $3.446\times10^{-11}$\\
+Lagrange / MuJoCo, bộ ban đầu T & $3.885\times10^{-10}$ & $3.446\times10^{-11}$\\
+Lagrange / MuJoCo, bộ ban đầu V & $2.385\times10^{-10}$ & $2.484\times10^{-11}$\\
+\bottomrule\end{tabularx}\end{table}
+Trên quỹ đạo chậm, đóng góp quán tính và hạng vận tốc nhỏ nên ảnh hưởng
+của chênh lệch tensor giảm so với tập ngẫu nhiên. Sai số nhỏ giữa các bộ
+không đo sai số của phép lấy đạo hàm: cả ba nhận cùng vận tốc và gia tốc
+sai phân nên cùng chịu sai số đầu vào đó. Xấp xỉ đạo hàm hai lần có thể
+khuếch đại nhiễu nghiệm IK theo bậc $1/h^2$, đặc biệt quanh đoạn dừng và biên.
+Muốn đánh giá sai số mômen vật lý cần xét thêm độ nhạy theo bước lấy mẫu,
+quỹ đạo trơn, sai lệch tải, tâm khối, quán tính, ma sát và dữ liệu đo thực.
+Bộ V có 1.969 mẫu; bộ T có 882 mẫu. Không gộp hai quỹ đạo thành một RMSE
+rồi dùng để xếp hạng phương pháp. Các phép so sánh ở đây là động lực học
+nghịch, không phải sai số bám của bộ điều khiển PD.
