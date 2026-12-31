@@ -137,7 +137,7 @@ def validate(seconds=None,disturbance=False):
         'falling_cube_contact_steps':probe_contact_steps,'falling_cube_peak_contact_force_N':max_probe_force,
         'falling_cube_final_center_z_m':final_probe_z,'expected_rest_center_z_m':.31,
         'unpowered_arm_max_joint_change_rad_after_0_2s':passive_motion,'warnings':warnings,
-        'controller':'Torque motors: PD tracking plus model bias compensation, clipped to URDF effort limits',
+        'controller':'Torque motors: PD tracking plus model bias compensation, clipped to the joint torque limits in the SR5-5/0.9C hardware manual',
         'disturbance':'10 N at torch along world X, t=10..10.5 s' if disturbance else None,
         'limitation':'URDF inertias unverified; assumed tool/damping/friction; convex robot contacts; plate groove visual only'}
     report['passed']=bool(max_fk<1e-8 and max_j<1e-8 and not warnings and not robot_contact_steps and not bounds_steps and passive_motion>1e-3

@@ -269,11 +269,11 @@ Các công thức trên mô tả một bước cục bộ; plugin còn cắt bư
  \item Nghiệm bị từ chối nếu bước nhảy góc lớn nhất so với điểm trước vượt \(0{,}05\) rad, nhằm tránh đổi nhánh giữa quỹ đạo.
  \item Sau khi giải, tính lại FK tại \textit{welding\_tcp}, ghi sai số vị trí, sai số góc, ma trận Jacobi và giá trị kỳ dị nhỏ nhất của Jacobi đã chuẩn hóa (hàng tịnh tiến chia cho tầm với \(0{,}919\) m).
 \end{enumerate}
-Trên 882 tư thế, bước nhảy lớn nhất là \(0{,}0746^\circ\), giá trị kỳ dị chuẩn hóa nhỏ nhất là \(0{,}0993\), tức quỹ đạo không đi qua điểm suy biến. Jacobi hình học do MoveIt tính khớp với Jacobi sai phân hữu hạn tới \(2{,}36\times10^{-10}\). Kiểm tra thêm 5.286 mẫu nội suy giữa các điểm không phát hiện va chạm hay vượt giới hạn~\cite{sr5-comparison}.
+Trên 882 tư thế, bước nhảy lớn nhất là \(0{,}0746^\circ\), giá trị kỳ dị chuẩn hóa nhỏ nhất là \(0{,}0993\), tức quỹ đạo không đi qua điểm suy biến. Jacobi hình học do MoveIt tính khớp với Jacobi sai phân hữu hạn tới \(2{,}36\times10^{-10}\). Kiểm tra thêm 5.286 mẫu nội suy giữa các điểm không phát hiện va chạm hay vượt giới hạn.
 
 \subsection{Động học vi phân}
 \subsubsection*{Công thức tổng quát của ma trận Jacobi}
-Xét điểm công tác \(E\) của tay máy chuỗi \(n\) khớp. Gọi \(\mathbf p_E\) và \(R_E\) là vị trí và ma trận quay của hệ dụng cụ đối với hệ đế. Theo ME3209~\cite[mục 3.3.2--3.3.4, tr.~77--87]{me3209}, vận tốc tịnh tiến \(\mathbf v_E\) và vận tốc góc \(\vec{\omega}_E\), biểu diễn trong hệ đế, thỏa mãn
+Xét điểm công tác \(E\) của tay máy chuỗi \(n\) khớp. Gọi \(\mathbf p_E\) và \(R_E\) là vị trí và ma trận quay của hệ dụng cụ đối với hệ đế. Vận tốc tịnh tiến \(\mathbf v_E\) và vận tốc góc \(\vec{\omega}_E\), biểu diễn trong hệ đế, thỏa mãn
 \begin{equation}
   \begin{bmatrix}\mathbf v_E\\\vec{\omega}_E\end{bmatrix}
   =

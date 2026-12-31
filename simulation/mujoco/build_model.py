@@ -10,6 +10,9 @@ ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT.parents[1] / 'trajectory/v_path'
 OUT = ROOT / 'generated'
 OUT.mkdir(exist_ok=True)
+# Peak joint torque (N.m) from the ROKAE SR5-5/0.9C Hardware Installation Manual, p. 28.
+# Replaces the vendor URDF effort values (113, 113, 70, 25, 25, 19).
+MANUAL_TORQUE_LIMITS = {'joint1': 110., 'joint2': 110., 'joint3': 60., 'joint4': 25., 'joint5': 25., 'joint6': 19.}
 
 
 def values(s):
@@ -73,7 +76,7 @@ def main():
         if joint is not None and joint.get('type')=='revolute':
             limit=joint.find('limit')
             E.SubElement(body,'joint',name=joint.get('name'),type='hinge',axis=joint.find('axis').get('xyz'),range=f'{limit.get("lower")} {limit.get("upper")}')
-            joints.append((joint.get('name'),float(limit.get('effort'))))
+            joints.append((joint.get('name'),MANUAL_TORQUE_LIMITS[joint.get('name')]))
         inertial=link.find('inertial')
         if inertial is not None:
             i={k:float(v) for k,v in inertial.find('inertia').attrib.items()}
@@ -123,7 +126,8 @@ def main():
     path=OUT/'sr5_scene.xml'
     E.ElementTree(xml).write(path,encoding='unicode')
     model=mujoco.MjModel.from_xml_path(str(path))
-    report.update(nq=model.nq,nv=model.nv,actuators=model.nu,joint_effort_limits=[e for _,e in joints])
+    report.update(nq=model.nq,nv=model.nv,actuators=model.nu,joint_effort_limits=[e for _,e in joints],
+                  joint_effort_limits_source='SR5-5/0.9C Hardware Installation Manual, p. 28')
     (OUT/'model_report.json').write_text(json.dumps(report,indent=2))
     print(f'MJCF compiled: nq={model.nq}, nv={model.nv}, motors={model.nu}; {path}')
 

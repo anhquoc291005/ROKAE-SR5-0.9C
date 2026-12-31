@@ -80,7 +80,7 @@ def generate():
     rows=[]
     for key,label in [('tee','Phôi T'),('v_path','Chữ V')]:
         rows.append([label]+[f'{x:.6f}' for x in s['trajectories'][key]['peak_abs_torque_Nm']])
-    rows.append(['Giới hạn URDF']+[str(int(x)) for x in s['trajectories']['tee']['effort_limits_from_model_Nm']])
+    rows.append(['Giới hạn của hãng']+[str(int(x)) for x in s['trajectories']['tee']['effort_limits_from_model_Nm']])
     text+='Giá trị lớn nhất của $|\\tau_j|$ tại các mẫu (N.m):\n'
     text+=table(['Bài thử']+['Khớp '+str(i) for i in range(1,7)],rows,size='footnotesize')
     write('quy-dao',text)

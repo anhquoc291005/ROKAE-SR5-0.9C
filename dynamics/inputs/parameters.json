@@ -363,7 +363,7 @@
     },
     {
       "path": "sr5_mujoco/generated/sr5_scene.xml",
-      "sha256": "0d340448478d33a39562e4dcf5836c450fca29922f99af675b6133d32817b5f7"
+      "sha256": "f13be2df8dc926287f4e2d0f2f8a9d8800c62021ce044092c16b7ef72f0a71a1"
     },
     {
       "path": "sr5_camera_scan/generated/tee_scene.xml",

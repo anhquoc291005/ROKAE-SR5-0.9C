@@ -36,9 +36,9 @@
     </body>
   </worldbody>
   <actuator>
-    <motor name="joint1_torque" joint="joint1" gear="1" ctrllimited="true" ctrlrange="-113 113" />
-    <motor name="joint2_torque" joint="joint2" gear="1" ctrllimited="true" ctrlrange="-113 113" />
-    <motor name="joint3_torque" joint="joint3" gear="1" ctrllimited="true" ctrlrange="-70 70" />
+    <motor name="joint1_torque" joint="joint1" gear="1" ctrllimited="true" ctrlrange="-110 110" />
+    <motor name="joint2_torque" joint="joint2" gear="1" ctrllimited="true" ctrlrange="-110 110" />
+    <motor name="joint3_torque" joint="joint3" gear="1" ctrllimited="true" ctrlrange="-60 60" />
     <motor name="joint4_torque" joint="joint4" gear="1" ctrllimited="true" ctrlrange="-25 25" />
     <motor name="joint5_torque" joint="joint5" gear="1" ctrllimited="true" ctrlrange="-25 25" />
     <motor name="joint6_torque" joint="joint6" gear="1" ctrllimited="true" ctrlrange="-19 19" />
