@@ -149,3 +149,18 @@ Xem [cách nhập góc, vận tốc, gia tốc và lực ngoài](dynamics/README
 - **ROS 2–MuJoCo:** `simulation/mujoco/ros_trajectory.py` nhận `FollowJointTrajectory`, dùng bộ mô phỏng vật lý trong `simulate.py`. Chạy `bash simulation/mujoco/run_ros.sh`; môi trường `MUJOCO_ROS_PYTHON` cần truy cập được cả ROS 2 và MuJoCo (tạo venv từ `/usr/bin/python3 --system-site-packages` nếu cần).
 
 `forward_kinematics/fk_symbolic.py` nay dùng đúng dấu khớp và hệ cuối của bảng D–H trong báo cáo: `symbolic_fk()` trả hệ 6 D–H; `symbolic_tcp_fk()` trả TCP sau phép đổi hệ cố định. Đây là hai hệ khác nhau; không gọi trực tiếp hệ 6 D–H là mặt bích URDF.
+
+## Mô phỏng qua ROS 2 cho phôi T và đường chữ V, ngày 30/12/2026
+
+Ba thư mục `sr5_mujoco/`, `sr5_t_welding_demo/` và `sr5_v_welding_demo/` là phiên bản mô phỏng dùng trong [báo cáo sửa lần 1](Sua%20do%20an%20lan%201/Do%20an%20SR5%20main2%202026-12-29/main2.tex). Mọi lần chạy đi theo một luồng: MoveIt 2/KDL giải động học nghịch, ROS 2 truyền quỹ đạo khớp, robot trong MuJoCo bám theo. Quỹ đạo mới hàn đều 5 mm/s, có đoạn tiếp cận và rút ra riêng. Các thư mục `trajectory/` và `simulation/` giữ quỹ đạo cũ của `bao_cao/`.
+
+```bash
+python3 fetch_sources.py
+/usr/bin/python3 -m venv --system-site-packages .venv-ros-mujoco
+.venv-ros-mujoco/bin/python -m pip install 'mujoco==3.12.0'
+
+bash sr5_mujoco/run_ros.sh --replan   # đường chữ V, lần đầu cần --replan
+bash sr5_mujoco/run_ros_t.sh          # phôi chữ T
+```
+
+Thêm `--view` (sau `--replan` nếu có) để mở cửa sổ MuJoCo. Kết quả ghi vào `sr5_mujoco/results/ros_{T,V}_summary.json`. Xem thêm [hướng dẫn chi tiết](sr5_mujoco/README_VI.md).

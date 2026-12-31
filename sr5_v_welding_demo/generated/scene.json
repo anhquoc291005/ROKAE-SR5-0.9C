@@ -1,0 +1,125 @@
+{
+  "part_id": "v_path_plate",
+  "path_name": "V-shaped welding path",
+  "path_shape": "V",
+  "fixture_source": "Locally generated CadQuery teaching fixture; not upstream dataset ground truth",
+  "source_units": "mm",
+  "world_units": "m",
+  "mesh_scale": 0.001,
+  "work_origin_m": [
+    0.5,
+    0.0,
+    0.3
+  ],
+  "T_world_workpiece": [
+    [
+      1,
+      0,
+      0,
+      0.5
+    ],
+    [
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0.3
+    ],
+    [
+      0,
+      0,
+      0,
+      1
+    ]
+  ],
+  "seam_endpoints_world_m": [
+    [
+      0.43,
+      0.055,
+      0.3
+    ],
+    [
+      0.5,
+      -0.055,
+      0.3
+    ],
+    [
+      0.5700000000000001,
+      0.055,
+      0.3
+    ]
+  ],
+  "tcp_endpoints_world_m": [
+    [
+      0.43,
+      0.055,
+      0.305
+    ],
+    [
+      0.5,
+      -0.055,
+      0.305
+    ],
+    [
+      0.5700000000000001,
+      0.055,
+      0.305
+    ]
+  ],
+  "torch_axis_world": [
+    0.0,
+    0.0,
+    -1.0
+  ],
+  "quaternion_xyzw": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "standoff_m": 0.005,
+  "torch_flange_offset_m": 0.18,
+  "seam_length_m": 0.26076809620810604,
+  "segment_lengths_m": [
+    0.130384048104053,
+    0.13038404810405302
+  ],
+  "duration_s": 62.1536192416212,
+  "table": {
+    "center": [
+      0.5,
+      0.0,
+      0.267
+    ],
+    "size": [
+      0.34,
+      0.3,
+      0.05
+    ]
+  },
+  "bbox_mm": [
+    -130,
+    130,
+    -110,
+    110,
+    -8,
+    0
+  ],
+  "notes": "Hai cạnh thẳng, mỏ hướng xuống. Mỗi cạnh: tiếp cận 5 mm, hàn đều 5 mm/s, rút ra 5 mm; mỏ đổi hướng ngoài đường hàn.",
+  "weld_speed_m_s": 0.005,
+  "weld_window_s": [
+    [
+      2.0,
+      28.076809620810597
+    ],
+    [
+      34.07680962081059,
+      60.1536192416212
+    ]
+  ]
+}

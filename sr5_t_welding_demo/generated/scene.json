@@ -1,0 +1,142 @@
+{
+  "part_id": "p0000_coupon_tee",
+  "seed": 42,
+  "generation": {
+    "ok": true,
+    "part_id": "p0000_coupon_tee",
+    "family": "coupon_tee",
+    "tier": "coupons",
+    "seed": 42,
+    "negative": false,
+    "attempts": 1,
+    "edges": 24,
+    "welds": 4,
+    "detector_welds": 4,
+    "joints": {
+      "Corner/Fillet Weld": 4
+    },
+    "seam_mm": 243.1,
+    "mass_kg": 2.59,
+    "deposit_kg": 0.005,
+    "arc_min": 0.9,
+    "envelope_m3": 0.0071,
+    "size_class": "small",
+    "members": 2,
+    "gen_s": 0.02,
+    "label_s": 0.03
+  },
+  "selected_edge_id": 10,
+  "joint_type": "Corner/Fillet Weld",
+  "source_units": "mm",
+  "world_units": "m",
+  "T_world_workpiece": [
+    [
+      1,
+      0,
+      0,
+      0.5
+    ],
+    [
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0.3
+    ],
+    [
+      0,
+      0,
+      0,
+      1
+    ]
+  ],
+  "mesh_scale": 0.001,
+  "work_origin_m": [
+    0.5,
+    0.0,
+    0.3
+  ],
+  "seam_endpoints_world_m": [
+    [
+      0.497925,
+      -0.0587,
+      0.3
+    ],
+    [
+      0.497925,
+      0.0587,
+      0.3
+    ]
+  ],
+  "tcp_endpoints_world_m": [
+    [
+      0.49489513970604065,
+      -0.0587,
+      0.3039774296472833
+    ],
+    [
+      0.49489513970604065,
+      0.0587,
+      0.3039774296472833
+    ]
+  ],
+  "torch_axis_world": [
+    0.6059720587918745,
+    -0.0,
+    -0.7954859294566669
+  ],
+  "quaternion_xyzw": [
+    0.6699787178442065,
+    0.6699787178442065,
+    0.22611615960791773,
+    0.22611615960791773
+  ],
+  "supporting_normals": [
+    [
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      -0.9640844928256485,
+      -0.0,
+      0.2655957279270742
+    ]
+  ],
+  "standoff_m": 0.005,
+  "torch_flange_offset_m": 0.18,
+  "seam_length_m": 0.1174,
+  "duration_s": 27.48,
+  "peak_tcp_speed_m_s": 0.005,
+  "bbox_mm": [
+    -167.69381256990005,
+    167.69381256997005,
+    -105.61148182540003,
+    105.61148182543003,
+    -4.00000010000003,
+    95.90229725589622
+  ],
+  "table": {
+    "center": [
+      0.5,
+      0,
+      0.27099999989999995
+    ],
+    "size": [
+      0.41538762513987015,
+      0.2912229636508301,
+      0.05
+    ]
+  },
+  "notes": "One straight seam; bisector work angle, zero travel angle; collinear run-in and run-out, constant 5 mm/s along the seam.",
+  "weld_window_s": [
+    2.0,
+    25.48
+  ],
+  "run_in_out_length_m": 0.005
+}
