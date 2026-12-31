@@ -1,0 +1,86 @@
+{
+  "environment": {
+    "python": "3.12.3",
+    "numpy": "1.26.4",
+    "scipy": "1.11.4",
+    "mujoco": "3.12.0"
+  },
+  "scope": "Stored KDL trajectory; constraints disabled for inverse dynamics; no new MoveIt run.",
+  "ik": {
+    "samples": 882,
+    "solutions_min": 8,
+    "solutions_max": 8,
+    "joint_gap_deg": 0.0034056495367224327,
+    "analytic_position_mm": 6.82167738032638e-13,
+    "analytic_rotation_deg": 7.629904383147702e-14,
+    "kdl_position_mm": 0.009992869788930221,
+    "kdl_rotation_deg": 4.602885376650391e-05,
+    "analytic_mean_ms": 56.04999928912769,
+    "selected_solutions_within_limits": 882
+  },
+  "bare": {
+    "samples": 201,
+    "ne_mujoco_error_Nm": 5.999822512148256e-07,
+    "ne_lagrange_error_Nm": 1.4210854715202004e-14,
+    "mean_us": {
+      "ne": 741.3034079660581,
+      "lagrange": 1680.8580198767459,
+      "mujoco": 3.3048059659128524
+    },
+    "example_tau_Nm": [
+      0.5682482816161508,
+      -36.61493482174884,
+      16.88328828423724,
+      3.228871161730522,
+      -0.044629148866987524,
+      0.05667870641326892
+    ]
+  },
+  "torch": {
+    "samples": 201,
+    "ne_mujoco_error_Nm": 5.814333261522364e-07,
+    "ne_lagrange_error_Nm": 2.1316282072803006e-14,
+    "mean_us": {
+      "ne": 731.6809104605767,
+      "lagrange": 1962.7096318677716,
+      "mujoco": 3.0723283442111735
+    },
+    "example_tau_Nm": [
+      0.6045370083340494,
+      -38.87038222735976,
+      18.27686959821087,
+      3.7134133168056103,
+      -0.05099859977945757,
+      0.056674217663268925
+    ]
+  },
+  "camera": {
+    "samples": 201,
+    "ne_mujoco_error_Nm": 6.095631059910289e-07,
+    "ne_lagrange_error_Nm": 2.842170943040401e-14,
+    "mean_us": {
+      "ne": 731.1976020100158,
+      "lagrange": 2277.611432864478,
+      "mujoco": 3.181452728910441
+    },
+    "example_tau_Nm": [
+      0.6916417469237216,
+      -44.02795624045711,
+      21.462652842052663,
+      4.819291795049452,
+      -0.06509031853445985,
+      0.053998181413268925
+    ]
+  },
+  "sha256": {
+    "sr5_analytic/ik_giai_tich.py": "868ca1eeb613d5ccda1b62a7123c1913827dd2545b1e4f4aa472e15ff3f02a43",
+    "sr5_analytic/newton_euler.py": "8cb9bf392b0952e3419906c929fca5fca0e173e3b378633bc0503c88cda1876f",
+    "sr5_dynamics/dynamics.py": "a714d28a79d23c171eec9a7f4ded9f6cca5901ae5d40b2d00cc22468bb57c03f",
+    "sr5_dynamics/inputs/parameters.json": "51e56f26a8a3289f2a0bc89d125c80a76d9f8f35e2dbe7d8d4e20d5a32916b06",
+    "sr5_welding_demo/generated/targets.csv": "d782fd3133f1bf49c750a9d8a601e5f62ccb4b7864c04c08ace416a0c4d01e6c",
+    "sr5_welding_demo/results/trajectory.csv": "fb3ad959b5a65565e2ef0e92811fc98ede595edaf2727b50fa04be8b12214aa5",
+    "sr5_dynamics/inputs/bare.xml": "191a046838daa24ac7fec18c568c768a14590cd7ddbbcd3622ea8e089b938d50",
+    "sr5_dynamics/inputs/torch.xml": "6d535c8643e7273006c7d474dc9c95b750a18b3372b9e31adb7ca8942720c377",
+    "sr5_dynamics/inputs/camera.xml": "e4c3a52686147464cd8d9639227c3bd820ef7b2ab910fb3ff4e1bf9d01d39fdb"
+  }
+}

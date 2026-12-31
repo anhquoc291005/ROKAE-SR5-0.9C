@@ -1,0 +1,7 @@
+# Chỉ đưa nguồn báo cáo lên repo công khai.
+# Nhận xét của giảng viên, thông tin cá nhân và các bản PDF/DOCX có bìa giữ ở máy.
+/Nhan xet */
+*.pdf
+*.docx
+thong-tin-ca-nhan.tex
+GHI_CHU_RA_SOAT_*.txt

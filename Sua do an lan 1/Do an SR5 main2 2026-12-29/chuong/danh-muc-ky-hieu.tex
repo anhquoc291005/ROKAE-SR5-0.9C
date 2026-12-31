@@ -1,0 +1,61 @@
+% Danh mục ký hiệu và chữ viết tắt (góp ý 4.1). Chỉ tô xanh tiêu đề.
+\chapter*{\hlw{Danh}\hlsp\hlw{mục}\hlsp\hlw{ký}\hlsp\hlw{hiệu}\hlsp\hlw{và}\hlsp\hlw{chữ}\hlsp\hlw{viết}\hlsp\hlw{tắt}}
+\phantomsection\addcontentsline{toc}{chapter}{Danh mục ký hiệu và chữ viết tắt}
+\begingroup\small\renewcommand{\arraystretch}{1}
+\noindent\textbf{Ký hiệu}\par\nopagebreak\smallskip
+\noindent\begin{tabularx}{\textwidth}{@{}p{.15\textwidth}Yp{.22\textwidth}@{}}\toprule
+Ký hiệu & Ý nghĩa & Đơn vị\\\midrule
+$\q,\ \dot\q,\ \ddot\q$ & Vectơ góc, vận tốc và gia tốc của sáu khớp & rad, rad/s, rad/s$^2$\\
+$\theta_i,\ d_i,\ a_i,\ \alpha_i$ & Bốn tham số Denavit--Hartenberg của khâu $i$ & rad, m\\
+$S$ & Ma trận đổi dấu góc khớp giữa URDF và bảng D--H & --\\
+${}^{i-1}T_i$ & Ma trận biến đổi thuần nhất từ hệ $\{i\}$ sang hệ $\{i-1\}$ & --\\
+$\R$ & Ma trận quay & --\\
+$\mathbf p_E,\ \mathbf p_d$ & Vị trí đầu mỏ và vị trí yêu cầu trong hệ đế & m\\
+$\mathbf v_E,\ \vec\omega_E$ & Vận tốc tịnh tiến và vận tốc góc của đầu mỏ & m/s, rad/s\\
+$J_E,\ J_a$ & Jacobi hình học và Jacobi giải tích & --\\
+$d_w,\ d_6,\ d_t$ & Độ lệch cổ tay, khoảng cách khớp 5--mặt bích, mặt bích--mỏ & m\\
+$e_p,\ e_R$ & Sai số vị trí và sai số hướng của đầu mỏ & m, rad\\
+$E_{\max},\ E_{\mathrm{RMS}}$ & Sai số lớn nhất và sai số quân phương & theo đại lượng\\
+$m_i,\ r_{ci}$ & Khối lượng và tọa độ tâm khối của khâu $i$ & kg, m\\
+$I_{ci}$ & Tensor quán tính của khâu $i$ tại tâm khối & kg$\cdot$m$^2$\\
+$M(q)$ & Ma trận quán tính của robot & kg$\cdot$m$^2$\\
+$c(q,\dot q)$ & Vectơ mômen Coriolis và ly tâm & N$\cdot$m\\
+$g(q)$ & Vectơ mômen trọng lực & N$\cdot$m\\
+$A,\ B$ & Quán tính bổ sung quy đổi về khớp và hệ số giảm chấn khớp & kg$\cdot$m$^2$, N$\cdot$m$\cdot$s/rad\\
+$\tau$ & Vectơ mômen khớp & N$\cdot$m\\
+$F_{ext}$ & Vectơ lực và mômen ngoài tác dụng lên đầu mỏ & N, N$\cdot$m\\
+$K_p,\ K_d$ & Ma trận hệ số tỉ lệ và vi phân của bộ điều khiển PD & N$\cdot$m/rad, N$\cdot$m$\cdot$s/rad\\\bottomrule
+\end{tabularx}
+
+\medskip
+\noindent\textbf{Chữ viết tắt}\par\nopagebreak\smallskip
+\noindent\begin{tabularx}{\textwidth}{@{}p{.12\textwidth}p{.42\textwidth}Y@{}}\toprule
+Viết tắt & Viết đầy đủ & Ý nghĩa\\\midrule
+CRB & Composite Rigid Body & Thuật toán vật rắn tổ hợp\\
+D--H & Denavit--Hartenberg & Quy ước gán hệ trục và tham số khâu\\
+FK & Forward Kinematics & Động học thuận\\
+IK & Inverse Kinematics & Động học nghịch\\
+KDL & Kinematics and Dynamics Library & Thư viện động học dùng trong MoveIt~2\\
+MJCF & MuJoCo XML & Định dạng mô tả mô hình của MuJoCo\\
+NE & Newton--Euler & Phương pháp Newton--Euler\\
+PD & Proportional--Derivative & Điều khiển tỉ lệ -- vi phân\\
+RMSE & Root Mean Square Error & Sai số quân phương\\
+RNE & Recursive Newton--Euler & Thuật toán Newton--Euler đệ quy\\
+ROS~2 & Robot Operating System 2 & Nền tảng phần mềm điều khiển robot\\
+RPY & Roll--Pitch--Yaw & Ba góc quay quanh các trục $x$, $y$, $z$\\
+\hlw{SRDF} & \hlw{Semantic}\hlsp\hlw{Robot}\hlsp\hlw{Description}\hlsp\hlw{Format} & \hlw{Định}\hlsp\hlw{dạng}\hlsp\hlw{mô}\hlsp\hlw{tả}\hlsp\hlw{nhóm}\hlsp\hlw{khớp}\hlsp\hlw{và}\hlsp\hlw{cặp}\hlsp\hlw{khâu}\hlsp\hlw{bỏ}\hlsp\hlw{qua}\hlsp\hlw{va}\hlsp\hlw{chạm}\\
+SVD & Singular Value Decomposition & Phân rã giá trị kỳ dị\\
+TCP & Tool Center Point & Điểm làm việc của đầu mỏ\\
+URDF & Unified Robot Description Format & Định dạng mô tả robot trong ROS\\\bottomrule
+\end{tabularx}
+
+\medskip
+\noindent\textbf{Thuật ngữ tiếng Anh giữ nguyên trong bài}\par\nopagebreak\smallskip
+\noindent\begin{tabularx}{\textwidth}{@{}p{.16\textwidth}Y@{}}\toprule
+action & Cơ chế của ROS~2 để gửi một nhiệm vụ, nhận phản hồi và kết quả\\
+armature & Quán tính bổ sung quy đổi về khớp trong mô hình MuJoCo\\
+client, server & Chương trình gửi yêu cầu và chương trình nhận, thực hiện yêu cầu\\
+mesh & Lưới hình học mô tả bề mặt các khâu của robot\\
+servo & Bộ truyền động điều khiển động cơ khớp\\\bottomrule
+\end{tabularx}
+\endgroup

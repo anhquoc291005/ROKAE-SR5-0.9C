@@ -1,0 +1,314 @@
+\section{Mô phỏng tác vụ hàn đơn giản}\label{sec:han-don-gian}
+Xét một đường hàn góc thẳng trên phôi chữ T. Robot SR5 phải đưa đầu mỏ từ đầu \(A\) đến đầu \(B\), giữ nguyên hướng mỏ và khoảng cách đến đường hàn. \hlw{Mỏ}\hlsp\hlw{tăng}\hlsp\hlw{tốc}\hlsp\hlw{trên}\hlsp\hlw{một}\hlsp\hlw{đoạn}\hlsp\hlw{ngắn}\hlsp\hlw{trước}\hlsp\hlw{\(A\),}\hlsp\hlw{đi}\hlsp\hlw{hết}\hlsp\hlw{đường}\hlsp\hlw{hàn}\hlsp\hlw{với}\hlsp\hlw{tốc}\hlsp\hlw{độ}\hlsp\hlw{không}\hlsp\hlw{đổi}\hlsp\hlw{rồi}\hlsp\hlw{giảm}\hlsp\hlw{tốc}\hlsp\hlw{trên}\hlsp\hlw{một}\hlsp\hlw{đoạn}\hlsp\hlw{ngắn}\hlsp\hlw{sau}\hlsp\hlw{\(B\).} \hlw{Đường}\hlsp\hlw{hàn}\hlsp\hlw{thứ}\hlsp\hlw{hai}\hlsp\hlw{có}\hlsp\hlw{dạng}\hlsp\hlw{chữ}\hlsp\hlw{V,}\hlsp\hlw{dùng}\hlsp\hlw{để}\hlsp\hlw{kiểm}\hlsp\hlw{tra}\hlsp\hlw{khi}\hlsp\hlw{mỏ}\hlsp\hlw{đổi}\hlsp\hlw{hướng}\hlsp\hlw{(mục~\ref{sec:bo-tri-v}).}\hlsp\hlw{Cả}\hlsp\hlw{hai}\hlsp\hlw{quỹ}\hlsp\hlw{đạo}\hlsp\hlw{được}\hlsp\hlw{giải}\hlsp\hlw{bằng}\hlsp\hlw{MoveIt~2}\hlsp\hlw{với}\hlsp\hlw{bộ}\hlsp\hlw{giải}\hlsp\hlw{KDL.}
+
+\subsection{Điều kiện đầu vào và quỹ đạo đặt}\label{sec:quy-dao-dat}
+\hlw{Bố}\hlsp\hlw{trí}\hlsp\hlw{đế}\hlsp\hlw{robot,}\hlsp\hlw{bàn}\hlsp\hlw{và}\hlsp\hlw{phôi,}\hlsp\hlw{tọa}\hlsp\hlw{độ}\hlsp\hlw{hai}\hlsp\hlw{đầu}\hlsp\hlw{đường}\hlsp\hlw{hàn}\hlsp\hlw{\(A\),}\hlsp\hlw{\(B\)}\hlsp\hlw{và}\hlsp\hlw{các}\hlsp\hlw{yêu}\hlsp\hlw{cầu}\hlsp\hlw{về}\hlsp\hlw{tư}\hlsp\hlw{thế}\hlsp\hlw{mỏ}\hlsp\hlw{lấy}\hlsp\hlw{theo}\hlsp\hlw{mục~\ref{sec:bo-tri}}\hlsp\hlw{(Bảng~\ref{tab:bo-tri}).} Đường hàn là giao tuyến thẳng giữa hai mặt cần hàn, \hlw{có}\hlsp\hlw{chiều}\hlsp\hlw{dài} \(L=\|B-A\|=117.4\,\mathrm{mm}\).
+Chọn trục \(x\) của đầu mỏ theo tiếp tuyến \(\mathbf x_d=(B-A)/L\). Trục \(z\) của mỏ hướng từ mặt bích về phía đường hàn. Chương trình lấy hướng ngược với tổng hai pháp tuyến đơn vị của hai mặt phôi, loại thành phần dọc tiếp tuyến rồi chuẩn hóa. \hlw{Trên}\hlsp\hlw{đường}\hlsp\hlw{hàn}\hlsp\hlw{này,} \(\mathbf z_d\simeq(0.605972,0,-0.795486)^{\mathsf T}\). \hlw{Zhou}\hlsp\hlw{và}\hlsp\hlw{cộng}\hlsp\hlw{sự~\cite{zhou-seam}}\hlsp\hlw{cũng}\hlsp\hlw{gắn}\hlsp\hlw{hệ}\hlsp\hlw{trục}\hlsp\hlw{mỏ}\hlsp\hlw{theo}\hlsp\hlw{hướng}\hlsp\hlw{đi}\hlsp\hlw{và}\hlsp\hlw{pháp}\hlsp\hlw{tuyến}\hlsp\hlw{bề}\hlsp\hlw{mặt}\hlsp\hlw{khi}\hlsp\hlw{lập}\hlsp\hlw{đường}\hlsp\hlw{hàn}\hlsp\hlw{cho}\hlsp\hlw{robot.} Hướng đặt giữ cố định suốt đoạn thẳng:
+\[
+  R_d=[\,\mathbf x_d\quad\mathbf z_d\times\mathbf x_d\quad\mathbf z_d\,].
+\]
+Để TCP cách đường hàn \(h=5\,\mathrm{mm}\) dọc trục mỏ, \hlw{vị}\hlsp\hlw{trí}\hlsp\hlw{TCP}\hlsp\hlw{ứng}\hlsp\hlw{với}\hlsp\hlw{hai}\hlsp\hlw{đầu}\hlsp\hlw{đường}\hlsp\hlw{hàn}\hlsp\hlw{là}\hlsp\hlw{\(\mathbf p_A=A-h\mathbf z_d\)}\hlsp\hlw{và}\hlsp\hlw{\(\mathbf p_B=B-h\mathbf z_d\).}\hlsp\hlw{Trên}\hlsp\hlw{đoạn}\hlsp\hlw{hàn,}\hlsp\hlw{TCP}\hlsp\hlw{di}\hlsp\hlw{chuyển}\hlsp\hlw{theo}\hlsp\hlw{chiều}\hlsp\hlw{\(+y\)}\hlsp\hlw{từ}\hlsp\hlw{\(-58.700\)}\hlsp\hlw{đến}\hlsp\hlw{\(58.700\,\mathrm{mm}\),} với \(x\simeq494.895\,\mathrm{mm}\) và \(z\simeq303.977\,\mathrm{mm}\).
+
+\hlw{Khi}\hlsp\hlw{hàn,}\hlsp\hlw{tốc}\hlsp\hlw{độ}\hlsp\hlw{mỏ}\hlsp\hlw{cần}\hlsp\hlw{không}\hlsp\hlw{đổi}\hlsp\hlw{để}\hlsp\hlw{lượng}\hlsp\hlw{nhiệt}\hlsp\hlw{và}\hlsp\hlw{kim}\hlsp\hlw{loại}\hlsp\hlw{đắp}\hlsp\hlw{trên}\hlsp\hlw{một}\hlsp\hlw{đơn}\hlsp\hlw{vị}\hlsp\hlw{chiều}\hlsp\hlw{dài}\hlsp\hlw{đều}\hlsp\hlw{nhau.}\hlsp\hlw{Nếu}\hlsp\hlw{áp}\hlsp\hlw{một}\hlsp\hlw{luật}\hlsp\hlw{bậc}\hlsp\hlw{năm}\hlsp\hlw{cho}\hlsp\hlw{cả}\hlsp\hlw{đường}\hlsp\hlw{hàn,}\hlsp\hlw{tốc}\hlsp\hlw{độ}\hlsp\hlw{sẽ}\hlsp\hlw{tăng}\hlsp\hlw{từ}\hlsp\hlw{0}\hlsp\hlw{đến}\hlsp\hlw{đỉnh}\hlsp\hlw{rồi}\hlsp\hlw{giảm}\hlsp\hlw{về}\hlsp\hlw{0}\hlsp\hlw{ngay}\hlsp\hlw{trên}\hlsp\hlw{mối}\hlsp\hlw{hàn.}\hlsp\hlw{Vì}\hlsp\hlw{vậy}\hlsp\hlw{quỹ}\hlsp\hlw{đạo}\hlsp\hlw{được}\hlsp\hlw{chia}\hlsp\hlw{thành}\hlsp\hlw{ba}\hlsp\hlw{đoạn}\hlsp\hlw{trên}\hlsp\hlw{cùng}\hlsp\hlw{một}\hlsp\hlw{đường}\hlsp\hlw{thẳng,}\hlsp\hlw{việc}\hlsp\hlw{tăng}\hlsp\hlw{và}\hlsp\hlw{giảm}\hlsp\hlw{tốc}\hlsp\hlw{nằm}\hlsp\hlw{ngoài}\hlsp\hlw{đường}\hlsp\hlw{hàn:}
+\begin{enumerate}
+ \item \hlw{Tiếp}\hlsp\hlw{cận}\hlsp\hlw{(\(0\le t<T_a\)):}\hlsp\hlw{TCP}\hlsp\hlw{xuất}\hlsp\hlw{phát}\hlsp\hlw{từ}\hlsp\hlw{trạng}\hlsp\hlw{thái}\hlsp\hlw{đứng}\hlsp\hlw{yên}\hlsp\hlw{ở}\hlsp\hlw{trước}\hlsp\hlw{\(A\)}\hlsp\hlw{và}\hlsp\hlw{tăng}\hlsp\hlw{tốc}\hlsp\hlw{đến}\hlsp\hlw{tốc}\hlsp\hlw{độ}\hlsp\hlw{hàn}\hlsp\hlw{\(v_h\)}\hlsp\hlw{đúng}\hlsp\hlw{tại}\hlsp\hlw{\(A\).}
+ \item \hlw{Hàn}\hlsp\hlw{(\(T_a\le t\le T_a+T_h\)):}\hlsp\hlw{TCP}\hlsp\hlw{đi}\hlsp\hlw{từ}\hlsp\hlw{\(A\)}\hlsp\hlw{đến}\hlsp\hlw{\(B\)}\hlsp\hlw{với}\hlsp\hlw{tốc}\hlsp\hlw{độ}\hlsp\hlw{\(v_h\),}\hlsp\hlw{trong}\hlsp\hlw{đó}\hlsp\hlw{\(T_h=L/v_h\).}
+ \item \hlw{Rút}\hlsp\hlw{ra}\hlsp\hlw{(\(T_a+T_h<t\le T\)):}\hlsp\hlw{TCP}\hlsp\hlw{đi}\hlsp\hlw{tiếp}\hlsp\hlw{qua}\hlsp\hlw{\(B\),}\hlsp\hlw{giảm}\hlsp\hlw{tốc}\hlsp\hlw{và}\hlsp\hlw{dừng;}\hlsp\hlw{\(T=2T_a+T_h\).}
+\end{enumerate}
+\hlw{Tốc}\hlsp\hlw{độ}\hlsp\hlw{ở}\hlsp\hlw{hai}\hlsp\hlw{đoạn}\hlsp\hlw{đầu}\hlsp\hlw{và}\hlsp\hlw{cuối}\hlsp\hlw{biến}\hlsp\hlw{thiên}\hlsp\hlw{theo}\hlsp\hlw{đa}\hlsp\hlw{thức}\hlsp\hlw{bậc}\hlsp\hlw{năm~\cite{modern-dynamics}}\hlsp\hlw{\(\beta(u)=10u^3-15u^4+6u^5\),}\hlsp\hlw{\(0\le u\le1\):}
+\begin{align}
+ \suam{v_d(t)}&\suam{=\begin{cases}
+  v_h\,\beta(t/T_a),&0\le t<T_a,\\
+  v_h,&T_a\le t\le T_a+T_h,\\
+  v_h\,\beta\bigl((T-t)/T_a\bigr),&T_a+T_h<t\le T,
+ \end{cases}}\label{eq:v-ba-doan}\\
+ \suam{\mathbf p_d(t)}&\suam{=\mathbf p_A+d(t)\,\mathbf x_d,\qquad d(t)=-\ell_a+\int_0^t v_d(\tau)\,\mathrm d\tau .}
+\end{align}
+\hlw{Do}\hlsp\hlw{\(\beta'\)}\hlsp\hlw{và}\hlsp\hlw{\(\beta''\)}\hlsp\hlw{bằng}\hlsp\hlw{không}\hlsp\hlw{ở}\hlsp\hlw{\(u=0\)}\hlsp\hlw{và}\hlsp\hlw{\(u=1\),}\hlsp\hlw{gia}\hlsp\hlw{tốc}\hlsp\hlw{\(\dot v_d\)}\hlsp\hlw{và}\hlsp\hlw{đạo}\hlsp\hlw{hàm}\hlsp\hlw{của}\hlsp\hlw{nó}\hlsp\hlw{liên}\hlsp\hlw{tục}\hlsp\hlw{trên}\hlsp\hlw{cả}\hlsp\hlw{quỹ}\hlsp\hlw{đạo}\hlsp\hlw{và}\hlsp\hlw{bằng}\hlsp\hlw{không}\hlsp\hlw{tại}\hlsp\hlw{các}\hlsp\hlw{điểm}\hlsp\hlw{nối.}\hlsp\hlw{Vì}\hlsp\hlw{\(\int_0^1\beta\,\mathrm du=1/2\),}\hlsp\hlw{chiều}\hlsp\hlw{dài}\hlsp\hlw{đoạn}\hlsp\hlw{tiếp}\hlsp\hlw{cận}\hlsp\hlw{và}\hlsp\hlw{đoạn}\hlsp\hlw{rút}\hlsp\hlw{ra}\hlsp\hlw{là}\hlsp\hlw{\(\ell_a=v_hT_a/2\).}\hlsp\hlw{Chọn}\hlsp\hlw{\(v_h=5\,\mathrm{mm/s}\)}\hlsp\hlw{và}\hlsp\hlw{\(T_a=2\,\mathrm s\),}\hlsp\hlw{ta}\hlsp\hlw{có}\hlsp\hlw{\(\ell_a=5\,\mathrm{mm}\),}\hlsp\hlw{\(T_h=23.48\,\mathrm s\),}\hlsp\hlw{\(T=27.48\,\mathrm s\)}\hlsp\hlw{và}\hlsp\hlw{gia}\hlsp\hlw{tốc}\hlsp\hlw{lớn}\hlsp\hlw{nhất}\hlsp\hlw{\(1.875v_h/T_a\simeq4.69\,\mathrm{mm/s^2}\).} \hlw{Tốc}\hlsp\hlw{độ}\hlsp\hlw{hàn}\hlsp\hlw{này}\hlsp\hlw{nằm}\hlsp\hlw{trong}\hlsp\hlw{khoảng}\hlsp\hlw{2.5--15}\hlsp\hlw{mm/s}\hlsp\hlw{của}\hlsp\hlw{thợ}\hlsp\hlw{hàn}\hlsp\hlw{tay~\cite{gautier-welding}.} \hlw{Lấy}\hlsp\hlw{mẫu}\hlsp\hlw{đều}\hlsp\hlw{với}\hlsp\hlw{bước}\hlsp\hlw{\(0.04\,\mathrm s\),}\hlsp\hlw{thu}\hlsp\hlw{được}\hlsp\hlw{688}\hlsp\hlw{tư}\hlsp\hlw{thế}\hlsp\hlw{đặt}\hlsp\hlw{với}\hlsp\hlw{\(t_k=0.04k\),}\hlsp\hlw{\(k=0,\ldots,687\).}\hlsp\hlw{Hai}\hlsp\hlw{điểm}\hlsp\hlw{\(A\)}\hlsp\hlw{và}\hlsp\hlw{\(B\)}\hlsp\hlw{trùng}\hlsp\hlw{đúng}\hlsp\hlw{với}\hlsp\hlw{mẫu}\hlsp\hlw{\(k=50\)}\hlsp\hlw{và}\hlsp\hlw{\(k=637\).} Mỗi \hlw{tư}\hlsp\hlw{thế} truyền cho MoveIt~2 gồm vị trí tính bằng mét và hướng \(R_d\). Mô hình dụng cụ đã chứa đoạn từ mặt bích đến TCP dài \(180\,\mathrm{mm}\).
+
+\subsection[Bố trí robot, bàn và phôi cho đường hàn chữ V]{\hlw{Bố}\hlsp\hlw{trí}\hlsp\hlw{robot,}\hlsp\hlw{bàn}\hlsp\hlw{và}\hlsp\hlw{phôi}\hlsp\hlw{cho}\hlsp\hlw{đường}\hlsp\hlw{hàn}\hlsp\hlw{chữ}\hlsp\hlw{V}}\label{sec:bo-tri-v}
+Đường hàn thứ hai có dạng chữ V, dùng để kiểm tra robot khi đường hàn đổi hướng. Phôi là một tấm phẳng nằm ngang do đồ án tự dựng, đặt trên bàn trước robot. Đường hàn nằm trên mặt tấm và đi qua ba điểm \(V_1\), \(V_2\), \(V_3\). Bảng~\ref{tab:duong-v} và Hình~\ref{fig:bo-tri-v} cho vị trí đặt robot, bàn và phôi trong hệ đế \(\{0\}\). Hệ phôi có các trục cùng hướng với hệ đế.
+\begin{table}[H]
+\centering\small
+\caption[Thông số bố trí robot, bàn, phôi và đường hàn chữ V]{Thông số bố trí robot, bàn, phôi, mỏ hàn và đường hàn chữ V trong hệ đế (mm)}\label{tab:duong-v}
+\begin{tabularx}{\textwidth}{@{}lY@{}}\toprule
+Đối tượng & Thông số\\\midrule
+Đế robot & Gốc tại \((0,0,0)\), gắn cố định; tâm khớp 2 cao 328\\
+Bàn & Hộp \(340\times300\times50\), tâm tại \((500,0,267)\); mặt bàn cao 292\\
+Gốc hệ phôi & \((500,0,300)\), nằm ở tâm mặt trên của tấm phôi\\
+Tấm phôi & \(260\times220\), dày 8, đặt trên mặt bàn; có rãnh rộng 3, sâu 2.5 dọc đường hàn\\
+Đường hàn & Từ \(V_1=(430,55,300)\) qua đỉnh \(V_2=(500,-55,300)\) đến \(V_3=(570,55,300)\)\\
+Chiều dài & Mỗi cạnh \(L_V=130.38\), cả đường 260.77\\
+Mỏ hàn & TCP cách mặt bích 180; vật thể kiểm tra va chạm là hình trụ đường kính 12, dài 150\\
+Vị trí TCP & Cách mặt phôi 5 dọc trục mỏ, cao độ 305; tại \(V_1\): \((430,55,305)\)\\
+Quỹ đạo TCP & Trên mỗi cạnh: bắt đầu trước cạnh 5, kết thúc sau cạnh 5, cùng phương với cạnh; đổi hướng ngoài đường hàn\\
+Trục mỏ & \(\mathbf z_d=(0,0,-1)^{\mathsf T}\), thẳng đứng, hướng xuống; \(R_d=\operatorname{diag}(1,-1,-1)\)\\\bottomrule
+\end{tabularx}
+\end{table}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\footnotesize,>=latex,
+ kt/.style={<->,line width=.35pt},giong/.style={line width=.25pt,gray},
+ truc/.style={->,line width=.7pt},mo/.style={line width=2.2pt,orange!85!black},
+ ban/.style={fill=gray!25,draw=gray!70!black,line width=.4pt},phoi/.style={fill=cyan!45!black!60,draw=black,line width=.3pt}]
+\begin{scope}[x=.0104cm,y=.0104cm]
+\draw[gray,line width=.4pt] (-85,0)--(745,0);
+\draw[fill=gray!12,draw=gray!70!black] (-62,0) rectangle (62,45);
+\draw[fill=gray!12,draw=gray!70!black] (-45,45) rectangle (45,328);
+\draw[fill=white,draw=gray!70!black] (0,328) circle (45);
+\fill (0,328) circle (5);
+\node[anchor=south] at (0,378){Khớp 2};
+\draw[ban] (330,242) rectangle (670,292);
+\node at (420,266){Bàn};
+\draw[phoi] (370,292) rectangle (630,300);
+\draw[mo] (430,475)--(430,325);
+\draw[line width=.5pt] (430,485)--(430,475) (430,325)--(430,305);
+\fill (430,485) circle (5) node[anchor=south]{Mặt bích};
+\node[anchor=west] at (440,400){Mỏ hàn};
+\node[anchor=south west] at (560,300){Phôi};
+\draw[truc] (0,0)--(105,0) node[below]{$x_0$};
+\draw[truc] (0,0)--(0,105) node[right]{$z_0$};
+\draw[giong] (500,242)--(500,48);
+\draw[kt] (0,62)--(500,62) node[pos=.65,above]{500};
+\draw[giong] (330,242)--(330,118);
+\draw[kt] (0,132)--(330,132) node[pos=.77,above]{330};
+\draw[kt] (610,0)--(610,242) node[midway,right]{242};
+\draw[giong] (670,292)--(745,292);
+\draw[kt] (735,0)--(735,292) node[midway,right]{292};
+\draw[giong] (45,328)--(165,328);
+\draw[kt] (150,0)--(150,328) node[pos=.7,right]{328};
+\node[font=\small] at (330,-62){(a)};
+\end{scope}
+\begin{scope}[x=.0104cm,y=.0104cm,shift={(0,-305)}]
+\draw[fill=gray!12,draw=gray!70!black] (0,0) circle (62);
+\draw[ban] (330,-150) rectangle (670,150);
+\draw[phoi,fill=cyan!30!black!35] (370,-110) rectangle (630,110);
+\draw[red,line width=1.3pt] (430,55)--(500,-55)--(570,55);
+\node[anchor=south] at (425,50){$V_1$};
+\node[anchor=north] at (500,-52){$V_2$};
+\node[anchor=south] at (578,50){$V_3$};
+\draw[truc,red,line width=.5pt] (423,30)--(465,-36);
+\draw[truc,red,line width=.5pt] (535,-36)--(577,30);
+\draw[truc] (0,0)--(125,0) node[below]{$x_0$};
+\draw[truc] (0,0)--(0,115) node[right]{$y_0$};
+\draw[giong] (670,150)--(745,150) (670,-150)--(745,-150);
+\draw[kt] (735,-150)--(735,150) node[midway,right]{300};
+\node[font=\small] at (330,-190){(b)};
+\end{scope}
+\begin{scope}[shift={(11.6cm,.6cm)},x=.075cm,y=.075cm]
+\draw[phoi] (-26,-8)--(-26,0)--(-1.5,0)--(-1.5,-2.5)--(1.5,-2.5)--(1.5,0)--(26,0)--(26,-8)--cycle;
+\draw[ban] (-26,-14) rectangle (26,-8);
+\fill[orange!85!black] (-6,25) rectangle (6,56);
+\draw[dash dot,line width=.4pt] (0,64)--(0,0);
+\fill (0,5) circle (.9);
+\node[anchor=south] at (0,64){Trục mỏ};
+\node[anchor=east] at (-7,42){Mỏ hàn};
+\draw[->,line width=.3pt] (-15,14) node[above]{TCP}--(-1.3,5.6);
+\draw[giong] (1.5,5)--(13,5);
+\draw[<->,line width=.35pt] (11,0)--(11,5) node[midway,right]{5};
+\draw[giong] (6,25)--(24,25) (13,5)--(24,5);
+\draw[<->,line width=.35pt] (22,5)--(22,25) node[midway,right]{20};
+\draw[<->,line width=.35pt] (31,-8)--(31,0) node[midway,right]{8};
+\draw[giong] (26,0)--(33,0) (26,-8)--(33,-8);
+\node at (-18,-4){Phôi};
+\node at (-18,-11){Bàn};
+\draw[->,line width=.3pt] (6,-20) node[below]{Đường hàn}--(.4,-2);
+\node[font=\small] at (0,-36){(c)};
+\end{scope}
+\end{tikzpicture}
+\caption[Bố trí robot, bàn và phôi cho đường hàn chữ V]{Bố trí robot, bàn và phôi cho đường hàn chữ V, kích thước tính bằng mm: (a) nhìn theo trục \(y_0\), mỏ ở \(V_1\); (b) nhìn từ trên xuống, mũi tên chỉ chiều hàn; (c) phóng to mặt cắt vuông góc với đường hàn. Hình (a) và (b) chỉ vẽ phần đế của robot.}\label{fig:bo-tri-v}
+\end{figure}
+
+So với phôi chữ T ở mục~\ref{sec:bo-tri}, đế robot, mỏ hàn và gốc hệ phôi giữ nguyên vị trí. Tấm phôi dày 8~mm, lớn hơn tấm đế 4~mm của phôi T, nên mặt bàn được hạ từ 296 xuống 292~mm để mặt trên của phôi vẫn ở cao độ 300~mm. Trong mặt phẳng ngang, ba điểm \(V_1\), \(V_2\), \(V_3\) cách trục khớp 1 lần lượt 433.5, 503.0 và 572.6~mm.
+
+Mỏ đặt vuông góc với mặt phôi, tức góc làm việc bằng \(90^\circ\) và góc đẩy/kéo bằng \(0^\circ\). Hướng này giữ nguyên trên cả hai cạnh: khi đường hàn đổi hướng tại \(V_2\), mỏ không xoay theo.
+
+\subsection[Quỹ đạo đặt cho đường hàn chữ V]{\hlw{Quỹ}\hlsp\hlw{đạo}\hlsp\hlw{đặt}\hlsp\hlw{cho}\hlsp\hlw{đường}\hlsp\hlw{hàn}\hlsp\hlw{chữ}\hlsp\hlw{V}}\label{sec:duong-v}
+Đường hàn gồm hai cạnh thẳng \(V_1V_2\) và \(V_2V_3\), tạo thành chữ V khi nhìn từ trên xuống (Hình~\ref{fig:duong-v}). Chữ V ở đây là hình dạng của đường đi, không phải dạng vát mép của mối hàn. Tọa độ ba điểm và hướng mỏ lấy theo Bảng~\ref{tab:duong-v}.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=latex,x=.0172cm,y=.0172cm,baseline=(current bounding box.center)]
+\draw[fill=black!4] (-130,-110) rectangle (130,110);
+\draw[very thick,red!75!black] (-70,55)--(0,-55)--(70,55);
+\draw[blue!70!black,line width=.4pt] (0,-59) circle[radius=11];
+\draw[->,red!75!black] (-57,55)--(-20,-3);
+\draw[->,red!75!black] (20,-3)--(57,55);
+\foreach \x/\y in {-70/55,0/-55,70/55} \fill (\x,\y) circle[radius=2.6];
+\node[left] at (-72,55) {\(V_1\)};
+\node[left] at (-9,-62) {\(V_2\)};
+\node[right] at (72,55) {\(V_3\)};
+\draw (0,-55)++(57.5:32) arc[start angle=57.5,end angle=122.5,radius=32];
+\node[font=\scriptsize] at (0,8) {\(64.9^\circ\)};
+\draw[<->] (-70,78)--(70,78) node[midway,above]{140};
+\draw[thin] (-70,60)--(-70,83) (70,60)--(70,83);
+\draw[<->] (110,-55)--(110,55) node[midway,fill=black!4,inner sep=1pt]{110};
+\draw[thin] (5,-55)--(115,-55) (94,55)--(115,55);
+\draw[<->] (-130,-124)--(130,-124) node[midway,below]{260};
+\draw[<->] (-144,-110)--(-144,110) node[midway,left]{220};
+\draw[->] (-118,-98)--(-88,-98) node[right]{\(x_0\)};
+\draw[->] (-118,-98)--(-118,-68) node[above]{\(y_0\)};
+\node at (0,-168) {(a)};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[font=\footnotesize,>=latex,x=.235cm,y=.235cm,baseline=(current bounding box.center)]
+\draw[very thick,red!75!black] (-7.52,11.81)--(0,0)--(7.52,11.81);
+\draw[->,red!75!black] (-8.3,10.6)--(-4.6,4.8);
+\draw[->,red!75!black] (4.6,4.8)--(8.3,10.6);
+\draw[dashed,thick] (0,0)--(2.684,-4.218) (-2.684,-4.218)--(0,0);
+\draw[->,thick,blue!70!black] (2.684,-4.218)--(-2.5,-4.218);
+\fill (0,0) circle[radius=.28] (2.684,-4.218) circle[radius=.28] (-2.684,-4.218) circle[radius=.28];
+\node[right] at (.5,.1){\(V_2\)};
+\node[right] at (2.9,-4.2){\(\mathbf p_R\)};
+\node[left] at (-2.9,-4.2){\(\mathbf p_T\)};
+\node[right] at (1.5,-2){5};
+\node[left] at (-1.5,-2){5};
+\draw[<->] (-2.684,-6)--(2.684,-6) node[midway,below]{5.37};
+\node at (0,-10.3) {(b)};
+\end{tikzpicture}\hfill
+\begin{tabular}[c]{@{}c@{}}\includegraphics[width=.36\linewidth]{hinh/03-mo-phong/3.4-ros-mujoco/canh-duong-V.png}\\[2pt]{\footnotesize (c)}\end{tabular}
+\caption[Quỹ đạo đường hàn chữ V]{Quỹ đạo đường hàn chữ V, kích thước tính bằng mm: (a) nhìn từ trên xuống, mũi tên chỉ chiều hàn; (b) phóng to tại đỉnh \(V_2\), nét đỏ là đường hàn, nét đứt là đoạn rút ra và đoạn tiếp cận, nét xanh là đoạn đổi hướng; (c) robot trên cạnh \(V_1V_2\) trong MuJoCo.}\label{fig:duong-v}
+\end{figure}
+
+Tại đỉnh \(V_2\), phương của đường hàn đổi \(115.1^\circ\). Nếu mỏ đi qua đỉnh với tốc độ hàn, vận tốc TCP sẽ đổi hướng đột ngột; nếu mỏ giảm tốc và dừng ngay tại đỉnh, tốc độ hàn ở hai bên đỉnh sẽ không đều. Vì vậy mỗi cạnh được coi là một đường hàn riêng và chia thành ba đoạn như phôi T ở mục~\ref{sec:quy-dao-dat}, còn mỏ đổi hướng ở ngoài đường hàn. Trình tự chuyển động gồm:
+\begin{enumerate}
+ \item \textbf{Cạnh \(V_1V_2\).} Mỏ tăng tốc trên đoạn tiếp cận 5~mm trước \(V_1\), hàn từ \(V_1\) đến \(V_2\) với tốc độ \(v_h\), rồi giảm tốc và dừng ở điểm \(\mathbf p_R\), cách \(V_2\) 5~mm theo phương của cạnh thứ nhất.
+ \item \textbf{Đổi hướng.} Mỏ không hàn, chuyển từ \(\mathbf p_R\) sang điểm \(\mathbf p_T\), cách \(V_2\) 5~mm trên phần kéo dài của cạnh thứ hai (Hình~\ref{fig:duong-v}b).
+ \item \textbf{Cạnh \(V_2V_3\).} Mỏ tăng tốc từ \(\mathbf p_T\), hàn từ \(V_2\) đến \(V_3\) với tốc độ \(v_h\), rồi giảm tốc và dừng cách \(V_3\) 5~mm.
+\end{enumerate}
+Hai cạnh dùng luật tốc độ~\eqref{eq:v-ba-doan} với cùng \(v_h=5\)~mm/s, \(T_a=2\)~s và \(\ell_a=5\)~mm như phôi T; thời gian hàn mỗi cạnh là \(L_V/v_h=26.077\)~s. Khi đổi hướng, mỏ đứng yên ở hai đầu và vị trí theo đa thức bậc năm \(\beta(u)\):
+\begin{equation}
+ \mathbf p_d(\tau)=\mathbf p_R+\beta\!\left(\frac{\tau}{T_c}\right)(\mathbf p_T-\mathbf p_R),\qquad 0\le\tau\le T_c,
+\end{equation}
+trong đó \(\tau\) tính từ lúc rời \(\mathbf p_R\). Hai điểm này cách nhau 5.37~mm. Chọn \(T_c=2\)~s, tốc độ lớn nhất khi đổi hướng là \(1.875\times5.37/2\simeq5.03\)~mm/s, xấp xỉ tốc độ hàn. Cả quỹ đạo nằm ở cao độ 305~mm và kéo dài \(2\,(26.077+4)+2=62.154\)~s.
+
+Lấy mẫu với bước khoảng 0.04~s, sao cho các điểm nối giữa các đoạn trùng đúng với mẫu, thu được 1\,555 tư thế đánh số \(k=0,\ldots,1\,554\). Mỏ ở \(V_1\) tại mẫu \(k=50\), tới \(V_2\) lần đầu ở \(k=702\), bắt đầu hàn cạnh thứ hai từ \(V_2\) ở \(k=852\) và tới \(V_3\) ở \(k=1\,504\).
+
+\subsection[Cấu hình MoveIt 2 và dựng cảnh]{\hlw{Cấu}\hlsp\hlw{hình}\hlsp\hlw{MoveIt~2}\hlsp\hlw{và}\hlsp\hlw{dựng}\hlsp\hlw{cảnh}}\label{sec:cau-hinh-moveit}
+MoveIt~2~\cite{moveit-paper} đọc hai tệp mô tả robot. URDF được bổ sung khâu mỏ hàn gắn cố định vào mặt bích, với TCP cách mặt bích 180~mm. Tệp mô tả ngữ nghĩa SRDF (Semantic Robot Description Format) khai báo nhóm khớp và các cặp khâu được bỏ qua khi kiểm tra va chạm. Bảng~\ref{tab:cau-hinh-moveit} liệt kê các thiết lập đã dùng.
+\begin{table}[H]
+\centering\small
+\caption[Cấu hình MoveIt 2]{Cấu hình MoveIt~2 dùng cho hai đường hàn}\label{tab:cau-hinh-moveit}
+\begin{tabularx}{\textwidth}{@{}p{.27\linewidth}Y@{}}\toprule
+Thiết lập & Giá trị\\\midrule
+Nhóm khớp & Chuỗi sáu khớp từ đế đến TCP của mỏ hàn\\
+Bộ giải động học nghịch & KDL, bước tìm kiếm 0.005~rad\\
+Thời gian giải tối đa & 0.05~s cho mỗi tư thế; riêng tư thế đầu là 0.25~s cho mỗi giá trị khởi tạo trong danh sách\\
+Cặp khâu bỏ qua va chạm & Chỉ các cặp kề nhau, gồm cả khâu 6 và mỏ hàn; mọi cặp còn lại đều được kiểm tra\\
+Vật cản & Bàn (hình hộp) và phôi (lưới tam giác)\\
+Điều kiện nhận nghiệm & Trong giới hạn khớp, không va chạm; mỗi khớp thay đổi không quá 0.05~rad so với mẫu trước\\
+Kiểm tra giữa hai mẫu & Chia đoạn nội suy thành năm phần, kiểm tra giới hạn khớp và va chạm tại sáu điểm chia, kể cả hai đầu\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Đường đi của mỏ đã được xác định bởi đường hàn, nên đồ án chỉ dùng MoveIt~2 để giải động học nghịch và kiểm tra va chạm cho từng tư thế, không dùng bộ lập quỹ đạo để tự tìm đường.
+
+Cảnh mô phỏng gồm robot, bàn, phôi và mỏ hàn, được dựng trong cả MoveIt~2 và MuJoCo từ cùng một bộ thông số (Bảng~\ref{tab:bo-tri} cho phôi T, Bảng~\ref{tab:duong-v} cho đường chữ V). Bàn và phôi được gắn cố định vào hệ đế. Hai môi trường chỉ khác nhau ở hình học va chạm của phôi. MoveIt~2 dùng trực tiếp lưới của phôi. MuJoCo thay mỗi lưới bằng bao lồi, nên nếu để phôi T là một lưới, khoảng trống giữa hai tấm sẽ bị lấp đầy. Do đó, tấm đế và tấm đứng của phôi T được khai báo thành hai vật thể riêng, còn tấm hàn chữ V được thay bằng một hình hộp, bỏ qua rãnh nông trên mặt. Đường hàn được vẽ trên phôi để quan sát và không tham gia tiếp xúc.
+
+\subsection{Giải động học nghịch cho từng mẫu}\label{sec:giai-ik-mau}
+Tại thời điểm \(t_k\), đích \(T_{d,k}\) được giữ cố định trong suốt các vòng lặp IK. Sau khi nghiệm được chấp nhận, chương trình mới chuyển sang \(t_{k+1}\). Các bước áp dụng \hlw{mục~\ref{sec:ik-kdl}} như sau.
+\begin{enumerate}
+  \item \textbf{Khởi tạo.} \hlw{Ở}\hlsp\hlw{mẫu}\hlsp\hlw{đầu,}\hlsp\hlw{thử}\hlsp\hlw{lần}\hlsp\hlw{lượt}\hlsp\hlw{các}\hlsp\hlw{giá}\hlsp\hlw{trị}\hlsp\hlw{khởi}\hlsp\hlw{tạo.}\hlsp\hlw{Với}\hlsp\hlw{\(k>0\),}\hlsp\hlw{lấy}\hlsp\hlw{\(\mathbf q_k^{(0)}=\mathbf q_{k-1}^{\star}\).}
+  \item \textbf{Tính sai số và bước Newton.} \hlw{Tại}\hlsp\hlw{vòng}\hlsp\hlw{\(j\),}\hlsp\hlw{tính}\hlsp\hlw{động}\hlsp\hlw{học}\hlsp\hlw{thuận,}\hlsp\hlw{lập}\hlsp\hlw{sai}\hlsp\hlw{số}\hlsp\hlw{\(\mathbf e_k^{(j)}\)}\hlsp\hlw{theo~\eqref{eq:sr5-ik-error}}\hlsp\hlw{và}\hlsp\hlw{cập}\hlsp\hlw{nhật}\hlsp\hlw{góc}\hlsp\hlw{khớp}\hlsp\hlw{theo~\eqref{eq:sr5-ik-update}.}
+  \item \textbf{Dừng và chọn nghiệm.} \hlw{Nghiệm}\hlsp\hlw{được}\hlsp\hlw{nhận}\hlsp\hlw{khi}\hlsp\hlw{đạt}\hlsp\hlw{dung}\hlsp\hlw{sai,}\hlsp\hlw{thỏa}\hlsp\hlw{giới}\hlsp\hlw{hạn}\hlsp\hlw{khớp}\hlsp\hlw{và}\hlsp\hlw{không}\hlsp\hlw{va}\hlsp\hlw{chạm.}\hlsp\hlw{Nếu}\hlsp\hlw{\(\|\mathbf q_k^\star-\mathbf q_{k-1}^\star\|_\infty>0.05\,\mathrm{rad}\),}\hlsp\hlw{chương}\hlsp\hlw{trình}\hlsp\hlw{dừng}\hlsp\hlw{để}\hlsp\hlw{tránh}\hlsp\hlw{chuyển}\hlsp\hlw{nhánh}\hlsp\hlw{đột}\hlsp\hlw{ngột.}
+\end{enumerate}
+
+\noindent\textbf{Ví dụ hàn thẳng: \hlw{tính}\hlsp\hlw{bước}\hlsp\hlw{từ}\hlsp\hlw{mẫu}\hlsp\hlw{343}\hlsp\hlw{sang}\hlsp\hlw{mẫu}\hlsp\hlw{344.}}
+\hlw{Tại}\hlsp\hlw{hai}\hlsp\hlw{mẫu}\hlsp\hlw{giữa}\hlsp\hlw{đường,}\hlsp\hlw{thời}\hlsp\hlw{điểm}\hlsp\hlw{tương}\hlsp\hlw{ứng}\hlsp\hlw{là}\hlsp\hlw{\(13.72\)}\hlsp\hlw{và}\hlsp\hlw{\(13.76\,\mathrm{s}\).}\hlsp\hlw{Tọa}\hlsp\hlw{độ}\hlsp\hlw{\(y\)}\hlsp\hlw{đặt}\hlsp\hlw{của}\hlsp\hlw{TCP}\hlsp\hlw{tăng}\hlsp\hlw{từ}\hlsp\hlw{\(-0.1\)}\hlsp\hlw{lên}\hlsp\hlw{\(+0.1\,\mathrm{mm}\).}\hlsp\hlw{Thay}\hlsp\hlw{nghiệm}\hlsp\hlw{mẫu}\hlsp\hlw{343}\hlsp\hlw{vào}\hlsp\hlw{FK,}\hlsp\hlw{so}\hlsp\hlw{với}\hlsp\hlw{đích}\hlsp\hlw{mẫu}\hlsp\hlw{344,}\hlsp\hlw{sai}\hlsp\hlw{số}\hlsp\hlw{vị}\hlsp\hlw{trí}\hlsp\hlw{ban}\hlsp\hlw{đầu}\hlsp\hlw{xấp}\hlsp\hlw{xỉ}\hlsp\hlw{\((0.000039,0.200039,-0.000006)\,\mathrm{mm}\).}\hlsp\hlw{Lấy}\hlsp\hlw{Jacobi}\hlsp\hlw{tại}\hlsp\hlw{mẫu}\hlsp\hlw{343}\hlsp\hlw{và}\hlsp\hlw{tính} \(J^+\mathbf e\) thu được
+\[
+  \suam{\Delta\mathbf q\simeq10^{-3}
+    [0.46248,\,0.03672,\,-0.15892,\,-0.67463,\,0.03222,\,1.02113]^{\mathsf T}
+    \,\mathrm{rad}.}
+\]
+\hlw{Bước}\hlsp\hlw{này}\hlsp\hlw{lệch}\hlsp\hlw{hiệu}\hlsp\hlw{\(\mathbf q_{344}^{\star}-\mathbf q_{343}^{\star}\)}\hlsp\hlw{của}\hlsp\hlw{hai}\hlsp\hlw{nghiệm}\hlsp\hlw{KDL}\hlsp\hlw{không}\hlsp\hlw{quá}\hlsp\hlw{\(5.4\times10^{-7}\)}\hlsp\hlw{rad}\hlsp\hlw{ở}\hlsp\hlw{mỗi}\hlsp\hlw{khớp.}\hlsp\hlw{Sau}\hlsp\hlw{hiệu}\hlsp\hlw{chỉnh,}\hlsp\hlw{sai}\hlsp\hlw{số}\hlsp\hlw{vị}\hlsp\hlw{trí}\hlsp\hlw{của}\hlsp\hlw{mẫu}\hlsp\hlw{344}\hlsp\hlw{còn}\hlsp\hlw{khoảng}\hlsp\hlw{\(0.000055\,\mathrm{mm}\).}
+
+\subsubsection*{Ví dụ giải động học nghịch cho đường hàn chữ V}
+\hlw{Quỹ}\hlsp\hlw{đạo}\hlsp\hlw{đặt}\hlsp\hlw{lấy}\hlsp\hlw{theo}\hlsp\hlw{mục~\ref{sec:duong-v},}\hlsp\hlw{gồm}\hlsp\hlw{1\,555}\hlsp\hlw{mẫu}\hlsp\hlw{\((t_k,\mathbf p_{d,k},R_d)\).} Tại mẫu đầu tiên, chương trình thử một số bộ góc khởi tạo để tìm nghiệm phù hợp. Từ mẫu tiếp theo, nghiệm của mẫu trước được dùng làm giá trị khởi tạo cho lần thử đầu tiên:
+\[
+  \mathbf q_k^{(0)}=\mathbf q_{k-1}^{\star},\qquad k\geq 1.
+\]
+\hlw{Nghiệm}\hlsp\hlw{được}\hlsp\hlw{kiểm}\hlsp\hlw{tra}\hlsp\hlw{theo}\hlsp\hlw{giới}\hlsp\hlw{hạn}\hlsp\hlw{khớp}\hlsp\hlw{và}\hlsp\hlw{va}\hlsp\hlw{chạm}\hlsp\hlw{như}\hlsp\hlw{ở}\hlsp\hlw{đường}\hlsp\hlw{hàn}\hlsp\hlw{thẳng.} Để phát hiện chuyển nhánh nghiệm, chương trình kiểm tra độ thay đổi lớn nhất của một góc khớp giữa hai mẫu. \hlw{Quỹ}\hlsp\hlw{đạo}\hlsp\hlw{bị}\hlsp\hlw{loại}\hlsp\hlw{nếu} \(\|\mathbf q_k^\star-\mathbf q_{k-1}^\star\|_\infty > 0.05\,\mathrm{rad}\).
+
+\noindent\textbf{Kết quả tính toán.}
+\hlw{Chẳng}\hlsp\hlw{hạn,}\hlsp\hlw{tại}\hlsp\hlw{mẫu}\hlsp\hlw{\(k=400\)}\hlsp\hlw{trên}\hlsp\hlw{cạnh}\hlsp\hlw{\(V_1V_2\),}\hlsp\hlw{\(t_{400}\approx15.998\,\mathrm{s}\),}\hlsp\hlw{vị}\hlsp\hlw{trí}\hlsp\hlw{TCP}\hlsp\hlw{yêu}\hlsp\hlw{cầu}\hlsp\hlw{trong}\hlsp\hlw{hệ}\hlsp\hlw{đế}\hlsp\hlw{là}
+\[
+  \mathbf p_{d,400}\approx
+    \suam{[0.467577,\,-0.004049,\,0.305000]^{\mathsf T}}\,\mathrm{m}.
+\]
+Hướng đích của mỏ tại mẫu này là \(R_{d,400}=\operatorname{diag}(1,-1,-1)\). Dùng nghiệm tại mẫu \(399\) làm giá trị khởi tạo, chương trình giải được bộ góc khớp
+\[
+  \mathbf q_{400}^{\star}\approx
+    \suam{[2.83782,\,-0.29433,\,1.49836,\,-3.14159,\,-1.34891,\,2.83782]^{\mathsf T}}
+    \,\mathrm{rad}.
+\]
+\hlw{Trên}\hlsp\hlw{toàn}\hlsp\hlw{bộ}\hlsp\hlw{\(1\,555\)}\hlsp\hlw{mẫu,}\hlsp\hlw{sai}\hlsp\hlw{số}\hlsp\hlw{vị}\hlsp\hlw{trí}\hlsp\hlw{TCP}\hlsp\hlw{lớn}\hlsp\hlw{nhất}\hlsp\hlw{khi}\hlsp\hlw{tính}\hlsp\hlw{lại}\hlsp\hlw{bằng}\hlsp\hlw{động}\hlsp\hlw{học}\hlsp\hlw{thuận}\hlsp\hlw{là}\hlsp\hlw{\(0.00924\,\mathrm{mm}\).}\hlsp\hlw{Độ}\hlsp\hlw{thay}\hlsp\hlw{đổi}\hlsp\hlw{góc}\hlsp\hlw{lớn}\hlsp\hlw{nhất}\hlsp\hlw{của}\hlsp\hlw{một}\hlsp\hlw{khớp}\hlsp\hlw{giữa}\hlsp\hlw{hai}\hlsp\hlw{mẫu}\hlsp\hlw{liên}\hlsp\hlw{tiếp}\hlsp\hlw{là}\hlsp\hlw{\(0.0355^\circ\).}\hlsp\hlw{Tại}\hlsp\hlw{\(9\,324\)}\hlsp\hlw{cấu}\hlsp\hlw{hình}\hlsp\hlw{lấy}\hlsp\hlw{trên}\hlsp\hlw{các}\hlsp\hlw{đoạn}\hlsp\hlw{nội}\hlsp\hlw{suy,}\hlsp\hlw{robot}\hlsp\hlw{không}\hlsp\hlw{vượt}\hlsp\hlw{giới}\hlsp\hlw{hạn}\hlsp\hlw{khớp}\hlsp\hlw{và}\hlsp\hlw{không}\hlsp\hlw{va}\hlsp\hlw{chạm.} Cuối cùng, các nghiệm \((t_k,\mathbf q_k^\star)\) được xuất thành quỹ đạo khớp theo thời gian để mô phỏng.
+
+\noindent\textbf{Tính tại mẫu 400 trên đường hàn chữ V.}
+Thay nghiệm \(\mathbf q_{400}^{\star}\) vừa tính vào bảng D--H sau khi quy đổi, ta thu được \(\mathbf p_E\approx\suam{[0.467577,\,-0.004049,\,0.305000]^{\mathsf T}}\,\mathrm{m}\). Lấy các trục và gốc từ \({}^0T_0,\ldots,{}^0T_5\), sau đó tính lần lượt sáu tích có hướng, thu được
+\[
+  J_E^{\mathrm{DH}}\approx
+  \begin{bmatrix}
+     0.004049 &-0.021947 &-0.401060 & 0.111282 & 0.270520 & 0\\
+     0.467577 & 0.006880 & 0.125723 & 0.254935 &-0.084802 & 0\\
+     0          &-0.447379 &-0.379190 & 0.132666 & 0          & 0\\
+     0          & 0.299125 & 0.299125 & 0.930820 &-0.299125 & 0\\
+     0          & 0.954214 & 0.954214 &-0.291791 &-0.954214 & 0\\
+     1          & 0          & 0          &-0.220074 & 0          &-1
+  \end{bmatrix}.
+\]
+Ba phần tử trên cùng của cột thứ sáu bằng \(0\) vì TCP nằm trên trục khớp 6 trong mô hình mỏ của \hlw{đồ}\hlsp\hlw{án}. Các phần tử của ma trận được làm tròn khi trình bày. Phép đối chiếu dùng giá trị đầy đủ.
+
+Vận tốc khớp tại mẫu \(400\) được xấp xỉ bằng sai phân trung tâm theo hai mẫu kề:
+\[
+  \dot{\mathbf q}^{\mathrm{DH}}_{400}
+  \approx \frac{S(\mathbf q^{\mathrm{ROS}}_{401}-\mathbf q^{\mathrm{ROS}}_{399})}
+                {t_{401}-t_{399}}
+  \approx 10^{-3}\suam{[-7.202,\,6.740,\,-7.952,\,0,\,-1.212,\,-7.202]^{\mathsf T}}
+  \,\mathrm{rad/s}.
+\]
+Nhân ma trận Jacobi với vận tốc khớp theo phương trình~\eqref{eq:sr5-velocity-jacobian} cho vận tốc tịnh tiến
+\[
+  \mathbf v_E\approx\suam{[2.684,\,-4.218,\,0]^{\mathsf T}}\,\mathrm{mm/s},
+  \qquad
+  \|\mathbf v_E\|\approx\suam{5.000}\,\mathrm{mm/s}.
+\]
+Vận tốc góc xấp xỉ bằng \(0\) tại mẫu này, phù hợp với yêu cầu giữ hướng mỏ cố định. Sai phân trung tâm \hlw{từ}\hlsp\hlw{các}\hlsp\hlw{vị}\hlsp\hlw{trí}\hlsp\hlw{TCP}\hlsp\hlw{tính}\hlsp\hlw{bằng}\hlsp\hlw{FK}\hlsp\hlw{cũng}\hlsp\hlw{cho}\hlsp\hlw{tốc}\hlsp\hlw{độ}\hlsp\hlw{\(5.000\,\mathrm{mm/s}\)}\hlsp\hlw{sau}\hlsp\hlw{khi}\hlsp\hlw{làm}\hlsp\hlw{tròn,}\hlsp\hlw{đúng}\hlsp\hlw{bằng}\hlsp\hlw{tốc}\hlsp\hlw{độ}\hlsp\hlw{hàn}\hlsp\hlw{đặt.}\hlsp\hlw{Trên}\hlsp\hlw{toàn}\hlsp\hlw{bộ}\hlsp\hlw{\(1\,555\)}\hlsp\hlw{mẫu,} ma trận quy đổi theo phương trình~\eqref{eq:sr5-jacobian-ros} và \hlw{ma}\hlsp\hlw{trận}\hlsp\hlw{do}\hlsp\hlw{MoveIt~2}\hlsp\hlw{tính}\hlsp\hlw{sai}\hlsp\hlw{khác} \hlw{lớn}\hlsp\hlw{nhất}\hlsp\hlw{khoảng}\hlsp\hlw{\(1.1\times10^{-15}\)} theo từng phần tử khi tính bằng mét và radian.
+
+\subsection{Đầu ra và kiểm chứng}
+Đối với bài hàn thẳng, \hlw{đầu}\hlsp\hlw{ra}\hlsp\hlw{chính}\hlsp\hlw{là}\hlsp\hlw{688}\hlsp\hlw{bộ}\hlsp\hlw{giá}\hlsp\hlw{trị} \((t_k,q_{1,k},\ldots,q_{6,k})\) \hlw{với}\hlsp\hlw{góc}\hlsp\hlw{khớp} theo quy ước URDF, tính bằng radian. \hlw{Năm}\hlsp\hlw{cấu}\hlsp\hlw{hình}\hlsp\hlw{trong}\hlsp\hlw{Bảng~\ref{tab:mau-han-thang}} cho thấy sự thay đổi của cả sáu khớp khi TCP di chuyển theo một đường thẳng.
+\begin{table}[H]
+\centering
+\caption[{Góc khớp (rad) tại năm mẫu trên đường hàn thẳng phôi T}]{\hlw{Góc}\hlsp\hlw{khớp}\hlsp\hlw{(rad)}\hlsp\hlw{tại}\hlsp\hlw{năm}\hlsp\hlw{mẫu}\hlsp\hlw{trên}\hlsp\hlw{quỹ}\hlsp\hlw{đạo}\hlsp\hlw{phôi}\hlsp\hlw{T;}\hlsp\hlw{\(k=50\)}\hlsp\hlw{là}\hlsp\hlw{điểm}\hlsp\hlw{\(A\),}\hlsp\hlw{\(k=637\)}\hlsp\hlw{là}\hlsp\hlw{điểm}\hlsp\hlw{\(B\)}}\label{tab:mau-han-thang}
+\small
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+\(k\)&\(t_k\) (s)&\(q_1\)&\(q_2\)&\(q_3\)&\(q_4\)&\(q_5\)&\(q_6\)\\
+\midrule
+\hlw{0} & \hlw{0} & \hlw{2.62984} & \hlw{$-0.03569$} & \hlw{2.15367} & \hlw{$-2.42653$} & \hlw{$-0.46967$} & \hlw{0.49171}\\
+\hlw{50} & \hlw{2.00} & \hlw{2.64076} & \hlw{$-0.03260$} & \hlw{2.15381} & \hlw{$-2.43737$} & \hlw{$-0.46610$} & \hlw{0.51094}\\
+\hlw{344} & \hlw{13.76} & \hlw{2.77241} & \hlw{$-0.00928$} & \hlw{2.13099} & \hlw{$-2.60212$} & \hlw{$-0.43972$} & \hlw{0.77571}\\
+\hlw{637} & \hlw{25.48} & \hlw{2.91670} & \hlw{$-0.01211$} & \hlw{2.06011} & \hlw{$-2.82581$} & \hlw{$-0.45019$} & \hlw{1.10469}\\
+\hlw{687} & \hlw{27.48} & \hlw{2.93002} & \hlw{$-0.01365$} & \hlw{2.05196} & \hlw{$-2.84656$} & \hlw{$-0.45298$} & \hlw{1.13482}\\
+
+\bottomrule
+\end{tabular}
+\end{table}
+Vị trí và hướng được kiểm tra lại bằng FK tại từng mẫu. \hlw{Sai}\hlsp\hlw{số}\hlsp\hlw{vị}\hlsp\hlw{trí}\hlsp\hlw{lớn}\hlsp\hlw{nhất}\hlsp\hlw{là}\hlsp\hlw{\(0.00807\,\mathrm{mm}\),}\hlsp\hlw{sai}\hlsp\hlw{số}\hlsp\hlw{hướng}\hlsp\hlw{lớn}\hlsp\hlw{nhất}\hlsp\hlw{là}\hlsp\hlw{\(5.05\times10^{-5}\)}\hlsp\hlw{độ.}\hlsp\hlw{Trên}\hlsp\hlw{đoạn}\hlsp\hlw{hàn}\hlsp\hlw{\(AB\),}\hlsp\hlw{tốc}\hlsp\hlw{độ}\hlsp\hlw{TCP}\hlsp\hlw{tính}\hlsp\hlw{từ}\hlsp\hlw{\(\|J_v\dot{\mathbf q}\|\)}\hlsp\hlw{lệch}\hlsp\hlw{khỏi}\hlsp\hlw{\(5\,\mathrm{mm/s}\)}\hlsp\hlw{không}\hlsp\hlw{quá}\hlsp\hlw{\(0.0001\,\mathrm{mm/s}\),}\hlsp\hlw{với}\hlsp\hlw{\(\dot{\mathbf q}\)}\hlsp\hlw{là}\hlsp\hlw{sai}\hlsp\hlw{phân}\hlsp\hlw{của}\hlsp\hlw{nghiệm}\hlsp\hlw{KDL.}\hlsp\hlw{Tốc}\hlsp\hlw{độ}\hlsp\hlw{hàn}\hlsp\hlw{vì}\hlsp\hlw{vậy}\hlsp\hlw{đều}\hlsp\hlw{trên}\hlsp\hlw{cả}\hlsp\hlw{đường}\hlsp\hlw{hàn.}\hlsp\hlw{Bước}\hlsp\hlw{góc}\hlsp\hlw{khớp}\hlsp\hlw{lớn}\hlsp\hlw{nhất}\hlsp\hlw{giữa}\hlsp\hlw{hai}\hlsp\hlw{mẫu}\hlsp\hlw{là}\hlsp\hlw{\(0.0690^\circ\).}\hlsp\hlw{Trong}\hlsp\hlw{4\,122}\hlsp\hlw{cấu}\hlsp\hlw{hình}\hlsp\hlw{nội}\hlsp\hlw{suy}\hlsp\hlw{được}\hlsp\hlw{kiểm}\hlsp\hlw{tra,}\hlsp\hlw{không}\hlsp\hlw{có}\hlsp\hlw{cấu}\hlsp\hlw{hình}\hlsp\hlw{nào}\hlsp\hlw{va}\hlsp\hlw{chạm}\hlsp\hlw{hay}\hlsp\hlw{vượt}\hlsp\hlw{giới}\hlsp\hlw{hạn}\hlsp\hlw{góc}\hlsp\hlw{khớp.}
+\hlw{Hình~\ref{fig:sr5-straight-speed}}\hlsp \hlw{biểu}\hlsp \hlw{diễn}\hlsp \hlw{tốc}\hlsp \hlw{độ}\hlsp \hlw{TCP}\hlsp \hlw{và}\hlsp \hlw{sai}\hlsp \hlw{số}\hlsp \hlw{vị}\hlsp \hlw{trí}\hlsp \hlw{theo}\hlsp \hlw{thời}\hlsp \hlw{gian}\hlsp \hlw{trên}\hlsp\hlw{đường}\hlsp\hlw{hàn}\hlsp\hlw{thẳng.}\hlsp\hlw{Sai}\hlsp\hlw{số}\hlsp\hlw{vị}\hlsp\hlw{trí}\hlsp\hlw{chỉ}\hlsp\hlw{đáng}\hlsp\hlw{kể}\hlsp\hlw{ở}\hlsp\hlw{lúc}\hlsp\hlw{bắt}\hlsp\hlw{đầu}\hlsp\hlw{và}\hlsp\hlw{lúc}\hlsp\hlw{dừng,}\hlsp\hlw{nằm}\hlsp\hlw{ngoài}\hlsp\hlw{đường}\hlsp\hlw{hàn;}\hlsp\hlw{nguyên}\hlsp\hlw{nhân}\hlsp\hlw{đã}\hlsp\hlw{nêu}\hlsp\hlw{ở}\hlsp\hlw{mục~\ref{sec:doi-chieu-ik}.}
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+\node[anchor=south west,inner sep=0pt](anh){\includegraphics[width=.94\linewidth]{hinh/03-mo-phong/3.3-han-thang/hinh-3-3-quy-dao.png}};
+\begin{scope}[x={(anh.south east)},y={(anh.north west)}]
+\node[font=\small] at (.26,.72){(a)};
+\node[font=\small] at (.75,.93){(b)};
+\end{scope}
+\end{tikzpicture}
+  \caption[{Tốc độ và sai số vị trí TCP trên đường hàn thẳng}]{\hlw{(a)}\hlsp \hlw{Tốc}\hlsp \hlw{độ}\hlsp \hlw{TCP}\hlsp \hlw{tính}\hlsp \hlw{từ}\hlsp \hlw{Jacobi}\hlsp \hlw{(đường}\hlsp \hlw{liền,}\hlsp \hlw{xanh)}\hlsp \hlw{so}\hlsp \hlw{với}\hlsp \hlw{giá}\hlsp \hlw{trị}\hlsp \hlw{đặt}\hlsp \hlw{(nét}\hlsp \hlw{đứt,}\hlsp \hlw{cam),}\hlsp \hlw{hình}\hlsp \hlw{bên}\hlsp \hlw{trái;}\hlsp \hlw{(b)}\hlsp \hlw{sai}\hlsp \hlw{số}\hlsp \hlw{vị}\hlsp \hlw{trí}\hlsp \hlw{TCP}\hlsp \hlw{($\mu$m),}\hlsp \hlw{hình}\hlsp \hlw{bên}\hlsp \hlw{phải,}\hlsp \hlw{theo}\hlsp\hlw{thời}\hlsp\hlw{gian.}\hlsp\hlw{Hai}\hlsp\hlw{đường}\hlsp\hlw{chấm}\hlsp\hlw{dọc}\hlsp\hlw{đánh}\hlsp\hlw{dấu}\hlsp\hlw{lúc}\hlsp\hlw{TCP}\hlsp\hlw{đi}\hlsp\hlw{qua}\hlsp\hlw{\(A\)}\hlsp\hlw{và}\hlsp\hlw{\(B\).}}
+  \label{fig:sr5-straight-speed}
+\end{figure}
+
+\hlw{Hình~\ref{fig:toc-do-v}}\hlsp\hlw{cho}\hlsp\hlw{kết}\hlsp\hlw{quả}\hlsp\hlw{tương}\hlsp\hlw{ứng}\hlsp\hlw{trên}\hlsp\hlw{đường}\hlsp\hlw{chữ}\hlsp\hlw{V.}\hlsp\hlw{Trên}\hlsp\hlw{hai}\hlsp\hlw{cạnh,}\hlsp\hlw{tốc}\hlsp\hlw{độ}\hlsp\hlw{TCP}\hlsp\hlw{lệch}\hlsp\hlw{khỏi}\hlsp\hlw{5~mm/s}\hlsp\hlw{không}\hlsp\hlw{quá}\hlsp\hlw{\(0.0001\,\mathrm{mm/s}\)}\hlsp\hlw{và}\hlsp\hlw{sai}\hlsp\hlw{số}\hlsp\hlw{vị}\hlsp\hlw{trí}\hlsp\hlw{không}\hlsp\hlw{quá}\hlsp\hlw{\(0.0001\,\mathrm{mm}\).}\hlsp\hlw{Tốc}\hlsp\hlw{độ}\hlsp\hlw{chỉ}\hlsp\hlw{thay}\hlsp\hlw{đổi}\hlsp\hlw{ở}\hlsp\hlw{các}\hlsp\hlw{đoạn}\hlsp\hlw{tiếp}\hlsp\hlw{cận,}\hlsp\hlw{rút}\hlsp\hlw{ra}\hlsp\hlw{và}\hlsp\hlw{đổi}\hlsp\hlw{hướng.}\hlsp\hlw{Sai}\hlsp\hlw{số}\hlsp\hlw{vị}\hlsp\hlw{trí}\hlsp\hlw{lớn}\hlsp\hlw{nhất}\hlsp\hlw{\(0.00924\,\mathrm{mm}\)}\hlsp\hlw{cũng}\hlsp\hlw{nằm}\hlsp\hlw{ở}\hlsp\hlw{các}\hlsp\hlw{đoạn}\hlsp\hlw{này,}\hlsp\hlw{tại}\hlsp\hlw{những}\hlsp\hlw{lúc}\hlsp\hlw{mỏ}\hlsp\hlw{gần}\hlsp\hlw{đứng}\hlsp\hlw{yên.}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.94\linewidth]{hinh/03-mo-phong/3.3-han-thang/toc-do-chu-V.png}
+  \caption[{Tốc độ và sai số vị trí TCP trên đường hàn chữ V}]{\hlw{(a)}\hlsp\hlw{Tốc}\hlsp\hlw{độ}\hlsp\hlw{TCP}\hlsp\hlw{tính}\hlsp\hlw{từ}\hlsp\hlw{Jacobi}\hlsp\hlw{so}\hlsp\hlw{với}\hlsp\hlw{giá}\hlsp\hlw{trị}\hlsp\hlw{đặt;}\hlsp\hlw{(b)}\hlsp\hlw{sai}\hlsp\hlw{số}\hlsp\hlw{vị}\hlsp\hlw{trí}\hlsp\hlw{TCP}\hlsp\hlw{($\mu$m)}\hlsp\hlw{trên}\hlsp\hlw{đường}\hlsp\hlw{hàn}\hlsp\hlw{chữ}\hlsp\hlw{V.}\hlsp\hlw{Các}\hlsp\hlw{đường}\hlsp\hlw{chấm}\hlsp\hlw{dọc}\hlsp\hlw{đánh}\hlsp\hlw{dấu}\hlsp\hlw{lúc}\hlsp\hlw{TCP}\hlsp\hlw{đi}\hlsp\hlw{qua}\hlsp\hlw{\(V_1\),}\hlsp\hlw{\(V_2\)}\hlsp\hlw{(hai}\hlsp\hlw{lần)}\hlsp\hlw{và}\hlsp\hlw{\(V_3\).}}
+  \label{fig:toc-do-v}
+\end{figure}

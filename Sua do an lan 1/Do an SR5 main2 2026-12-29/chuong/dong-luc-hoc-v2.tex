@@ -1,0 +1,293 @@
+\chapter{Tính toán và đối chiếu động lực học}
+\label{chap:dong-luc-hoc}
+
+Chương này xác định mômen của sáu khớp khi đã biết góc, vận tốc và gia tốc khớp.
+Các tham số được \hlw{lấy}\hlsp\hlw{từ}\hlsp\hlw{mô}\hlsp\hlw{hình}\hlsp\hlw{URDF}\hlsp\hlw{của}\hlsp\hlw{SR5.}\hlsp\hlw{Đồ}\hlsp\hlw{án}\hlsp\hlw{lập}\hlsp\hlw{phương}\hlsp\hlw{trình} Lagrange \hlw{từ}\hlsp\hlw{Jacobi}\hlsp\hlw{tâm}\hlsp\hlw{khối}\hlsp\hlw{và}\hlsp\hlw{dùng}\hlsp\hlw{Newton--Euler}\hlsp\hlw{để}\hlsp\hlw{tính}\hlsp\hlw{trực}\hlsp\hlw{tiếp}\hlsp\hlw{mômen}\hlsp\hlw{bằng}\hlsp\hlw{đệ}\hlsp\hlw{quy.} Kết quả được đối chiếu giữa hai phương pháp và với động lực học nghịch của MuJoCo. Cách trình bày giữ riêng từng thành phần để có thể tính bằng tay,
+bằng phần mềm đại số ký hiệu hoặc bằng chương trình khác.
+
+\section{Mô hình, dữ liệu và quy ước}
+
+Ba cấu hình được xét: \hlw{robot}\hlsp\hlw{không}\hlsp\hlw{gắn}\hlsp\hlw{dụng}\hlsp\hlw{cụ,}\hlsp\hlw{robot}\hlsp\hlw{gắn}\hlsp\hlw{mỏ}\hlsp\hlw{hàn}\hlsp\hlw{và}\hlsp\hlw{robot}\hlsp\hlw{gắn}\hlsp\hlw{camera}\hlsp\hlw{cùng}\hlsp\hlw{gá.} Cả ba dùng cùng
+sáu khâu SR5. \hlw{Các}\hlsp\hlw{quỹ}\hlsp\hlw{đạo}\hlsp\hlw{hàn}\hlsp\hlw{dùng}\hlsp\hlw{cấu}\hlsp\hlw{hình}\hlsp\hlw{gắn}\hlsp\hlw{mỏ}\hlsp\hlw{hàn;}\hlsp\hlw{hai}\hlsp\hlw{cấu}\hlsp\hlw{hình}\hlsp\hlw{còn}\hlsp\hlw{lại}\hlsp\hlw{dùng}\hlsp\hlw{để}\hlsp\hlw{xem}\hlsp\hlw{ảnh}\hlsp\hlw{hưởng}\hlsp\hlw{của}\hlsp\hlw{tải}\hlsp\hlw{(mục~\ref{sec:ba-tai}).}
+
+
+Đặt $q=[q_1,\ldots,q_6]^T$ theo chiều dương của URDF, đơn vị radian; chiều dài
+dùng m, khối lượng dùng kg, quán tính dùng kg$\cdot$m$^2$, mômen dùng N$\cdot$m.
+Đế cố định, $\mathbf{g}_0=[0,0,-9.81]^T$ m/s$^2$.
+Phép đối chiếu xét chuyển động không tiếp xúc. \hlw{Bàn}\hlsp\hlw{và}\hlsp\hlw{phôi}\hlsp\hlw{được}\hlsp\hlw{gắn}\hlsp\hlw{cố}\hlsp\hlw{định}\hlsp\hlw{nên}\hlsp\hlw{không}\hlsp\hlw{tham}\hlsp\hlw{gia}\hlsp\hlw{chuỗi}\hlsp\hlw{động}\hlsp\hlw{lực}\hlsp\hlw{học}\hlsp\hlw{sáu}\hlsp\hlw{khớp.}
+
+\subsection{Khối lượng, tâm khối và tensor quán tính}
+
+Với mỗi khâu $i$, cần biết khối lượng $m_i$, tọa độ tâm khối $r_{ci}$ trong hệ
+khâu URDF và tensor $I_{ci}$ tại tâm khối. Các phần tử ngoài đường chéo được
+giữ đúng dấu trong thẻ \texttt{inertia}; không đổi dấu thêm một lần. \hlw{Khối}\hlsp\hlw{lượng}\hlsp\hlw{và}\hlsp\hlw{tâm}\hlsp\hlw{khối}\hlsp\hlw{được}\hlsp\hlw{ghi}\hlsp\hlw{trong}\hlsp\hlw{Bảng~\ref{tab:khoi-luong},}\hlsp\hlw{tensor}\hlsp\hlw{quán}\hlsp\hlw{tính}\hlsp\hlw{trong}\hlsp\hlw{Bảng~\ref{tab:quan-tinh}.}
+\input{chuong/dong-luc-hoc-tham-so}
+
+Tâm khối mỏ nằm tại $z=0.18-0.095=0.085$ m tính từ mặt bích, trong khi TCP
+nằm tại $z=0.18$ m. Thay tâm khối bằng TCP sẽ làm sai mômen quán tính và trọng lực.
+Mỏ được giả định là trụ khối lượng 0.35 kg, bán kính 0.006 m, dài 0.15 m:
+\[
+ I_{c,\mathrm{mỏ}}=\operatorname{diag}(0.0006594,0.0006594,0.0000063).
+\]
+Camera 1 kg có tâm khối tại $z=0.080$ m; gá 0.15 kg có tâm khối tại $z=0.035$ m.
+Tensor camera là $\operatorname{diag}(0.001542667,0.002641417,0.003661417)$;
+tensor gá là $0.00012 I_3$, đều tính tại tâm khối và theo trục mặt bích.
+Các số này mô tả \hlw{tải}\hlsp\hlw{giả}\hlsp\hlw{định}\hlsp\hlw{trong}\hlsp\hlw{mô}\hlsp\hlw{phỏng.}
+
+Tổng khối lượng sáu khâu chuyển động là 13.622 kg; chưa gồm phần đế cố định.
+\hlw{Thông}\hlsp\hlw{số}\hlsp\hlw{khâu}\hlsp\hlw{lấy}\hlsp\hlw{từ}\hlsp\hlw{URDF}\hlsp\hlw{của}\hlsp\hlw{hãng.}
+
+\subsection{Quan hệ với biến D--H trong chương động học}
+
+\hlw{Với}\hlsp\hlw{bảng}\hlsp\hlw{D--H}\hlsp\hlw{ở}\hlsp\hlw{Chương~\ref{chap:dong-hoc},}
+\[
+ q^{DH}=S q^{ROS},\qquad S=\suam{\operatorname{diag}(1,-1,1,1,1,1)}.
+\]
+Từ điều kiện công suất $\tau^T\dot q$ không đổi khi đổi tọa độ, suy ra
+\begin{align}
+ \tau^{DH}&=S\tau^{ROS}, & g^{DH}(q^{DH})&=Sg^{ROS}(Sq^{DH}),\\
+ M^{DH}(q^{DH})&=SM^{ROS}(Sq^{DH})S,
+ &c^{DH}(q^{DH},\dot q^{DH})&=Sc^{ROS}(Sq^{DH},S\dot q^{DH}).
+\end{align}
+Các \hlw{góc}\hlsp\hlw{lệch} hình học trong bảng D--H phải được giữ nguyên. Nếu lập lại phương
+trình hoàn toàn trong hệ D--H, cần đổi cả tọa độ tâm khối và tensor quán tính
+sang hệ khâu D--H tương ứng.
+
+\section{Các bước lập phương trình Lagrange}
+
+\subsection{Bước 1: tính vị trí và hướng từng khâu}
+
+Ghép các biến đổi khớp URDF để nhận ${}^0T_i=[R_i,p_i,0,1]$.
+Chẳng hạn, ba biến đổi đầu là
+\[
+ A_1=T_z(0.328)R_z(q_1),\quad A_2=R_y(q_2),\quad
+ A_3=T_x(0.05)T_z(0.4)R_y(-q_3).
+\]
+Ba biến đổi còn lại là
+\[
+ A_4=T_x(-0.05)T_z(0.4)R_z(q_4),\quad
+ A_5=T_y(0.136)R_y(-q_5),\quad A_6=T_z(0.1035)R_z(q_6).
+\]
+Tính $p_{ci}=p_i+R_i r_{ci}$ và $I_i^0=R_i I_{ci}R_i^T$.
+Nếu hệ quán tính có góc quay riêng so với khâu, phải quay $I_{ci}$ về hệ khâu
+trước bước này. \hlw{Trong}\hlsp\hlw{URDF}\hlsp\hlw{của}\hlsp\hlw{SR5,}\hlsp\hlw{các}\hlsp\hlw{góc}\hlsp\hlw{đó}\hlsp\hlw{bằng}\hlsp\hlw{không.}
+
+\subsection{Bước 2: lập Jacobi tại từng tâm khối}
+
+Gọi $a_j$ là trục dương và $o_j$ là gốc khớp $j$, biểu diễn trong hệ đế.
+Với khớp $j$ nằm trên chuỗi dẫn đến khâu $i$:
+\[
+ J_{v,i}^{(:,j)}=a_j\times(p_{ci}-o_j),\qquad
+ J_{\omega,i}^{(:,j)}=a_j.
+\]
+Các cột còn lại bằng \hlw{không.} Khi đó $v_{ci}=J_{v,i}\dot q$ và
+$\omega_i=J_{\omega,i}\dot q$. Dụng cụ gắn cứng vẫn đóng góp vào cả sáu cột
+qua chuyển động của mặt bích, dù bản thân dụng cụ không có khớp mới.
+
+\subsection{Bước 3: lập động năng, thế năng và ma trận quán tính}
+
+\begin{align}
+ K&=\frac12\sum_i\left(m_i v_{ci}^Tv_{ci}+\omega_i^TI_i^0\omega_i\right)
+      =\frac12\dot q^TM(q)\dot q,\\
+ M(q)&=\sum_i\left(m_iJ_{v,i}^TJ_{v,i}+J_{\omega,i}^TI_i^0J_{\omega,i}\right),\label{eq:dyn-M}\\
+ U(q)&=-\sum_i m_i\mathbf{g}_0^Tp_{ci},\qquad L=K-U.
+\end{align}
+Tổng chạy qua các khâu chuyển động và tải đang gắn. Tensor $I_{ci}$ ở đây đã
+tính tại tâm khối. Hạng $m_iJ_{v,i}^TJ_{v,i}$ đã tính chuyển động tịnh tiến của
+tâm khối; không dùng định lý trục song song thêm lần nữa trong biểu thức này.
+
+\subsection{Bước 4: tính trọng lực và các hạng vận tốc}
+
+Áp dụng phương trình Lagrange~\hlw{\cite{me3209,spong}} $\frac{d}{dt}(\partial L/\partial\dot q_j)-\partial L/\partial q_j=\tau_j$:
+\begin{align}
+ g(q)&=\frac{\partial U}{\partial q}=-\sum_i m_iJ_{v,i}^T\mathbf{g}_0,\\
+ \Gamma_{ijk}&=\frac12\left(
+ \frac{\partial M_{ij}}{\partial q_k}+\frac{\partial M_{ik}}{\partial q_j}
+ -\frac{\partial M_{jk}}{\partial q_i}\right),\\
+ C_{ij}(q,\dot q)&=\sum_k\Gamma_{ijk}\dot q_k,\qquad
+ c_i(q,\dot q)=\sum_{j,k}\Gamma_{ijk}\dot q_j\dot q_k.
+\end{align}
+Do đó $c=C\dot q$ là vectơ Coriolis và ly tâm, còn $g$ là mômen cần để giữ
+cân bằng trọng lực. Có nhiều cách biểu diễn ma trận $C$ cho cùng $C\dot q$;
+khi đối chiếu một bộ giải khác, ưu tiên so sánh vectơ $c$.
+
+\hlw{Các}\hlsp\hlw{đạo}\hlsp\hlw{hàm}\hlsp\hlw{được}\hlsp\hlw{tính}\hlsp\hlw{bằng}\hlsp\hlw{quy}\hlsp\hlw{tắc}\hlsp\hlw{dây}\hlsp\hlw{chuyền}\hlsp\hlw{và}\hlsp\hlw{quy}\hlsp\hlw{tắc}\hlsp\hlw{đạo}\hlsp\hlw{hàm}\hlsp\hlw{tích,}\hlsp\hlw{không}\hlsp\hlw{dùng}\hlsp\hlw{sai}\hlsp\hlw{phân.}
+Ví dụ, với phép quay quanh trục đơn vị $a$:
+\[
+ \frac{\partial R_a(q_j)}{\partial q_j}=[a]_\times R_a(q_j),\qquad
+ \partial J_v^{(:,j)}=(\partial a_j)\times(p_c-o_j)
+                +a_j\times(\partial p_c-\partial o_j).
+\]
+Lấy đạo hàm từng tích trong \eqref{eq:dyn-M} sẽ cho $\partial M/\partial q_k$.
+ Phương pháp Lagrange và cách
+lập hạng Christoffel được trình bày trong \hlw{giáo}\hlsp\hlw{trình}~\hlw{\cite{me3209}}.
+
+\subsection{Bước 5: bổ sung các thành phần của mô hình MuJoCo}
+
+Phương trình vật rắn lý tưởng là $M\ddot q+c+g=\tau$.
+\hlw{Mô}\hlsp\hlw{hình}\hlsp\hlw{trong}\hlsp\hlw{đồ}\hlsp\hlw{án}\hlsp\hlw{thêm}\hlsp\hlw{quán}\hlsp\hlw{tính}\hlsp\hlw{bổ}\hlsp\hlw{sung}\hlsp\hlw{quy}\hlsp\hlw{đổi}\hlsp\hlw{về}\hlsp\hlw{khớp}\hlsp\hlw{(armature)} $A=0.01I_6$ kg$\cdot$m$^2$ và giảm chấn
+$B=0.2I_6$ N$\cdot$m$\cdot$s/rad. Khi ngoại lực tác dụng \emph{lên robot} tại điểm công tác,
+với \hlw{vectơ}\hlsp\hlw{lực--mômen} $F_{ext}=[f^T,n^T]^T$ cùng hệ trục với Jacobi $J$, phương trình là
+\begin{equation}
+ \boxed{\tau=(M+A)\ddot q+c+g+B\dot q-J^TF_{ext}.}\label{eq:dyn-full}
+\end{equation}
+\hlw{Quán}\hlsp\hlw{tính}\hlsp\hlw{bổ}\hlsp\hlw{sung}\hlsp\hlw{và}\hlsp\hlw{giảm}\hlsp\hlw{chấn}\hlsp\hlw{là}\hlsp\hlw{giá}\hlsp\hlw{trị}\hlsp\hlw{giả}\hlsp\hlw{định}\hlsp\hlw{của}\hlsp\hlw{mô}\hlsp\hlw{phỏng.} Để đối chiếu công thức vật rắn thuần túy, đặt cả hai bằng \hlw{không} ở
+hai bên; \hlw{để}\hlsp\hlw{đối}\hlsp\hlw{chiếu}\hlsp\hlw{mô}\hlsp\hlw{hình}\hlsp\hlw{đầy}\hlsp\hlw{đủ,}\hlsp\hlw{giữ}\hlsp\hlw{cả}\hlsp\hlw{hai} ở hai bên.
+Khi có tiếp xúc hoặc ràng buộc khác, phải tính thêm lực suy rộng tương ứng.
+
+\subsection{Bước 6: đối chiếu với MuJoCo}
+
+\hlw{Hai}\hlsp\hlw{mô}\hlsp\hlw{hình}\hlsp\hlw{được}\hlsp\hlw{tính}\hlsp\hlw{tại}\hlsp\hlw{cùng}\hlsp\hlw{$(q,\dot q,\ddot q)$}\hlsp\hlw{và}\hlsp\hlw{so}\hlsp\hlw{sánh}\hlsp\hlw{lần}\hlsp\hlw{lượt}\hlsp\hlw{từng}\hlsp\hlw{thành}\hlsp\hlw{phần:}
+\begin{enumerate}
+ \item \hlw{Ma}\hlsp\hlw{trận}\hlsp\hlw{quán}\hlsp\hlw{tính}\hlsp\hlw{do}\hlsp\hlw{MuJoCo}\hlsp\hlw{tính,}\hlsp\hlw{ứng}\hlsp\hlw{với}\hlsp\hlw{$M+A$.}
+ \item \hlw{Lực}\hlsp\hlw{thiên}\hlsp\hlw{lệch}\hlsp\hlw{do}\hlsp\hlw{trọng}\hlsp\hlw{lực}\hlsp\hlw{và}\hlsp\hlw{vận}\hlsp\hlw{tốc,}\hlsp\hlw{ứng}\hlsp\hlw{với}\hlsp\hlw{$c+g$;}\hlsp\hlw{khi}\hlsp\hlw{$\dot q=0$,}\hlsp\hlw{thành}\hlsp\hlw{phần}\hlsp\hlw{này}\hlsp\hlw{bằng}\hlsp\hlw{$g$.}
+ \item \hlw{Lực}\hlsp\hlw{thụ}\hlsp\hlw{động}\hlsp\hlw{do}\hlsp\hlw{giảm}\hlsp\hlw{chấn}\hlsp\hlw{khớp,}\hlsp\hlw{ứng}\hlsp\hlw{với}\hlsp\hlw{$-B\dot q$.}
+ \item \hlw{Mômen}\hlsp\hlw{động}\hlsp\hlw{lực}\hlsp\hlw{học}\hlsp\hlw{nghịch}\hlsp\hlw{khi}\hlsp\hlw{tắt}\hlsp\hlw{ràng}\hlsp\hlw{buộc,}\hlsp\hlw{ứng}\hlsp\hlw{với}\hlsp\hlw{$(M+A)\ddot q+c+g+B\dot q$.}
+\end{enumerate}
+\hlw{MuJoCo}\hlsp\hlw{tính}\hlsp\hlw{lực}\hlsp\hlw{thiên}\hlsp\hlw{lệch}\hlsp\hlw{bằng}\hlsp\hlw{RNE}\hlsp\hlw{và}\hlsp\hlw{ma}\hlsp\hlw{trận}\hlsp\hlw{quán}\hlsp\hlw{tính}\hlsp\hlw{bằng}\hlsp\hlw{CRB}\hlsp\hlw{\cite{mujoco-paper}.}
+
+\subsection{Bước 7: kiểm tra tính đúng của phương trình}
+
+Ngoài so sánh mômen, kiểm tra $M=M^T$, $M$ xác định dương và
+$\dot M-2C$ phản đối xứng. Cân bằng công suất khi không có ngoại lực là
+\[
+ \dot q^T\tau=\frac{d}{dt}\left[\frac12\dot q^T(M+A)\dot q+U\right]
+             +\dot q^TB\dot q.
+\]
+Kiểm tra sai phân trung tâm được dùng riêng để kiểm tra đạo hàm giải tích
+$\partial M/\partial q_k$ và $g=\partial U/\partial q$. Bước sai phân thử từ
+$10^{-3}$ đến $10^{-6}$ rad; giảm bước quá nhỏ có thể tăng sai số làm tròn.
+
+\input{chuong/dong-luc-hoc-newton-euler}
+
+\section{Ví dụ thay số để tính bằng tay}\label{sec:vi-du-tay}
+
+\hlw{Chọn}\hlsp\hlw{cấu}\hlsp\hlw{hình}\hlsp\hlw{gập}\hlsp\hlw{tay,}\hlsp\hlw{theo}\hlsp\hlw{chiều}\hlsp\hlw{URDF:}
+\begin{align*}
+ q&=[0,30,-60,0,-90,0]^T\; ({}^\circ),\\
+ \dot q&=[0.20,-0.15,0.10,0.25,-0.20,0.30]^T\; (\mathrm{rad/s}),\\
+ \ddot q&=[0.30,-0.20,0.15,-0.10,0.25,-0.30]^T\; (\mathrm{rad/s^2}).
+\end{align*}
+Vận tốc và gia tốc này là trạng thái thử được chọn để các hạng động lực học
+hiện rõ, không phải mẫu lấy từ đường hàn. Đổi góc sang radian trước khi tính.
+
+\subsection{Từ một khâu đến phần tử ma trận và mômen trọng lực}
+
+Đối với khâu 2, $r_{c2}=[0.016666,-0.069301,0.184671]^T$ m,
+$R_2=R_y(30^\circ)$ và $p_2=[0,0,0.328]^T$ m. Suy ra
+\[
+ p_{c2}=[0.106768679,-0.069301,0.479596777]^T\;\mathrm{m}.
+\]
+Vì $a_2=[0,1,0]^T$, cột thứ hai của Jacobi tâm khối là
+\[
+ J_{v,2}^{(:,2)}=[0.151596777,0,-0.106768679]^T,
+ \qquad J_{\omega,2}^{(:,2)}=[0,1,0]^T.
+\]
+Khâu 2 đóng góp vào phần tử $M_{22}$ và mômen giữ của khớp 2:
+\begin{align*}
+ M_{22}^{(2)}&=4.291(0.151596777^2+0.106768679^2)+0.14040198\\
+             &\approx0.287931425\;\mathrm{kg\cdot m^2},\\
+ g_2^{(2)}&=9.81\times4.291\times(-0.106768679)
+             \approx-4.494396596\;\mathrm{N\cdot m}.
+\end{align*}
+Ở cấu hình này phép quay quanh $y$ giữ nguyên thành phần $I_{yy}$; do đó số
+0.14040198 xuất hiện trực tiếp trong phép tính trên.
+Lặp lại cho từng khâu và mỏ hàn, rồi cộng các đóng góp, \hlw{ta}\hlsp\hlw{được}\hlsp\hlw{kết}\hlsp\hlw{quả}\hlsp\hlw{trong}\hlsp\hlw{Bảng~\ref{tab:cong-khau}.}
+\input{chuong/dong-luc-hoc-cong-khau}
+
+\subsection{Ma trận quán tính và mômen sáu khớp}
+
+Ma trận dưới đây là $M$ của robot gắn mỏ, chưa cộng \hlw{quán}\hlsp\hlw{tính}\hlsp\hlw{bổ}\hlsp\hlw{sung.} Mỗi phần tử dùng
+kg$\cdot$m$^2$; các giá trị chỉ được làm tròn khi trình bày.
+\input{chuong/dong-luc-hoc-ma-tran}
+
+Ví dụ hàng 2 của tích $M\ddot q$ được tính bằng
+\begin{align*}
+ (M\ddot q)_2\approx{}&(-0.082540)(0.30)+(2.962413)(-0.20)
+                     +(-1.151391)(0.15)\\
+                    &+(-0.237585)(-0.10)+(0.023307)(0.25)
+                     +(0.000017)(-0.30)\\
+                 \approx{}&-0.760373\;\mathrm{N\cdot m}.
+\end{align*}
+Hàng 2 của ma trận $C$ ở trạng thái mẫu là
+\[
+ C_{2,:}\approx[-0.259169,\,0.072629,\,-0.158605,\,-0.052838,\,-0.003667,\,0.000050].
+\]
+Nhân lần lượt các phần tử hàng này với $\dot q_j$ rồi cộng sẽ được
+$c_2=C_{2,:}\dot q=-0.091050$ N$\cdot$m. Sau đó cộng các thành phần:
+\[
+ \tau_2=-0.760373-0.091050-37.986959-0.002000-0.030000
+        =-38.870382\,\mathrm{N\cdot m}.
+\]
+Dấu âm chỉ chiều mômen theo quy ước khớp 2. \hlw{Bảng~\ref{tab:tach-momen}} tách đủ các thành phần
+cho cả sáu khớp; ngoại lực bằng \hlw{không.}
+\input{chuong/dong-luc-hoc-tach-momen}
+
+
+
+\subsection{Ví dụ có lực ngoài tại TCP}
+
+Cho lực $f=[10,0,0]^T$ N tác dụng lên TCP, không có ngẫu lực và cùng hệ đế.
+Tại cấu hình trên, $J^TF_{ext}=[-1.36,0.879102,2.335,0,2.835,0]^T$ N$\cdot$m.
+Để giữ nguyên gia tốc yêu cầu, lấy mômen \hlw{$\tau$}\hlsp\hlw{trong}\hlsp\hlw{Bảng~\ref{tab:tach-momen}} trừ vectơ này.
+Ví dụ khớp 2 cần $-38.870382-0.879102=-39.749484$ N$\cdot$m.
+Trong trạng thái đứng yên hoàn toàn, công thức rút gọn thành
+$\tau=g-J^TF_{ext}$. Nếu định nghĩa lực do robot tác dụng ra môi trường,
+phải đảo chiều lực trước khi đưa vào công thức.
+
+\section[So sánh ba cấu hình tải]{\hlw{So}\hlsp\hlw{sánh}\hlsp\hlw{ba}\hlsp\hlw{cấu}\hlsp\hlw{hình}\hlsp\hlw{tải}}\label{sec:ba-tai}
+
+Để tách ảnh hưởng của tải, ba mô hình được tính tại cùng cấu hình và trạng
+thái thử ở mục trước. \hlw{Bảng~\ref{tab:trong-luc-ba-tai}}\hlsp\hlw{cho}\hlsp\hlw{mômen}\hlsp\hlw{trọng}\hlsp\hlw{lực,} ứng với $\dot q=\ddot q=0$. \hlw{Bảng~\ref{tab:momen-ba-tai}}\hlsp\hlw{cho}\hlsp\hlw{mômen}\hlsp\hlw{động}\hlsp\hlw{tại}\hlsp\hlw{cùng}\hlsp\hlw{$(q,\dot{q},\ddot{q})$}\hlsp\hlw{của}\hlsp\hlw{ví}\hlsp\hlw{dụ.}
+\input{chuong/dong-luc-hoc-ba-model}
+
+Khối lượng dụng cụ làm tăng độ lớn mômen giữ ở các khớp chịu tải, nhưng ảnh
+hưởng đến từng khớp còn phụ thuộc cánh tay đòn. Ở tư thế mẫu, trục khớp 1
+thẳng đứng nên trọng lực không sinh mômen quanh trục này.
+
+\hlw{Hai}\hlsp\hlw{mục}\hlsp\hlw{trên}\hlsp\hlw{mới}\hlsp\hlw{xét}\hlsp\hlw{một}\hlsp\hlw{trạng}\hlsp\hlw{thái.}\hlsp\hlw{Phép}\hlsp\hlw{kiểm}\hlsp\hlw{chứng}\hlsp\hlw{trên}\hlsp\hlw{nhiều}\hlsp\hlw{trạng}\hlsp\hlw{thái}\hlsp\hlw{được}\hlsp\hlw{trình}\hlsp\hlw{bày}\hlsp\hlw{ở}\hlsp\hlw{mục~\ref{sec:validation-ne}.}
+
+\input{chuong/dong-luc-hoc-doi-chieu-bo-sung}
+
+\section[Áp dụng cho các quỹ đạo hàn]{\hlw{Áp}\hlsp\hlw{dụng}\hlsp\hlw{cho}\hlsp\hlw{các}\hlsp\hlw{quỹ}\hlsp\hlw{đạo}\hlsp\hlw{hàn}}\label{sec:traj-torque}
+
+\hlw{Động}\hlsp\hlw{lực}\hlsp\hlw{học}\hlsp\hlw{nghịch}\hlsp\hlw{cần}\hlsp\hlw{góc,}\hlsp\hlw{vận}\hlsp\hlw{tốc}\hlsp\hlw{và}\hlsp\hlw{gia}\hlsp\hlw{tốc}\hlsp\hlw{khớp}\hlsp\hlw{tại}\hlsp\hlw{từng}\hlsp\hlw{mẫu.}\hlsp\hlw{Nếu}\hlsp\hlw{lấy}\hlsp\hlw{góc}\hlsp\hlw{khớp}\hlsp\hlw{từ}\hlsp\hlw{KDL}\hlsp\hlw{rồi}\hlsp\hlw{sai}\hlsp\hlw{phân}\hlsp\hlw{hai}\hlsp\hlw{lần,}\hlsp\hlw{các}\hlsp\hlw{bước}\hlsp\hlw{nhảy}\hlsp\hlw{nhỏ}\hlsp\hlw{của}\hlsp\hlw{nghiệm}\hlsp\hlw{KDL}\hlsp\hlw{ở}\hlsp\hlw{những}\hlsp\hlw{chỗ}\hlsp\hlw{mỏ}\hlsp\hlw{đi}\hlsp\hlw{rất}\hlsp\hlw{chậm}\hlsp\hlw{(mục~\ref{sec:doi-chieu-ik})}\hlsp\hlw{bị}\hlsp\hlw{khuếch}\hlsp\hlw{đại.}\hlsp\hlw{Với}\hlsp\hlw{bước}\hlsp\hlw{thời}\hlsp\hlw{gian}\hlsp\hlw{$h$,}\hlsp\hlw{một}\hlsp\hlw{bước}\hlsp\hlw{nhảy}\hlsp\hlw{$\delta$}\hlsp\hlw{của}\hlsp\hlw{góc}\hlsp\hlw{khớp}\hlsp\hlw{tạo}\hlsp\hlw{ra}\hlsp\hlw{gia}\hlsp\hlw{tốc}\hlsp\hlw{giả}\hlsp\hlw{cỡ}\hlsp\hlw{$\delta/h^2$.}\hlsp\hlw{Chẳng}\hlsp\hlw{hạn}\hlsp\hlw{$\delta=10^{-5}$}\hlsp\hlw{rad}\hlsp\hlw{và}\hlsp\hlw{$h=0.04$}\hlsp\hlw{s}\hlsp\hlw{cho}\hlsp\hlw{$6\times10^{-3}$}\hlsp\hlw{rad/s$^2$,}\hlsp\hlw{trong}\hlsp\hlw{khi}\hlsp\hlw{gia}\hlsp\hlw{tốc}\hlsp\hlw{khớp}\hlsp\hlw{trên}\hlsp\hlw{hai}\hlsp\hlw{cạnh}\hlsp\hlw{hàn}\hlsp\hlw{của}\hlsp\hlw{đường}\hlsp\hlw{chữ}\hlsp\hlw{V}\hlsp\hlw{không}\hlsp\hlw{quá}\hlsp\hlw{$1.8\times10^{-4}$}\hlsp\hlw{rad/s$^2$.}
+
+\hlw{Vì}\hlsp\hlw{vậy}\hlsp\hlw{đầu}\hlsp\hlw{vào}\hlsp\hlw{động}\hlsp\hlw{lực}\hlsp\hlw{học}\hlsp\hlw{được}\hlsp\hlw{tính}\hlsp\hlw{hoàn}\hlsp\hlw{toàn}\hlsp\hlw{bằng}\hlsp\hlw{giải}\hlsp\hlw{tích.}\hlsp\hlw{Góc}\hlsp\hlw{khớp}\hlsp\hlw{lấy}\hlsp\hlw{từ}\hlsp\hlw{nghiệm}\hlsp\hlw{bán}\hlsp\hlw{giải}\hlsp\hlw{tích,}\hlsp\hlw{vận}\hlsp\hlw{tốc}\hlsp\hlw{và}\hlsp\hlw{gia}\hlsp\hlw{tốc}\hlsp\hlw{khớp}\hlsp\hlw{tính}\hlsp\hlw{theo~\eqref{eq:qdd-giai-tich}.}\hlsp\hlw{Vận}\hlsp\hlw{tốc}\hlsp\hlw{và}\hlsp\hlw{gia}\hlsp\hlw{tốc}\hlsp\hlw{TCP}\hlsp\hlw{lấy}\hlsp\hlw{từ}\hlsp\hlw{luật~\eqref{eq:v-ba-doan}}\hlsp\hlw{trên}\hlsp\hlw{phôi}\hlsp\hlw{T}\hlsp\hlw{và}\hlsp\hlw{trên}\hlsp\hlw{từng}\hlsp\hlw{cạnh}\hlsp\hlw{của}\hlsp\hlw{đường}\hlsp\hlw{chữ}\hlsp\hlw{V,}\hlsp\hlw{riêng}\hlsp\hlw{đoạn}\hlsp\hlw{đổi}\hlsp\hlw{hướng}\hlsp\hlw{lấy}\hlsp\hlw{từ}\hlsp\hlw{luật}\hlsp\hlw{bậc}\hlsp\hlw{năm}\hlsp\hlw{của}\hlsp\hlw{vị}\hlsp\hlw{trí}\hlsp\hlw{(mục~\ref{sec:duong-v}).}\hlsp\hlw{Sau}\hlsp\hlw{đó}\hlsp\hlw{áp}\hlsp\hlw{dụng}\hlsp\hlw{\eqref{eq:dyn-full}}\hlsp\hlw{tại}\hlsp\hlw{từng}\hlsp\hlw{mẫu}\hlsp\hlw{với}\hlsp\hlw{mô}\hlsp\hlw{hình}\hlsp\hlw{gắn}\hlsp\hlw{mỏ,}\hlsp\hlw{không}\hlsp\hlw{ngoại}\hlsp\hlw{lực.}\hlsp\hlw{Kết}\hlsp\hlw{quả}\hlsp\hlw{là}\hlsp\hlw{mômen}\hlsp\hlw{yêu}\hlsp\hlw{cầu}\hlsp\hlw{theo}\hlsp\hlw{mô}\hlsp\hlw{hình,}\hlsp\hlw{không}\hlsp\hlw{phải}\hlsp\hlw{mômen}\hlsp\hlw{đo}\hlsp\hlw{trên}\hlsp\hlw{robot.}
+
+\hlw{Bảng~\ref{tab:doi-chieu-quy-dao}}\hlsp\hlw{cho}\hlsp\hlw{sai}\hlsp\hlw{số}\hlsp\hlw{giữa}\hlsp\hlw{Lagrange}\hlsp\hlw{và}\hlsp\hlw{MuJoCo}\hlsp\hlw{trên}\hlsp\hlw{hai}\hlsp\hlw{quỹ}\hlsp\hlw{đạo,}\hlsp\hlw{Bảng~\ref{tab:momen-dinh}}\hlsp\hlw{so}\hlsp\hlw{sánh}\hlsp\hlw{mômen}\hlsp\hlw{lớn}\hlsp\hlw{nhất}\hlsp\hlw{từng}\hlsp\hlw{khớp}\hlsp\hlw{với}\hlsp\hlw{giới}\hlsp\hlw{hạn}\hlsp\hlw{của}\hlsp\hlw{hãng}~\cite{sr5-manual}\hlw{.}
+
+\input{chuong/dong-luc-hoc-quy-dao}
+
+\hlw{Trên}\hlsp\hlw{phôi}\hlsp\hlw{T}\hlsp\hlw{(688}\hlsp\hlw{mẫu,}\hlsp\hlw{27.48}\hlsp\hlw{s),} ba bộ tính nhận cùng $(\q,\dot\q,\ddot\q)$ ở mỗi mẫu. Sai số
+Newton--Euler/MuJoCo \hlw{lớn}\hlsp\hlw{nhất}\hlsp\hlw{$1.29\times10^{-9}$}\hlsp\hlw{N$\cdot$m}\hlsp\hlw{(RMSE}\hlsp\hlw{$1.19\times10^{-10}$)}; Newton--Euler/Lagrange lớn nhất \hlw{$1.07\times10^{-14}$}\hlsp\hlw{N$\cdot$m}\hlsp\hlw{(RMSE}\hlsp\hlw{$1.66\times10^{-15}$).} \hlw{Trên}\hlsp\hlw{phôi}\hlsp\hlw{T,}\hlsp\hlw{mômen}\hlsp\hlw{yêu}\hlsp\hlw{cầu}\hlsp\hlw{lớn}\hlsp\hlw{nhất}\hlsp\hlw{ở}\hlsp\hlw{khớp}\hlsp\hlw{3,}\hlsp\hlw{bằng}\hlsp\hlw{$16.14$}\hlsp\hlw{N$\cdot$m}\hlsp\hlw{(Bảng~\ref{tab:momen-dinh}).}
+\hlw{Hình~\ref{fig:traj-torques-ne},}\hlsp \hlw{\ref{fig:tee-torques}}\hlsp \hlw{và}\hlsp \hlw{\ref{fig:v-torques}}\hlsp \hlw{biểu}\hlsp \hlw{diễn}\hlsp \hlw{mômen}\hlsp\hlw{yêu}\hlsp\hlw{cầu}\hlsp\hlw{của}\hlsp\hlw{sáu}\hlsp\hlw{khớp}\hlsp\hlw{trên}\hlsp\hlw{các}\hlsp\hlw{quỹ}\hlsp\hlw{đạo}\hlsp\hlw{hàn.}\hlsp\hlw{Trên}\hlsp\hlw{phôi}\hlsp\hlw{T,}\hlsp\hlw{mômen}\hlsp\hlw{khớp}\hlsp\hlw{1}\hlsp\hlw{đạt}\hlsp\hlw{đỉnh}\hlsp\hlw{0.0075}\hlsp\hlw{N$\cdot$m}\hlsp\hlw{trong}\hlsp\hlw{đoạn}\hlsp\hlw{tiếp}\hlsp\hlw{cận}\hlsp\hlw{và}\hlsp\hlw{đổi}\hlsp\hlw{dấu}\hlsp\hlw{trong}\hlsp\hlw{đoạn}\hlsp\hlw{rút}\hlsp\hlw{ra;}\hlsp\hlw{đây}\hlsp\hlw{là}\hlsp\hlw{thành}\hlsp\hlw{phần}\hlsp\hlw{quán}\hlsp\hlw{tính}\hlsp\hlw{khi}\hlsp\hlw{robot}\hlsp\hlw{tăng}\hlsp\hlw{và}\hlsp\hlw{giảm}\hlsp\hlw{tốc,}\hlsp\hlw{còn}\hlsp\hlw{trên}\hlsp\hlw{đoạn}\hlsp\hlw{hàn}\hlsp\hlw{giá}\hlsp\hlw{trị}\hlsp\hlw{này}\hlsp\hlw{chỉ}\hlsp\hlw{thay}\hlsp\hlw{đổi}\hlsp\hlw{từ}\hlsp\hlw{0.0022}\hlsp\hlw{đến}\hlsp\hlw{0.0027}\hlsp\hlw{N$\cdot$m.}\hlsp\hlw{Trên}\hlsp\hlw{đường}\hlsp\hlw{chữ}\hlsp\hlw{V,}\hlsp\hlw{mômen}\hlsp\hlw{khớp}\hlsp\hlw{1}\hlsp\hlw{không}\hlsp\hlw{quá}\hlsp\hlw{0.0021}\hlsp\hlw{N$\cdot$m}\hlsp\hlw{ở}\hlsp\hlw{hai}\hlsp\hlw{cạnh}\hlsp\hlw{hàn}\hlsp\hlw{và}\hlsp\hlw{đạt}\hlsp\hlw{đỉnh}\hlsp\hlw{0.0114}\hlsp\hlw{N$\cdot$m}\hlsp\hlw{khi}\hlsp\hlw{mỏ}\hlsp\hlw{tăng}\hlsp\hlw{tốc}\hlsp\hlw{trước}\hlsp\hlw{cạnh}\hlsp\hlw{thứ}\hlsp\hlw{hai.}
+\begin{figure}[H]
+ \centering\includegraphics[width=0.88\textwidth]{hinh/04-dong-luc-hoc/trajectory_torques.png}
+ \caption[{Mômen sáu khớp trên phôi T theo ba phương pháp}]{\hlw{Mômen}\hlsp\hlw{yêu}\hlsp\hlw{cầu}\hlsp\hlw{của}\hlsp\hlw{sáu}\hlsp\hlw{khớp}\hlsp\hlw{(mỗi}\hlsp\hlw{ô}\hlsp\hlw{một}\hlsp\hlw{khớp,}\hlsp\hlw{N$\cdot$m)}\hlsp\hlw{trên}\hlsp\hlw{688}\hlsp\hlw{mẫu}\hlsp\hlw{phôi}\hlsp\hlw{T:}
+ Newton--Euler, Lagrange và MuJoCo. Ký hiệu Lagrange và MuJoCo được lấy thưa
+ để dễ đọc; phép so sánh sai số \hlw{dùng}\hlsp\hlw{đủ}\hlsp\hlw{688}\hlsp\hlw{mẫu.}}\label{fig:traj-torques-ne}
+\end{figure}
+
+\begin{figure}[H]
+ \centering\includegraphics[width=0.88\textwidth]{hinh/04-dong-luc-hoc/tee_torques-don-vi.png}
+ \caption[{Mômen yêu cầu trên đường hàn thẳng phôi T}]{\hlw{Mômen}\hlsp\hlw{yêu}\hlsp\hlw{cầu}\hlsp\hlw{của}\hlsp\hlw{sáu}\hlsp\hlw{khớp}\hlsp\hlw{(mỗi}\hlsp\hlw{ô}\hlsp\hlw{một}\hlsp\hlw{khớp,}\hlsp\hlw{N$\cdot$m)}\hlsp\hlw{trên}\hlsp\hlw{688}\hlsp\hlw{mẫu}\hlsp\hlw{quỹ}\hlsp\hlw{đạo}\hlsp\hlw{phôi}\hlsp\hlw{T.}
+ Đường liền: Lagrange; dấu chấm: MuJoCo, được lấy thưa để dễ nhìn.}\label{fig:tee-torques}
+\end{figure}
+\begin{figure}[H]
+ \centering\includegraphics[width=0.88\textwidth]{hinh/04-dong-luc-hoc/v_path_torques-don-vi.png}
+ \caption[{Mômen yêu cầu trên đường hàn chữ V}]{\hlw{Mômen}\hlsp\hlw{yêu}\hlsp\hlw{cầu}\hlsp\hlw{của}\hlsp\hlw{sáu}\hlsp\hlw{khớp}\hlsp\hlw{(mỗi}\hlsp\hlw{ô}\hlsp\hlw{một}\hlsp\hlw{khớp,}\hlsp\hlw{N$\cdot$m)}\hlsp\hlw{trên}\hlsp\hlw{1\,555}\hlsp\hlw{mẫu}\hlsp\hlw{đường}\hlsp\hlw{chữ}\hlsp\hlw{V,}\hlsp\hlw{gồm}\hlsp\hlw{cả}\hlsp\hlw{đoạn}\hlsp\hlw{đổi}\hlsp\hlw{hướng}\hlsp\hlw{ngoài}\hlsp\hlw{đường}\hlsp\hlw{hàn.}\hlsp\hlw{Các}\hlsp\hlw{đường}\hlsp\hlw{chấm}\hlsp\hlw{dọc}\hlsp\hlw{đánh}\hlsp\hlw{dấu}\hlsp\hlw{lúc}\hlsp\hlw{TCP}\hlsp\hlw{đi}\hlsp\hlw{qua}\hlsp\hlw{\(V_1\),}\hlsp\hlw{\(V_2\)}\hlsp\hlw{(hai}\hlsp\hlw{lần)}\hlsp\hlw{và}\hlsp\hlw{\(V_3\).} Phép đối chiếu số thực hiện trên tất cả các mẫu. Đường liền: Lagrange; dấu chấm: MuJoCo.}\label{fig:v-torques}
+\end{figure}
+
+\hlw{Hình~\ref{fig:so-sanh-dao-ham}}\hlsp\hlw{so}\hlsp\hlw{sánh}\hlsp\hlw{mômen}\hlsp\hlw{khớp}\hlsp\hlw{1,}\hlsp\hlw{5}\hlsp\hlw{và}\hlsp\hlw{6}\hlsp\hlw{theo}\hlsp\hlw{hai}\hlsp\hlw{cách}\hlsp\hlw{tính}\hlsp\hlw{đầu}\hlsp\hlw{vào.}\hlsp\hlw{Khi}\hlsp\hlw{dùng}\hlsp\hlw{nghiệm}\hlsp\hlw{KDL}\hlsp\hlw{và}\hlsp\hlw{sai}\hlsp\hlw{phân}\hlsp\hlw{hai}\hlsp\hlw{lần,}\hlsp\hlw{dao}\hlsp\hlw{động}\hlsp\hlw{chỉ}\hlsp\hlw{xuất}\hlsp\hlw{hiện}\hlsp\hlw{ở}\hlsp\hlw{hai}\hlsp\hlw{đầu}\hlsp\hlw{quỹ}\hlsp\hlw{đạo}\hlsp\hlw{và}\hlsp\hlw{trong}\hlsp\hlw{lúc}\hlsp\hlw{mỏ}\hlsp\hlw{đổi}\hlsp\hlw{hướng}\hlsp\hlw{quanh}\hlsp\hlw{đỉnh}\hlsp\hlw{chữ}\hlsp\hlw{V,}\hlsp\hlw{đúng}\hlsp\hlw{những}\hlsp\hlw{chỗ}\hlsp\hlw{mỏ}\hlsp\hlw{gần}\hlsp\hlw{đứng}\hlsp\hlw{yên.}\hlsp\hlw{Ở}\hlsp\hlw{khớp}\hlsp\hlw{1,}\hlsp\hlw{độ}\hlsp\hlw{lệch}\hlsp\hlw{so}\hlsp\hlw{với}\hlsp\hlw{cách}\hlsp\hlw{tính}\hlsp\hlw{giải}\hlsp\hlw{tích}\hlsp\hlw{lên}\hlsp\hlw{tới}\hlsp\hlw{0.0026}\hlsp\hlw{N$\cdot$m}\hlsp\hlw{trên}\hlsp\hlw{phôi}\hlsp\hlw{T}\hlsp\hlw{và}\hlsp\hlw{0.0042}\hlsp\hlw{N$\cdot$m}\hlsp\hlw{trên}\hlsp\hlw{đường}\hlsp\hlw{chữ}\hlsp\hlw{V;}\hlsp\hlw{ở}\hlsp\hlw{khớp}\hlsp\hlw{5}\hlsp\hlw{và}\hlsp\hlw{6}\hlsp\hlw{khoảng}\hlsp\hlw{0.0002}\hlsp\hlw{N$\cdot$m.}
+
+\hlw{Để}\hlsp\hlw{xác}\hlsp\hlw{định}\hlsp\hlw{nguồn}\hlsp\hlw{gốc}\hlsp\hlw{của}\hlsp\hlw{dao}\hlsp\hlw{động,}\hlsp\hlw{nghiệm}\hlsp\hlw{bán}\hlsp\hlw{giải}\hlsp\hlw{tích}\hlsp\hlw{cũng}\hlsp\hlw{được}\hlsp\hlw{sai}\hlsp\hlw{phân}\hlsp\hlw{hai}\hlsp\hlw{lần}\hlsp\hlw{theo}\hlsp\hlw{đúng}\hlsp\hlw{cách}\hlsp\hlw{trên.}\hlsp\hlw{Độ}\hlsp\hlw{lệch}\hlsp\hlw{so}\hlsp\hlw{với}\hlsp\hlw{đạo}\hlsp\hlw{hàm}\hlsp\hlw{giải}\hlsp\hlw{tích}\hlsp\hlw{khi}\hlsp\hlw{đó}\hlsp\hlw{không}\hlsp\hlw{quá}\hlsp\hlw{$3.6\times10^{-5}$}\hlsp\hlw{N$\cdot$m}\hlsp\hlw{trên}\hlsp\hlw{phôi}\hlsp\hlw{T}\hlsp\hlw{và}\hlsp\hlw{trên}\hlsp\hlw{hai}\hlsp\hlw{cạnh}\hlsp\hlw{hàn}\hlsp\hlw{của}\hlsp\hlw{đường}\hlsp\hlw{chữ}\hlsp\hlw{V,}\hlsp\hlw{và}\hlsp\hlw{không}\hlsp\hlw{còn}\hlsp\hlw{dao}\hlsp\hlw{động.}\hlsp\hlw{Riêng}\hlsp\hlw{lúc}\hlsp\hlw{mỏ}\hlsp\hlw{bắt}\hlsp\hlw{đầu}\hlsp\hlw{và}\hlsp\hlw{kết}\hlsp\hlw{thúc}\hlsp\hlw{đổi}\hlsp\hlw{hướng,}\hlsp\hlw{độ}\hlsp\hlw{lệch}\hlsp\hlw{lên}\hlsp\hlw{tới}\hlsp\hlw{0.0013}\hlsp\hlw{N$\cdot$m}\hlsp\hlw{ở}\hlsp\hlw{khớp}\hlsp\hlw{2,}\hlsp\hlw{vì}\hlsp\hlw{đạo}\hlsp\hlw{hàm}\hlsp\hlw{của}\hlsp\hlw{gia}\hlsp\hlw{tốc}\hlsp\hlw{đặt}\hlsp\hlw{thay}\hlsp\hlw{đổi}\hlsp\hlw{đột}\hlsp\hlw{ngột}\hlsp\hlw{nên}\hlsp\hlw{sai}\hlsp\hlw{phân}\hlsp\hlw{kém}\hlsp\hlw{chính}\hlsp\hlw{xác.}\hlsp\hlw{Như}\hlsp\hlw{vậy}\hlsp\hlw{dao}\hlsp\hlw{động}\hlsp\hlw{là}\hlsp\hlw{nhiễu}\hlsp\hlw{số}\hlsp\hlw{do}\hlsp\hlw{điều}\hlsp\hlw{kiện}\hlsp\hlw{dừng}\hlsp\hlw{của}\hlsp\hlw{KDL}\hlsp\hlw{bị}\hlsp\hlw{phép}\hlsp\hlw{sai}\hlsp\hlw{phân}\hlsp\hlw{khuếch}\hlsp\hlw{đại,}\hlsp\hlw{không}\hlsp\hlw{phải}\hlsp\hlw{hiện}\hlsp\hlw{tượng}\hlsp\hlw{vật}\hlsp\hlw{lý}\hlsp\hlw{của}\hlsp\hlw{robot.}\hlsp\hlw{Mômen}\hlsp\hlw{lớn}\hlsp\hlw{nhất}\hlsp\hlw{ở}\hlsp\hlw{khớp}\hlsp\hlw{2}\hlsp\hlw{và}\hlsp\hlw{3}\hlsp\hlw{gần}\hlsp\hlw{như}\hlsp\hlw{không}\hlsp\hlw{phụ}\hlsp\hlw{thuộc}\hlsp\hlw{cách}\hlsp\hlw{tính,}\hlsp\hlw{chênh}\hlsp\hlw{nhau}\hlsp\hlw{dưới}\hlsp\hlw{0.002}\hlsp\hlw{N$\cdot$m,}\hlsp\hlw{vì}\hlsp\hlw{chủ}\hlsp\hlw{yếu}\hlsp\hlw{do}\hlsp\hlw{trọng}\hlsp\hlw{lực.}
+\begin{figure}[H]
+ \centering\includegraphics[width=0.88\textwidth]{hinh/04-dong-luc-hoc/so-sanh-dao-ham.png}
+ \caption[{Mômen khớp 1, 5, 6 theo hai cách tính vận tốc và gia tốc khớp}]{\hlw{Mômen}\hlsp\hlw{khớp}\hlsp\hlw{1,}\hlsp\hlw{5,}\hlsp\hlw{6}\hlsp\hlw{trên}\hlsp\hlw{phôi}\hlsp\hlw{T}\hlsp\hlw{(cột}\hlsp\hlw{trái)}\hlsp\hlw{và}\hlsp\hlw{đường}\hlsp\hlw{chữ}\hlsp\hlw{V}\hlsp\hlw{(cột}\hlsp\hlw{phải)}\hlsp\hlw{theo}\hlsp\hlw{hai}\hlsp\hlw{cách}\hlsp\hlw{tính}\hlsp\hlw{đầu}\hlsp\hlw{vào:}\hlsp\hlw{nghiệm}\hlsp\hlw{KDL}\hlsp\hlw{sai}\hlsp\hlw{phân}\hlsp\hlw{hai}\hlsp\hlw{lần}\hlsp\hlw{(cam)}\hlsp\hlw{và}\hlsp\hlw{nghiệm}\hlsp\hlw{bán}\hlsp\hlw{giải}\hlsp\hlw{tích}\hlsp\hlw{với}\hlsp\hlw{đạo}\hlsp\hlw{hàm}\hlsp\hlw{giải}\hlsp\hlw{tích}\hlsp\hlw{(xanh}\hlsp\hlw{đậm).}\hlsp\hlw{Hai}\hlsp\hlw{đường}\hlsp\hlw{trùng}\hlsp\hlw{nhau}\hlsp\hlw{ngoài}\hlsp\hlw{các}\hlsp\hlw{đoạn}\hlsp\hlw{mỏ}\hlsp\hlw{gần}\hlsp\hlw{đứng}\hlsp\hlw{yên.}}\label{fig:so-sanh-dao-ham}
+\end{figure}
+
+Không có mẫu nào vượt mômen\hlsp\hlw{cực}\hlsp\hlw{đại}\hlsp\hlw{hãng}\hlsp\hlw{công}\hlsp\hlw{bố}~\cite{sr5-manual} ở hai phép tính
+này. \hlw{Mức}\hlsp\hlw{cao}\hlsp\hlw{nhất}\hlsp\hlw{là}\hlsp\hlw{ở}\hlsp\hlw{khớp}\hlsp\hlw{3}\hlsp\hlw{và}\hlsp\hlw{khớp}\hlsp\hlw{2}\hlsp\hlw{trên}\hlsp\hlw{đường}\hlsp\hlw{chữ}\hlsp\hlw{V,}\hlsp\hlw{đều}\hlsp\hlw{bằng}\hlsp\hlw{khoảng}\hlsp\hlw{29\%}\hlsp\hlw{giới}\hlsp\hlw{hạn}\hlsp\hlw{của}\hlsp\hlw{khớp.}
+
+\hlw{Các}\hlsp\hlw{giá}\hlsp\hlw{trị}\hlsp\hlw{trên}\hlsp\hlw{là}\hlsp\hlw{mômen}\hlsp\hlw{dự}\hlsp\hlw{báo}\hlsp\hlw{theo}\hlsp\hlw{mô}\hlsp\hlw{hình.}\hlsp\hlw{Khi}\hlsp\hlw{điều}\hlsp\hlw{khiển}\hlsp\hlw{bám}\hlsp\hlw{ở}\hlsp\hlw{mục~\ref{sec:ros-mujoco},}\hlsp\hlw{bộ}\hlsp\hlw{điều}\hlsp\hlw{khiển}\hlsp\hlw{chỉ}\hlsp\hlw{bù}\hlsp\hlw{$c+g$,}\hlsp\hlw{phần}\hlsp\hlw{còn}\hlsp\hlw{lại}\hlsp\hlw{do}\hlsp\hlw{khâu}\hlsp\hlw{PD}\hlsp\hlw{tạo}\hlsp\hlw{ra;}\hlsp\hlw{mômen}\hlsp\hlw{đỉnh}\hlsp\hlw{ở}\hlsp\hlw{khớp}\hlsp\hlw{2}\hlsp\hlw{và}\hlsp\hlw{3}\hlsp\hlw{trong}\hlsp\hlw{Bảng~\ref{tab:mujoco-bam}}\hlsp\hlw{trùng}\hlsp\hlw{với}\hlsp\hlw{mômen}\hlsp\hlw{dự}\hlsp\hlw{báo}\hlsp\hlw{khi}\hlsp\hlw{làm}\hlsp\hlw{tròn}\hlsp\hlw{đến}\hlsp\hlw{0.1}\hlsp\hlw{N$\cdot$m.}

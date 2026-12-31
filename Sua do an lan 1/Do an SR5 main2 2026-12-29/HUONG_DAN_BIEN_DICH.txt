@@ -1,0 +1,12 @@
+BẢN ĐỒ ÁN SR5 CẬP NHẬT NGÀY 09/12/2026 (39 trang)
+
+Overleaf: tải toàn bộ ZIP, chọn main.tex làm tệp chính, trình biên dịch XeLaTeX (chạy 2 lần để cập nhật mục lục).
+Font: Liberation Serif nếu có; nếu không tự chọn TeX Gyre Termes hoặc Latin Modern Roman (có thể đổi ngắt trang).
+
+Thay đổi so với bản 08/12:
+- 2.2.2: thêm seed, điều kiện dừng, kiểm tra nghiệm của MoveIt 2/KDL (bộ IK số, SVD trong vòng lặp).
+- 2.4: chọn nhánh theo nghiệm trước của chính bộ giải, lọc giới hạn bắt buộc; ví dụ 4 bước + bảng so với KDL; bảng max/RMSE, bảng theo khớp, 2 hình sai số (số liệu 09/12).
+- 4.6: viết lại theo bộ 201 trạng thái dùng chung cho 3 tải, seed 20261209; MuJoCo RNE/CRB; bảng max/RMSE; bảng ví dụ NE/Lagrange/MuJoCo.
+- 4.7: thêm số đối chiếu và hình mômen NE/Lagrange/MuJoCo trên quỹ đạo phôi T (09/12).
+- Tài liệu tham khảo: thêm KDL (MoveIt 2.12.4), MuJoCo API, đồ án humanoid mẫu, bộ so sánh 09/12.
+Số liệu lấy từ outputs/sr5_comparison_2026-12-09/data/summary.json (bản sao: kiem-chung/summary_2026-12-09.json).

@@ -1,0 +1,76 @@
+\section{Kiểm chứng Newton--Euler, Lagrange và MuJoCo trên cùng bộ trạng thái}
+\label{sec:validation-ne}
+\subsection{MuJoCo giải cùng phương trình cơ học}
+MuJoCo tính lực thiên lệch bằng thuật toán Newton--Euler đệ quy (RNE) và ma
+trận quán tính bằng thuật toán vật rắn tổ hợp (CRB)~\cite{mujoco-paper}.
+Vì vậy đối chiếu Newton--Euler, Lagrange với MuJoCo là đối chiếu các
+\emph{cách triển khai} cùng một phương trình chuyển động. Khi tắt ràng buộc
+và chỉ có \hlw{giảm}\hlsp\hlw{chấn}\hlsp\hlw{khớp}, các \hlw{đại}\hlsp\hlw{lượng} của MuJoCo tương ứng với
+\eqref{eq:analytic-dyn} như sau:
+\begin{align}
+ \mathbf M_{\rm MJ}&\leftrightarrow\mathbf M+\mathbf A,\qquad
+ \vect q_{\rm bias}\leftrightarrow\mathbf C\dot\q+\vect g,\qquad
+ \vect q_{\rm passive}\leftrightarrow-\mathbf B\dot\q,\\
+ \vect q_{\rm inverse}&=\mathbf M_{\rm MJ}\ddot\q+\vect q_{\rm bias}-\vect q_{\rm passive}.
+\end{align}
+\hlw{Quán}\hlsp\hlw{tính}\hlsp\hlw{bổ}\hlsp\hlw{sung} đã nằm trong $\mathbf M_{\rm MJ}$ nên không cộng $\mathbf A\ddot\q$
+thêm lần nữa. \hlw{$\vect q_{\rm inverse}$}\hlsp\hlw{là}\hlsp\hlw{lực}\hlsp\hlw{suy}\hlsp\hlw{rộng}\hlsp\hlw{cần}\hlsp\hlw{thiết.}
+
+\subsection{Thiết kế phép thử và chỉ tiêu sai số}\label{sec:thiet-ke-thu}
+\hlw{Phép}\hlsp\hlw{kiểm}\hlsp\hlw{chứng}\hlsp\hlw{dùng}\hlsp\hlw{201}\hlsp\hlw{trạng}\hlsp\hlw{thái:} trạng thái mẫu cố định
+của mục ví dụ và \hlw{200}\hlsp\hlw{trạng}\hlsp\hlw{thái}\hlsp\hlw{sinh}\hlsp\hlw{ngẫu}\hlsp\hlw{nhiên.} \emph{Cùng một tập trạng thái} được dùng cho ba tải (robot
+trần, mỏ hàn, camera và gá), tổng 603 lần đối chiếu. Phân bố lấy mẫu là
+\begin{equation}
+ q_i\sim\mathcal U\bigl(\max(-2.5,q_{i,\min}),\,\min(2.5,q_{i,\max})\bigr)\ \mathrm{rad},\quad
+ \dot q_i\sim\mathcal U(-2,2)\ \mathrm{rad/s},\quad
+ \ddot q_i\sim\mathcal U(-5,5)\ \mathrm{rad/s^2}.
+\end{equation}
+Các góc nằm trong giới hạn khớp nhưng chưa được kiểm tra va chạm; chúng phục
+vụ kiểm tra phương trình. Các bộ tính dùng cùng trọng lực, tải, \hlw{quán}\hlsp\hlw{tính}\hlsp\hlw{bổ}\hlsp\hlw{sung} và
+hệ số giảm chấn; \hlw{MuJoCo}\hlsp\hlw{tắt}\hlsp\hlw{ràng}\hlsp\hlw{buộc,}\hlsp\hlw{không}\hlsp\hlw{có}\hlsp\hlw{tiếp}\hlsp\hlw{xúc}\hlsp\hlw{hay}\hlsp\hlw{ngoại}\hlsp\hlw{lực.}\hlsp\hlw{Với} $N=201$, chỉ tiêu là
+\begin{equation}
+ E_{\max}=\max_{k,i}|\tau_{i,k}^{A}-\tau_{i,k}^{B}|,\qquad
+ E_{\rm RMS}=\sqrt{\frac{1}{6N}\sum_{k=1}^{N}\sum_{i=1}^{6}
+ \bigl(\tau_{i,k}^{A}-\tau_{i,k}^{B}\bigr)^2}.
+\end{equation}
+Không dùng sai số phần trăm vì nhiều mômen tham chiếu gần không. 
+
+\hlw{Trên}\hlsp\hlw{cả}\hlsp\hlw{ba}\hlsp\hlw{tải,}\hlsp\hlw{Newton--Euler}\hlsp\hlw{lệch}\hlsp\hlw{so}\hlsp\hlw{với}\hlsp\hlw{MuJoCo}\hlsp\hlw{không}\hlsp\hlw{quá}\hlsp\hlw{$6.19\times10^{-7}$}\hlsp\hlw{N$\cdot$m}\hlsp\hlw{(RMSE}\hlsp\hlw{$1.22\times10^{-7}$}\hlsp\hlw{N$\cdot$m),}\hlsp\hlw{còn}\hlsp\hlw{Newton--Euler}\hlsp\hlw{và}\hlsp\hlw{Lagrange}\hlsp\hlw{trùng}\hlsp\hlw{nhau}\hlsp\hlw{ở}\hlsp\hlw{mức}\hlsp\hlw{sai}\hlsp\hlw{số}\hlsp\hlw{làm}\hlsp\hlw{tròn,}\hlsp\hlw{cỡ}\hlsp\hlw{$10^{-14}$}\hlsp\hlw{N$\cdot$m.}\hlsp\hlw{Số}\hlsp\hlw{liệu}\hlsp\hlw{theo}\hlsp\hlw{từng}\hlsp\hlw{tải}\hlsp\hlw{và}\hlsp\hlw{từng}\hlsp\hlw{khớp}\hlsp\hlw{được}\hlsp\hlw{ghi}\hlsp\hlw{ở}\hlsp\hlw{Phụ}\hlsp\hlw{lục~\ref{app:sai-so}.}
+
+\subsection{Phân biệt sai khác tham số và sai khác công thức}
+Sai khác tập trung ở khớp 1 và 2. \hlw{Khi}\hlsp\hlw{dựng}\hlsp\hlw{lại}\hlsp\hlw{tensor}\hlsp\hlw{quán}\hlsp\hlw{tính}\hlsp\hlw{từ}\hlsp\hlw{mô}\hlsp\hlw{hình}\hlsp\hlw{MuJoCo}\hlsp\hlw{đã}\hlsp\hlw{biên}\hlsp\hlw{dịch,}\hlsp\hlw{chênh}\hlsp\hlw{lệch} phần tử lớn
+nhất so với tensor gốc là $1.04\times10^{-7}$ kg$\cdot$m$^2$, ở khâu 2; sai khác
+phần tử $\mathbf M+\mathbf A$ lớn nhất $1.05\times10^{-7}$ kg$\cdot$m$^2$ và sai
+khác lực thiên lệch lớn nhất $3.88\times10^{-7}$ N$\cdot$m. Lực thụ động trùng
+hoàn toàn. Khi thay tensor trong \emph{một bản sao} của mô hình Lagrange
+bằng tensor đã biên dịch, sai khác Lagrange--MuJoCo trên cùng 201 trạng thái
+giảm còn $3.55\times10^{-14}$, $3.55\times10^{-14}$ và $4.26\times10^{-14}$
+N$\cdot$m, tương ứng robot trần, mỏ hàn và camera.
+
+Do đó phép chuyển tensor sang trục chính khi MuJoCo biên dịch là nguồn chính
+của sai khác cỡ $10^{-7}$ N$\cdot$m, không phải thiếu một hạng động lực học.
+\hlw{Các}\hlsp\hlw{kết}\hlsp\hlw{quả}\hlsp\hlw{trong}\hlsp\hlw{chương}\hlsp\hlw{đều}\hlsp\hlw{dùng}\hlsp\hlw{tensor}\hlsp\hlw{gốc.}
+
+\subsection{Ví dụ mômen sáu khớp}
+Với robot gắn mỏ hàn, $\q=[0,30,-60,0,-90,0]^T$ độ,
+$\dot\q=[0.20,-0.15,0.10,0.25,-0.20,0.30]^T$ rad/s và
+$\ddot\q=[0.30,-0.20,0.15,-0.10,0.25,-0.30]^T$ rad/s$^2$, \hlw{mômen}\hlsp\hlw{của}\hlsp\hlw{ba}\hlsp\hlw{bộ}\hlsp\hlw{tính}\hlsp\hlw{được}\hlsp\hlw{ghi}\hlsp\hlw{trong}\hlsp\hlw{Bảng~\ref{tab:ne-example}.}
+\begin{table}[H]
+\centering\small
+\caption[{Mômen tại trạng thái mẫu, robot gắn mỏ hàn, đã gồm quán tính bổ sung và giảm chấn (N$\cdot$m)}]{Mômen tại trạng thái mẫu, robot gắn mỏ hàn, đã gồm \hlw{quán}\hlsp\hlw{tính}\hlsp\hlw{bổ}\hlsp\hlw{sung} và giảm chấn (N$\cdot$m)}\label{tab:ne-example}
+\begin{tabular}{@{}crrr@{}}\toprule
+Khớp & Newton--Euler & Lagrange & MuJoCo\\\midrule
+1 & 0.604537008 & 0.604537008 & 0.604536988\\
+2 & $-38.870382227$ & $-38.870382227$ & $-38.870382200$\\
+3 & 18.276869598 & 18.276869598 & 18.276869598\\
+4 & 3.713413317 & 3.713413317 & 3.713413317\\
+5 & $-0.050998600$ & $-0.050998600$ & $-0.050998600$\\
+6 & 0.056674218 & 0.056674218 & 0.056674218\\\bottomrule
+\end{tabular}
+\end{table}
+Kết quả phù hợp với phép cộng từng thành phần Lagrange ở mục ví dụ. \hlw{Dấu}\hlsp\hlw{của}\hlsp\hlw{mômen}\hlsp\hlw{lấy}\hlsp\hlw{theo}\hlsp\hlw{chiều}\hlsp\hlw{trục}\hlsp\hlw{URDF.}
+
+\subsection[Nhận xét]{\hlw{Nhận}\hlsp\hlw{xét}}
+Lagrange thuận tiện khi cần phân tích riêng ma trận quán tính, hạng vận tốc
+và trọng lực. Newton--Euler thuận tiện khi tính tổng mômen trực tiếp cho
+nhiều trạng thái. \hlw{Hai}\hlsp\hlw{cách}\hlsp\hlw{tính}\hlsp\hlw{cho}\hlsp\hlw{cùng}\hlsp\hlw{kết}\hlsp\hlw{quả}\hlsp\hlw{và}\hlsp\hlw{khớp}\hlsp\hlw{với}\hlsp\hlw{MuJoCo,}\hlsp\hlw{nên}\hlsp\hlw{đều}\hlsp\hlw{dùng}\hlsp\hlw{được}\hlsp\hlw{để}\hlsp\hlw{tính}\hlsp\hlw{mômen}\hlsp\hlw{trên}\hlsp\hlw{quỹ}\hlsp\hlw{đạo}\hlsp\hlw{hàn}\hlsp\hlw{ở}\hlsp\hlw{mục~\ref{sec:traj-torque}.}

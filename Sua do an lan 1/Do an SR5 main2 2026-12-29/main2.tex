@@ -1,0 +1,97 @@
+% !TeX program = xelatex
+% Biên dịch main2.tex ba lần bằng XeLaTeX để cập nhật mục lục.
+\documentclass[a4paper,11pt,oneside]{report}
+\usepackage[left=30mm,right=23mm,top=24mm,bottom=24mm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Liberation Serif}
+  {\setmainfont{Liberation Serif}}
+  {\IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{\setmainfont{Latin Modern Roman}}}
+\IfFontExistsTF{Liberation Mono}{\setmonofont{Liberation Mono}}{}
+\usepackage{amsmath,amssymb,bm,graphicx,booktabs,float,tabularx,array}
+\usepackage{xcolor}
+\usepackage{soul}
+\usepackage[most]{tcolorbox}
+\definecolor{suaxanh}{RGB}{190,225,255}
+\sethlcolor{suaxanh}
+\newcommand{\hlw}[1]{{\setlength{\fboxsep}{0pt}\colorbox{suaxanh}{\strut #1}}}
+\newcommand{\hlsp}{{\color{suaxanh}\leaders\hrule height\ht\strutbox depth\dp\strutbox\hskip .3em plus .15em minus .08em}}
+\newcommand{\suat}[1]{\hlw{#1}}
+\newcommand{\suam}[1]{\text{\setlength{\fboxsep}{1pt}\colorbox{suaxanh}{$#1$}}}
+\newcommand{\sua}[1]{\suat{#1}}
+\usepackage{algorithm,algpseudocode}
+\floatname{algorithm}{Thuật toán}
+\algrenewcommand\algorithmicrequire{\textbf{Đầu vào:}}
+\algrenewcommand\algorithmicensure{\textbf{Đầu ra:}}
+\newcommand{\R}{\mathbf R}
+\newcommand{\I}{\mathbf I}
+\newcommand{\q}{\mathbf q}
+\newcommand{\vect}[1]{\boldsymbol{#1}}
+\newcommand{\atan}{\operatorname{atan2}}
+\newcommand{\wrap}{\operatorname{wrap}}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+% Use readable script sizes available in the cached TeX font set.
+\DeclareMathSizes{10.95}{10.95}{8}{7}
+\DeclareMathSizes{10}{10}{7}{7}
+\DeclareMathSizes{9}{10}{7}{7}
+\DeclareMathSizes{8}{8}{7}{7}
+\DeclareFontShape{OMS}{cmsy}{m}{n}{<-> cmsy10}{}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Đồ án 1 — Robot Rokae SR5-5/0.9C}}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\bibname}{Tài liệu tham khảo}
+\renewcommand{\chaptername}{Chương}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\listfigurename}{\hlw{Danh}\hlsp\hlw{mục}\hlsp\hlw{hình}}
+\renewcommand{\listtablename}{\hlw{Danh}\hlsp\hlw{mục}\hlsp\hlw{bảng}}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\linespread{1.08}
+\setlength{\parindent}{1.1cm}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\makeatletter
+\def\@makechapterhead#1{\begin{center}\Large\bfseries
+  \chaptername~\thechapter.\space #1\end{center}\vspace{.7\baselineskip}}
+\def\@makeschapterhead#1{\begin{center}\Large\bfseries
+  #1\end{center}\vspace{.7\baselineskip}}
+\makeatother
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{thong-tin-ca-nhan}
+\input{chuong/bia}
+\hypersetup{pageanchor=true}
+{\linespread{0.96}\selectfont\tableofcontents}
+\cleardoublepage\phantomsection\addcontentsline{toc}{chapter}{Danh mục hình}
+\listoffigures
+\cleardoublepage\phantomsection\addcontentsline{toc}{chapter}{Danh mục bảng}
+\listoftables
+\input{chuong/danh-muc-ky-hieu}
+\input{chuong/loi-noi-dau-v2}
+\input{chuong/tong-quan-v3}
+\input{chuong/dong-hoc-v3}
+\input{chuong/mo-phong-v2}
+\input{chuong/dong-luc-hoc-v2}
+\input{chuong/ket-luan}
+\begin{thebibliography}{99}
+  \phantomsection
+  \addcontentsline{toc}{chapter}{\bibname}
+\bibitem{me3209} \hlw{Nguyễn}\hlsp\hlw{Quang}\hlsp\hlw{Hoàng,}\hlsp\hlw{\textit{Cơ}}\hlsp\hlw{\textit{sở}}\hlsp\hlw{\textit{Robotics:}}\hlsp\hlw{\textit{Cơ}}\hlsp\hlw{\textit{học}}\hlsp\hlw{\textit{và}}\hlsp\hlw{\textit{Điều}}\hlsp\hlw{\textit{khiển,}}\hlsp\hlw{2022.}
+\bibitem{modern-dynamics} \hlw{Kevin}\hlsp\hlw{M.}\hlsp\hlw{Lynch}\hlsp\hlw{và}\hlsp\hlw{Frank}\hlsp\hlw{C.}\hlsp\hlw{Park,}\hlsp\hlw{\textit{Modern}}\hlsp\hlw{\textit{Robotics:}}\hlsp\hlw{\textit{Mechanics,}}\hlsp\hlw{\textit{Planning,}}\hlsp\hlw{\textit{and}}\hlsp\hlw{\textit{Control,}}\hlsp\hlw{2017.}
+\bibitem{mujoco-paper} \hlw{Emanuel}\hlsp\hlw{Todorov,}\hlsp\hlw{Tom}\hlsp\hlw{Erez}\hlsp\hlw{và}\hlsp\hlw{Yuval}\hlsp\hlw{Tassa,}\hlsp\hlw{\textit{MuJoCo:}}\hlsp\hlw{\textit{A}}\hlsp\hlw{\textit{Physics}}\hlsp\hlw{\textit{Engine}}\hlsp\hlw{\textit{for}}\hlsp\hlw{\textit{Model-Based}}\hlsp\hlw{\textit{Control,}}\hlsp\hlw{2012.}
+\bibitem{brent} \hlw{Richard}\hlsp\hlw{P.}\hlsp\hlw{Brent,}\hlsp\hlw{\textit{Algorithms}}\hlsp\hlw{\textit{for}}\hlsp\hlw{\textit{Minimization}}\hlsp\hlw{\textit{Without}}\hlsp\hlw{\textit{Derivatives,}}\hlsp\hlw{1973.}
+\bibitem{moveit-paper} \hlw{David}\hlsp\hlw{Coleman,}\hlsp\hlw{Ioan}\hlsp\hlw{Șucan,}\hlsp\hlw{Sachin}\hlsp\hlw{Chitta}\hlsp\hlw{và}\hlsp\hlw{Nikolaus}\hlsp\hlw{Correll,}\hlsp\hlw{\textit{Reducing}}\hlsp\hlw{\textit{the}}\hlsp\hlw{\textit{Barrier}}\hlsp\hlw{\textit{to}}\hlsp\hlw{\textit{Entry}}\hlsp\hlw{\textit{of}}\hlsp\hlw{\textit{Complex}}\hlsp\hlw{\textit{Robotic}}\hlsp\hlw{\textit{Software:}}\hlsp\hlw{\textit{a}}\hlsp\hlw{\textit{MoveIt!}}\hlsp\hlw{\textit{Case}}\hlsp\hlw{\textit{Study,}}\hlsp\hlw{2014.}
+\bibitem{sr5-manual} \hlw{Rokae,}\hlsp\hlw{\textit{SR5-5/0.9C}}\hlsp\hlw{\textit{Hardware}}\hlsp\hlw{\textit{Installation}}\hlsp\hlw{\textit{Manual,}}\hlsp\hlw{2025.}
+\bibitem{ros2-paper} \hlw{Steven}\hlsp\hlw{Macenski,}\hlsp\hlw{Tully}\hlsp\hlw{Foote,}\hlsp\hlw{Brian}\hlsp\hlw{Gerkey,}\hlsp\hlw{Chris}\hlsp\hlw{Lalancette}\hlsp\hlw{và}\hlsp\hlw{William}\hlsp\hlw{Woodall,}\hlsp\hlw{\textit{Robot}}\hlsp\hlw{\textit{Operating}}\hlsp\hlw{\textit{System}}\hlsp\hlw{\textit{2:}}\hlsp\hlw{\textit{Design,}}\hlsp\hlw{\textit{Architecture,}}\hlsp\hlw{\textit{and}}\hlsp\hlw{\textit{Uses}}\hlsp\hlw{\textit{in}}\hlsp\hlw{\textit{the}}\hlsp\hlw{\textit{Wild,}}\hlsp\hlw{2022.}
+\bibitem{craig} \hlw{John}\hlsp\hlw{J.}\hlsp\hlw{Craig,}\hlsp\hlw{\textit{Introduction}}\hlsp\hlw{\textit{to}}\hlsp\hlw{\textit{Robotics:}}\hlsp\hlw{\textit{Mechanics}}\hlsp\hlw{\textit{and}}\hlsp\hlw{\textit{Control,}}\hlsp\hlw{2017.}
+\bibitem{siciliano} \hlw{Bruno}\hlsp\hlw{Siciliano,}\hlsp\hlw{Lorenzo}\hlsp\hlw{Sciavicco,}\hlsp\hlw{Luigi}\hlsp\hlw{Villani}\hlsp\hlw{và}\hlsp\hlw{Giuseppe}\hlsp\hlw{Oriolo,}\hlsp\hlw{\textit{Robotics:}}\hlsp\hlw{\textit{Modelling,}}\hlsp\hlw{\textit{Planning}}\hlsp\hlw{\textit{and}}\hlsp\hlw{\textit{Control,}}\hlsp\hlw{2009.}
+\bibitem{spong} \hlw{Mark}\hlsp\hlw{W.}\hlsp\hlw{Spong,}\hlsp\hlw{Seth}\hlsp\hlw{Hutchinson}\hlsp\hlw{và}\hlsp\hlw{M.}\hlsp\hlw{Vidyasagar,}\hlsp\hlw{\textit{Robot}}\hlsp\hlw{\textit{Modeling}}\hlsp\hlw{\textit{and}}\hlsp\hlw{\textit{Control,}}\hlsp\hlw{2020.}
+\bibitem{weldment-dataset} \hlw{Robotics}\hlsp\hlw{Network}\hlsp\hlw{Trieste,}\hlsp\hlw{\textit{Weldment}}\hlsp\hlw{\textit{Dataset,}}\hlsp\hlw{2026.}
+\bibitem{gautier-welding} \hlw{Nicolas}\hlsp\hlw{Gautier,}\hlsp\hlw{Yves}\hlsp\hlw{Guillermit,}\hlsp\hlw{Yazid}\hlsp\hlw{Sebsadji,}\hlsp\hlw{Mathieu}\hlsp\hlw{Porez}\hlsp\hlw{và}\hlsp\hlw{Damien}\hlsp\hlw{Chablat,}\hlsp\hlw{\textit{Comparison}}\hlsp\hlw{\textit{of}}\hlsp\hlw{\textit{Robot}}\hlsp\hlw{\textit{Morphologies}}\hlsp\hlw{\textit{and}}\hlsp\hlw{\textit{Base}}\hlsp\hlw{\textit{Positioning}}\hlsp\hlw{\textit{for}}\hlsp\hlw{\textit{Welding}}\hlsp\hlw{\textit{Applications,}}\hlsp\hlw{2024.}
+\bibitem{zhou-seam} \hlw{Peng}\hlsp\hlw{Zhou,}\hlsp\hlw{Rui}\hlsp\hlw{Peng,}\hlsp\hlw{Maggie}\hlsp\hlw{Xu,}\hlsp\hlw{Victor}\hlsp\hlw{Wu}\hlsp\hlw{và}\hlsp\hlw{David}\hlsp\hlw{Navarro-Alarcon,}\hlsp\hlw{\textit{Path}}\hlsp\hlw{\textit{Planning}}\hlsp\hlw{\textit{with}}\hlsp\hlw{\textit{Automatic}}\hlsp\hlw{\textit{Seam}}\hlsp\hlw{\textit{Extraction}}\hlsp\hlw{\textit{over}}\hlsp\hlw{\textit{Point}}\hlsp\hlw{\textit{Cloud}}\hlsp\hlw{\textit{Models}}\hlsp\hlw{\textit{for}}\hlsp\hlw{\textit{Robotic}}\hlsp\hlw{\textit{Arc}}\hlsp\hlw{\textit{Welding,}}\hlsp\hlw{2021.}
+\bibitem{ali-review} \hlw{R.}\hlsp\hlw{Ali,}\hlsp\hlw{A.}\hlsp\hlw{El-Betar}\hlsp\hlw{và}\hlsp\hlw{M.}\hlsp\hlw{Magdy,}\hlsp\hlw{\textit{A}}\hlsp\hlw{\textit{Review}}\hlsp\hlw{\textit{on}}\hlsp\hlw{\textit{Optimization}}\hlsp\hlw{\textit{of}}\hlsp\hlw{\textit{Autonomous}}\hlsp\hlw{\textit{Welding}}\hlsp\hlw{\textit{Parameters}}\hlsp\hlw{\textit{for}}\hlsp\hlw{\textit{Robotics}}\hlsp\hlw{\textit{Applications,}}\hlsp\hlw{2024.}
+\end{thebibliography}
+\input{chuong/phu-luc}
+\input{chuong/ghi-chu-sua-v2}
+\end{document}

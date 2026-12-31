@@ -1,0 +1,803 @@
+% !TeX root = ../main2.tex
+% Chương 2 sắp xếp lại theo góp ý số 4 (18/12/2026)
+\chapter{Động học robot}\label{chap:dong-hoc}
+
+\section{Cấu tạo}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.94\linewidth]{hinh/02-dong-hoc/2.1-cau-tao/hinh-2-1-ban-ve-kich-thuoc.png}
+  \caption[Bản vẽ kích thước hình học của Rokae SR5-5/0.9C]{\hlw{Bản}\hlsp\hlw{vẽ}\hlsp\hlw{kích}\hlsp\hlw{thước}\hlsp\hlw{hình}\hlsp\hlw{học}\hlsp\hlw{(mm)}\hlsp\hlw{của}\hlsp\hlw{Rokae}\hlsp\hlw{SR5-5/0.9C}\hlsp\hlw{trên}\hlsp\hlw{mô}\hlsp\hlw{hình}\hlsp\hlw{ba}\hlsp\hlw{chiều,}\hlsp\hlw{tại}\hlsp\hlw{tư}\hlsp\hlw{thế}\hlsp\hlw{$\mathbf q=[0^\circ,30^\circ,-60^\circ,0^\circ,-90^\circ,0^\circ]^{\mathsf T}$:}\hlsp\hlw{$h=328$,}\hlsp\hlw{$l_1=l_2=400$,}\hlsp\hlw{$l_3=136$,}\hlsp\hlw{$l_4=103.5$;}\hlsp\hlw{$e_1=+50$}\hlsp\hlw{và}\hlsp\hlw{$e_2=-50$}\hlsp\hlw{là}\hlsp\hlw{độ}\hlsp\hlw{lệch}\hlsp\hlw{ngang}\hlsp\hlw{tại}\hlsp\hlw{khuỷu}\hlsp\hlw{và}\hlsp\hlw{tại}\hlsp\hlw{cổ}\hlsp\hlw{tay.}}\label{fig:mo-hinh}
+\end{figure}
+
+Rokae SR5-5/0.9C là robot cộng tác thuộc dòng xMate SR, có cấu trúc nối tiếp sáu khớp quay (6R). Tay máy gồm một đế cố định và sáu khâu động, liên kết lần lượt từ đế đến mặt bích lắp dụng cụ. Sáu khớp được ký hiệu từ \(J_1\) đến \(J_6\), tương ứng với sáu biến góc \(\mathbf q=[q_1,q_2,q_3,q_4,q_5,q_6]^{\mathsf T}\). Nhà sản xuất tích hợp cảm biến mômen tại từng khớp để đo mômen tác dụng lên khớp trong quá trình vận hành.
+
+\hlw{Kích}\hlsp \hlw{thước}\hlsp \hlw{hình}\hlsp \hlw{học}\hlsp \hlw{của}\hlsp \hlw{robot}\hlsp \hlw{được}\hlsp \hlw{ghi}\hlsp \hlw{trên}\hlsp \hlw{Hình~\ref{fig:mo-hinh};}\hlsp \hlw{các}\hlsp \hlw{bộ}\hlsp \hlw{phận}\hlsp \hlw{và}\hlsp \hlw{thông}\hlsp \hlw{số}\hlsp \hlw{được}\hlsp \hlw{mô}\hlsp \hlw{tả}\hlsp \hlw{như}\hlsp \hlw{sau.}
+\hlw{Các}\hlsp\hlw{kích}\hlsp\hlw{thước}\hlsp\hlw{dọc}\hlsp\hlw{và}\hlsp\hlw{độ}\hlsp\hlw{lệch}\hlsp\hlw{ngang}\hlsp\hlw{được}\hlsp\hlw{định}\hlsp\hlw{nghĩa}\hlsp\hlw{tại}\hlsp\hlw{tư}\hlsp\hlw{thế}\hlsp\hlw{mọi}\hlsp\hlw{góc}\hlsp\hlw{khớp}\hlsp\hlw{bằng}\hlsp\hlw{0,}\hlsp\hlw{khi}\hlsp\hlw{cánh}\hlsp\hlw{tay}\hlsp\hlw{và}\hlsp\hlw{cẳng}\hlsp\hlw{tay}\hlsp\hlw{cùng}\hlsp\hlw{thẳng}\hlsp\hlw{đứng.}\hlsp\hlw{Hệ}\hlsp\hlw{trục}\hlsp\hlw{D--H}\hlsp\hlw{của}\hlsp\hlw{từng}\hlsp\hlw{khâu}\hlsp\hlw{được}\hlsp\hlw{gán}\hlsp\hlw{sau,}\hlsp\hlw{ở}\hlsp\hlw{mục~\ref{sec:fk}.}
+\begin{itemize}
+  \item \textbf{Đế và vai.} Trục quay thân \(J_1\) và trục quay vai \(J_2\) vuông góc với nhau. Giao điểm của hai trục nằm ở độ cao \(h\) so với gốc đế.
+  \item \textbf{Cánh tay trên.} Từ vai \(J_2\) đến khuỷu \(J_3\), \hlw{khoảng}\hlsp\hlw{cách}\hlsp\hlw{theo}\hlsp\hlw{phương}\hlsp\hlw{thẳng}\hlsp\hlw{đứng}\hlsp\hlw{là}\hlsp\hlw{\(l_1\),}\hlsp\hlw{độ}\hlsp\hlw{lệch}\hlsp\hlw{theo}\hlsp\hlw{phương}\hlsp\hlw{ngang}\hlsp\hlw{là}\hlsp\hlw{\(e_1\),}\hlsp\hlw{dương}\hlsp\hlw{khi}\hlsp\hlw{khuỷu}\hlsp\hlw{lệch}\hlsp\hlw{về}\hlsp\hlw{phía}\hlsp\hlw{trước.}
+  \item \textbf{Cẳng tay.} Từ khuỷu \(J_3\) đến cổ tay \(J_4\), \hlw{khoảng}\hlsp\hlw{cách}\hlsp\hlw{theo}\hlsp\hlw{phương}\hlsp\hlw{thẳng}\hlsp\hlw{đứng}\hlsp\hlw{là}\hlsp\hlw{\(l_2\),}\hlsp\hlw{độ}\hlsp\hlw{lệch}\hlsp\hlw{theo}\hlsp\hlw{phương}\hlsp\hlw{ngang}\hlsp\hlw{là}\hlsp\hlw{\(e_2\),}\hlsp\hlw{âm}\hlsp\hlw{khi}\hlsp\hlw{cổ}\hlsp\hlw{tay}\hlsp\hlw{lệch}\hlsp\hlw{về}\hlsp\hlw{phía}\hlsp\hlw{sau.}
+  \item \textbf{Cổ tay và mặt bích.} Cụm cổ tay gồm ba khớp quay \(J_4,J_5,J_6\). Khoảng cách giữa gốc khớp \(J_4\) và \(J_5\) là \(l_3\). Khoảng cách từ gốc khớp \(J_5\) đến tâm mặt bích lắp dụng cụ là \(l_4\).
+  \item \textbf{Bậc tự do và biến khớp.} Robot có sáu bậc tự do. Vị trí và hướng của mặt bích so với đế được xác định từ sáu góc quay trong vectơ \(\mathbf q\).
+\end{itemize}
+Các kích thước sử dụng trong mô phỏng được lấy từ mô hình xMateSR5 của Rokae. \hlw{Tính}\hlsp\hlw{bằng}\hlsp\hlw{milimét,}\hlsp\hlw{các}\hlsp\hlw{giá}\hlsp\hlw{trị}\hlsp\hlw{là}
+\[
+\begin{aligned}
+h&=328, & l_1&=400, & l_2&=400, & l_3&=136, & l_4&=103.5,\\
+&&e_1&=50, &e_2&=-50.
+\end{aligned}
+\]
+Do có độ lệch ngang \(50\,\mathrm{mm}\), khoảng cách thẳng từ vai đến khuỷu và từ khuỷu đến cổ tay đều bằng \(\sqrt{400^2+50^2}\approx403.1\,\mathrm{mm}\).
+
+\section{Động học thuận}\label{sec:fk}
+
+\hlw{Mục}\hlsp \hlw{này}\hlsp \hlw{gồm}\hlsp \hlw{quy}\hlsp \hlw{ước}\hlsp \hlw{D--H,}\hlsp \hlw{bảng}\hlsp \hlw{D--H}\hlsp \hlw{của}\hlsp \hlw{SR5}\hlsp \hlw{và}\hlsp \hlw{mô}\hlsp\hlw{hình}\hlsp\hlw{URDF}\hlsp\hlw{dùng}\hlsp\hlw{để}\hlsp\hlw{tính}\hlsp\hlw{toán;}\hlsp \hlw{hai}\hlsp \hlw{cách}\hlsp \hlw{lập}\hlsp \hlw{động}\hlsp \hlw{học}\hlsp \hlw{thuận}\hlsp \hlw{được}\hlsp \hlw{nối}\hlsp \hlw{với}\hlsp \hlw{nhau}\hlsp \hlw{bằng}\hlsp \hlw{ma}\hlsp \hlw{trận}\hlsp \hlw{đổi}\hlsp \hlw{dấu} \hlw{$S$}.
+
+
+\subsection{Phương pháp Denavit--Hartenberg}
+
+Đối với tay máy nối tiếp, bài toán động học thuận xác định vị trí và hướng của khâu cuối so với đế khi biết các biến khớp. Theo quy ước Denavit--Hartenberg (D--H) chuẩn~\hlw{\cite{me3209,spong}}, ta gắn một hệ tọa độ vào mỗi khâu và mô tả quan hệ giữa hai hệ liên tiếp bằng bốn tham số.
+
+\noindent\textbf{Gán hệ tọa độ.}
+Đánh số các khâu từ đế \(\{0\}\) đến khâu cuối \(\{n\}\). Khớp \(i\) nối khâu \(i-1\) với khâu \(i\); trục của khớp này là \(z_{i-1}\). Với hai trục chéo nhau, chọn \(x_i\) dọc theo đường vuông góc chung, từ \(z_{i-1}\) đến \(z_i\). Đường này cắt \(z_{i-1}\) tại \(O'_i\) và cắt \(z_i\) tại gốc \(O_i\). Chọn \(y_i=z_i\times x_i\) để được một hệ thuận tay phải. \hlw{Cách}\hlsp \hlw{gán}\hlsp \hlw{này}\hlsp \hlw{được}\hlsp \hlw{minh}\hlsp \hlw{họa}\hlsp \hlw{ở}\hlsp \hlw{Hình~\ref{fig:quy-uoc-dh}.}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.56\linewidth]{hinh/02-dong-hoc/2.2.1-dong-hoc-thuan/hinh-2-2-quy-uoc-dh.png}
+  \caption[{Hệ trục và bốn tham số D--H}]{\hlw{Hai}\hlsp \hlw{hệ}\hlsp \hlw{trục}\hlsp \hlw{liên}\hlsp \hlw{tiếp}\hlsp \hlw{$\{i-1\}$,}\hlsp \hlw{$\{i\}$}\hlsp \hlw{và}\hlsp \hlw{bốn}\hlsp \hlw{tham}\hlsp \hlw{số}\hlsp \hlw{D--H}\hlsp \hlw{$\theta_i$,}\hlsp \hlw{$d_i$,}\hlsp \hlw{$a_i$,}\hlsp \hlw{$\alpha_i$~\cite{me3209}.}}
+  \label{fig:quy-uoc-dh}
+\end{figure}
+
+Nếu hai trục khớp song song và phân biệt, có thể chọn vị trí đường vuông góc chung sao cho gốc hệ thuận tiện cho tính toán. Nếu hai trục cắt nhau, đặt gốc tại giao điểm và chọn một trong hai chiều của pháp tuyến làm chiều \(x_i\). Tại đế, có thể chọn \(O_0\) trên \(z_0\) và chọn \(x_0\) vuông góc với \(z_0\). Ở khâu cuối, có thể chọn \(z_n\) song song với \(z_{n-1}\) và chọn \(x_n\) theo quy tắc vuông góc chung. Với khớp tịnh tiến, chiều dương của \(z_{i-1}\) xác định dấu của hành trình.
+
+\noindent\textbf{Ý nghĩa của bốn tham số.}
+Hai góc lấy dấu theo quy tắc bàn tay phải quanh trục tương ứng. Hai đoạn tịnh tiến lấy dấu theo chiều dương của trục đo. \hlw{Bảng~\ref{tab:y-nghia-dh}}\hlsp\hlw{tóm}\hlsp\hlw{tắt}\hlsp\hlw{cách}\hlsp\hlw{đo}\hlsp\hlw{từng}\hlsp\hlw{tham}\hlsp\hlw{số.}
+\begin{table}[H]
+\centering
+\caption[{Ý nghĩa bốn tham số D--H và trục dùng để đo}]{\hlw{Ý}\hlsp\hlw{nghĩa}\hlsp\hlw{bốn}\hlsp\hlw{tham}\hlsp\hlw{số}\hlsp\hlw{D--H}\hlsp\hlw{và}\hlsp\hlw{trục}\hlsp\hlw{dùng}\hlsp\hlw{để}\hlsp\hlw{đo}}\label{tab:y-nghia-dh}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Tham số & Phép đo & Trục dùng để đo\\
+\midrule
+\(\theta_i\) & Góc quay từ \(x_{i-1}\) đến \(x_i\) & Quanh \(z_{i-1}\)\\
+\(d_i\)      & Dịch chuyển từ \(O_{i-1}\) đến \(O'_i\) & Dọc \(z_{i-1}\)\\
+\(a_i\)      & Dịch chuyển từ \(O'_i\) đến \(O_i\) & Dọc \(x_i\)\\
+\(\alpha_i\) & Góc xoắn từ \(z_{i-1}\) đến \(z_i\) & Quanh \(x_i\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+Với khớp quay, \(\theta_i\) thay đổi theo biến khớp \(q_i\), còn \(d_i\) cố định. Với khớp tịnh tiến, \(d_i\) thay đổi, còn \(\theta_i\) cố định. Các tham số \(a_i\) và \(\alpha_i\) đặc trưng cho hình học của khâu.
+
+\noindent\textbf{Biến đổi giữa hai khâu liên tiếp.}
+Ký hiệu \({}^{i-1}T_i\) là ma trận đổi tọa độ một điểm từ hệ \(\{i\}\) sang hệ \(\{i-1\}\). Để dựng hệ \(\{i\}\) từ hệ \(\{i-1\}\), lần lượt quay và tịnh tiến theo trục \(z\), rồi tịnh tiến và quay theo trục \(x\) hiện hành. Với vectơ cột, tích tương ứng là
+\[
+{}^{i-1}T_i=
+\operatorname{Rot}_z(\theta_i)\,
+\operatorname{Trans}_z(d_i)\,
+\operatorname{Trans}_x(a_i)\,
+\operatorname{Rot}_x(\alpha_i).
+\]
+Đặt \(c_\theta=\cos\theta_i,\ s_\theta=\sin\theta_i,\ c_\alpha=\cos\alpha_i,\ s_\alpha=\sin\alpha_i\).
+Hai phép biến đổi theo \(z\) cho ma trận bên trái, hai phép theo \(x\) cho ma trận ở giữa. Nhân hai ma trận thu được biểu thức dùng cho từng hàng của bảng D--H:
+\[
+{}^{i-1}T_i =
+\begin{bmatrix}
+c_\theta&-s_\theta&0&0\\s_\theta&c_\theta&0&0\\0&0&1&d_i\\0&0&0&1
+\end{bmatrix}
+\begin{bmatrix}
+1&0&0&a_i\\0&c_\alpha&-s_\alpha&0\\0&s_\alpha&c_\alpha&0\\0&0&0&1
+\end{bmatrix}
+=
+\begin{bmatrix}
+c_\theta&-s_\theta c_\alpha&s_\theta s_\alpha&a_ic_\theta\\
+s_\theta&c_\theta c_\alpha&-c_\theta s_\alpha&a_is_\theta\\
+0&s_\alpha&c_\alpha&d_i\\
+0&0&0&1
+\end{bmatrix}.
+\]
+
+\noindent\textbf{Động học thuận của toàn chuỗi.}
+Nhân các ma trận theo thứ tự từ đế đến khâu cuối ta được
+\[
+{}^0T_n(\mathbf q)={}^0T_1(q_1)\,{}^1T_2(q_2)\cdots{}^{n-1}T_n(q_n)
+=\begin{bmatrix}{}^0R_n&{}^0\mathbf p_n\\\mathbf 0^{\mathsf T}&1\end{bmatrix}.
+\]
+Ba cột của \({}^0R_n\) là các vectơ đơn vị của hệ cuối biểu diễn trong hệ đế. Vectơ \({}^0\mathbf p_n\) là tọa độ gốc \(O_n\) trong hệ đế. Với SR5, chuỗi có sáu khớp quay. Khi góc \(q_i\) tăng cùng chiều dương D--H, ta có \(\theta_i=q_i+\theta_{i,0}\), trong đó \(\theta_{i,0}\) là góc đo từ \(x_{i-1}\) đến \(x_i\) khi \(q_i=0\). Đây là cơ sở để xác định các góc lệch cố định trong bảng thông số của SR5.
+
+\subsection{Bảng D--H của robot SR5}
+\hlw{Hình~\ref{fig:khau-khop}}\hlsp \hlw{cho}\hlsp \hlw{sơ}\hlsp \hlw{đồ}\hlsp \hlw{khâu,}\hlsp \hlw{khớp}\hlsp \hlw{và}\hlsp \hlw{các}\hlsp \hlw{hệ}\hlsp \hlw{trục}\hlsp \hlw{dùng}\hlsp \hlw{để}\hlsp \hlw{lập}\hlsp \hlw{Bảng~\ref{tab:dh}.}
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.71\linewidth,height=.35\textheight,keepaspectratio]{hinh/02-dong-hoc/2.2.1-dong-hoc-thuan/hinh-2-3-so-do-khau-khop.png}
+  \caption[{Sơ đồ khâu, khớp và hệ trục D--H của robot SR5}]{\hlw{Sơ}\hlsp \hlw{đồ}\hlsp \hlw{khâu,}\hlsp \hlw{khớp}\hlsp \hlw{và}\hlsp \hlw{các}\hlsp \hlw{hệ}\hlsp \hlw{trục}\hlsp \hlw{tọa}\hlsp \hlw{độ}\hlsp \hlw{$\{0\}$}\hlsp \hlw{đến}\hlsp \hlw{$\{6\}$}\hlsp \hlw{của}\hlsp \hlw{robot}\hlsp \hlw{SR5}\hlsp \hlw{theo}\hlsp \hlw{quy}\hlsp \hlw{ước}\hlsp \hlw{D--H:}\hlsp \hlw{trục}\hlsp \hlw{$z_i$}\hlsp \hlw{màu}\hlsp \hlw{đỏ,}\hlsp \hlw{trục}\hlsp \hlw{$x_i$}\hlsp \hlw{màu}\hlsp \hlw{xanh.}}\label{fig:khau-khop}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption[{Thông số D--H của robot SR5}]{Thông số D--H của robot SR5}\label{tab:dh}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabular*}{.80\linewidth}{@{\extracolsep{\fill}}ccccc@{}}
+  Khâu \(i\) & \(\theta_i\) & \(d_i\) & \(a_i\) & \(\alpha_i\)\\
+  \midrule
+  1 & \(q_1\)       & \(d_1\) & 0       & \(\pi/2\)\\
+  2 & \(q_2+\beta\) & 0       & \(a_2\) & 0\\
+  3 & \(q_3-\beta\) & 0       & \(a_3\) & \(-\pi/2\)\\
+  4 & \(q_4\)       & \(d_4\) & 0       & \(\pi/2\)\\
+  5 & \(q_5\)       & \(d_5\) & 0       & \(\suam{-\pi/2}\)\\
+  6 & \(q_6\)       & \(d_6\) & 0       & 0
+  \end{tabular*}
+\end{table}
+Góc lệch \(\beta=\operatorname{atan2}(400,50)\). Với gốc khớp 1 đặt tại đế, các tham số chiều dài tính bằng milimét là
+\[
+\begin{aligned}
+d_1&=328, & a_2&=\sqrt{400^2+50^2}, & a_3&=-50,\\
+d_4&=400, & d_5&=-136, & d_6&=103.5.
+\end{aligned}
+\]
+Các góc trong bảng tính bằng radian. Từ bảng thông số D--H, ma trận thuần nhất của hệ cuối so với hệ đế được tính bằng tích
+\[
+{}^0T_6={}^0T_1\,{}^1T_2\,{}^2T_3\,{}^3T_4\,{}^4T_5\,{}^5T_6.
+\]
+
+\subsection{Mô hình URDF và quan hệ với bảng D--H}\label{sec:analytic-geometry}
+
+Phần D--H ở trên phục vụ xây dựng hệ trục; hai cách lập hệ trục được nối bằng ma trận $S$. \hlw{Để}\hlsp\hlw{thống}\hlsp\hlw{nhất}\hlsp\hlw{với}\hlsp\hlw{mô}\hlsp\hlw{hình}\hlsp\hlw{dùng}\hlsp\hlw{khi}\hlsp\hlw{mô}\hlsp\hlw{phỏng,}\hlsp\hlw{phần}\hlsp\hlw{này}\hlsp\hlw{sử}\hlsp\hlw{dụng} chuỗi biến đổi URDF của cùng robot. Trong toàn bộ phần bán giải tích, góc $q_i$ tuân theo chiều trục trong URDF; \hlw{đơn}\hlsp\hlw{vị}\hlsp\hlw{dùng}\hlsp\hlw{khi}\hlsp\hlw{tính}\hlsp\hlw{là}\hlsp\hlw{rad,} m, kg, s và
+N$\cdot$m. Quan hệ với góc của Bảng~\ref{tab:dh} là $\q^{DH}=S\q$, với $S=\suam{\operatorname{diag}(1,-1,1,1,1,1)}$. Các góc lệch $\beta$ trong bảng D--H vẫn được giữ nguyên. Các phép quay chủ động là
+\begin{equation}
+\R_z(\theta)=\begin{bmatrix}c&-s&0\\s&c&0\\0&0&1\end{bmatrix},\qquad
+\R_y(\theta)=\begin{bmatrix}c&0&s\\0&1&0\\-s&0&c\end{bmatrix},
+\quad c=\cos\theta,\ s=\sin\theta.
+\end{equation}
+\begin{table}[H]
+\centering
+\caption[{Thông số hình học và giới hạn góc của sáu khớp trong URDF}]{\hlw{Thông}\hlsp\hlw{số}\hlsp\hlw{hình}\hlsp\hlw{học}\hlsp\hlw{và}\hlsp\hlw{giới}\hlsp\hlw{hạn}\hlsp\hlw{góc}\hlsp\hlw{của}\hlsp\hlw{sáu}\hlsp\hlw{khớp}\hlsp\hlw{trong}\hlsp\hlw{URDF}}\label{tab:urdf-khop}
+\small
+\begin{tabular}{@{}clcl@{}}\toprule
+Khớp & Độ dời trước phép quay (m) & Trục cục bộ & Giới hạn (rad)\\\midrule
+1 & $(0,0,0.328)$ & $+z$ & $[-6.2832,6.2832]$\\
+2 & $(0,0,0)$ & $+y$ & $[-2.7925,2.618]$\\
+3 & $(0.05,0,0.400)$ & $-y$ & $[-2.9671,2.4435]$\\
+4 & $(-0.05,0,0.400)$ & $+z$ & $[-6.2832,6.2832]$\\
+5 & $(0,0.136,0)$ & $-y$ & $[-6.2832,6.2832]$\\
+6 & $(0,0,0.1035)$ & $+z$ & $[-6.2832,6.2832]$\\\bottomrule
+\end{tabular}
+\end{table}
+\hlw{Bảng~\ref{tab:urdf-khop}}\hlsp\hlw{ghi}\hlsp\hlw{vị}\hlsp\hlw{trí,}\hlsp\hlw{trục}\hlsp\hlw{quay}\hlsp\hlw{và}\hlsp\hlw{giới}\hlsp\hlw{hạn}\hlsp\hlw{góc}\hlsp\hlw{của}\hlsp\hlw{từng}\hlsp\hlw{khớp.} Các góc RPY cố định của sáu khớp trong dữ liệu này đều bằng không. Đặt
+\begin{equation}
+ d_1=0.328,\quad d_w=0.136,\quad d_6=0.1035,\quad d_t=0.18,
+ \quad \vect a=\begin{bmatrix}0.05\\0.400\end{bmatrix},\quad
+ \vect b=\begin{bmatrix}-0.05\\0.400\end{bmatrix}.
+\end{equation}
+TCP mỏ hàn lệch mặt bích $d_t$ theo $+z$. Đây là thông số hình học, khác
+với tọa độ \hlw{tâm}\hlsp\hlw{khối} mỏ hàn $0.085$ m dùng trong động lực học.
+
+Để dùng cùng tư thế TCP với bảng D--H, biến đổi cố định từ hệ 6 của bảng
+đó tới hệ TCP mỏ hàn là
+\begin{equation}
+ {}^{6_{DH}}T_{TCP}=\suam{\begin{bmatrix}
+ 1&0&0&0\\0&1&0&0\\0&0&1&0.18\\0&0&0&1
+ \end{bmatrix}}.
+\end{equation}
+Do đó ${}^0T_{TCP}=T_{DH}(S\q)\,{}^{6_{DH}}T_{TCP}$.
+\hlw{Độ}\hlsp \hlw{dời}\hlsp \hlw{tính}\hlsp \hlw{bằng}\hlsp \hlw{mét;}\hlsp \hlw{vì}\hlsp \hlw{$z_6$}\hlsp \hlw{trùng}\hlsp \hlw{trục}\hlsp \hlw{mặt}\hlsp \hlw{bích}\hlsp \hlw{nên}\hlsp \hlw{phép}\hlsp \hlw{biến}\hlsp \hlw{đổi}\hlsp \hlw{này}\hlsp \hlw{chỉ}\hlsp \hlw{là}\hlsp \hlw{tịnh}\hlsp \hlw{tiến}\hlsp \hlw{$d_t$,}\hlsp \hlw{không}\hlsp \hlw{có}\hlsp \hlw{phép}\hlsp \hlw{quay.} Kiểm tra độc lập
+trên 100 cấu hình cho sai khác vị trí dưới $6\times10^{-16}$ m và sai khác
+chuẩn Frobenius của ma trận quay dưới $10^{-15}$ giữa hai cách lập FK.
+
+\subsubsection*{Động học thuận làm chuẩn kiểm tra}
+
+Gọi $\R_i$ là hướng của khâu sau khớp $i$ trong hệ đế. Khi đó
+\begin{align}
+\R_1&=\R_z(q_1), & \R_2&=\R_1\R_y(q_2), & \R_3&=\R_2\R_y(-q_3),\\
+\R_4&=\R_3\R_z(q_4), & \R_5&=\R_4\R_y(-q_5), & \R_6&=\R_5\R_z(q_6).
+\end{align}
+Với $\vect A=(0.05,0,0.400)^T$, $\vect B=(-0.05,0,0.400)^T$,
+\begin{equation}\label{eq:analytic-fk}
+\vect p=\begin{bmatrix}0\\0\\d_1\end{bmatrix}
+ +\R_2\vect A+\R_3\vect B+\R_4\begin{bmatrix}0\\d_w\\0\end{bmatrix}
+ +\R_5\begin{bmatrix}0\\0\\d_6\end{bmatrix}
+ +\R_6\begin{bmatrix}0\\0\\d_t\end{bmatrix},\qquad \R=\R_6.
+\end{equation}
+\hlw{Công}\hlsp\hlw{thức}\hlsp\hlw{này}\hlsp\hlw{được}\hlsp\hlw{sử}\hlsp\hlw{dụng}\hlsp\hlw{lại}\hlsp\hlw{để}\hlsp\hlw{kiểm}\hlsp\hlw{tra}\hlsp\hlw{từng}\hlsp\hlw{nghiệm}\hlsp\hlw{IK.}
+
+\section{Ma trận Jacobi}\label{sec:jacobi}
+
+\hlw{Ma}\hlsp \hlw{trận}\hlsp \hlw{Jacobi}\hlsp \hlw{được}\hlsp \hlw{trình}\hlsp \hlw{bày}\hlsp \hlw{trước}\hlsp \hlw{động}\hlsp \hlw{học}\hlsp \hlw{nghịch}\hlsp \hlw{vì}\hlsp \hlw{bộ}\hlsp \hlw{giải}\hlsp \hlw{số}\hlsp \hlw{KDL}\hlsp \hlw{dùng}\hlsp \hlw{nó}\hlsp \hlw{trong}\hlsp \hlw{mỗi}\hlsp \hlw{vòng}\hlsp \hlw{lặp.}
+
+
+\subsection{Công thức tổng quát}
+
+Xét điểm công tác \(E\) của tay máy chuỗi \(n\) khớp. Gọi \(\mathbf p_E\) và \(R_E\) là vị trí và ma trận quay của hệ dụng cụ đối với hệ đế. Theo \hlw{các} giáo trình~\hlw{\cite{me3209,siciliano}}, vận tốc tịnh tiến \(\mathbf v_E\) và vận tốc góc \(\vec{\omega}_E\), biểu diễn trong hệ đế, thỏa mãn
+\begin{equation}
+  \begin{bmatrix}\mathbf v_E\\\vec{\omega}_E\end{bmatrix}
+  =
+  \begin{bmatrix}J_v(\mathbf q)\\J_\omega(\mathbf q)\end{bmatrix}
+  \dot{\mathbf q}
+  =J_E(\mathbf q)\dot{\mathbf q}.
+  \label{eq:sr5-velocity-jacobian}
+\end{equation}
+
+\noindent\textbf{Tính từ ma trận biến đổi thuần nhất.}
+Từ \(\mathbf v_E=\dot{\mathbf p}_E\) suy ra \(J_v=\partial\mathbf p_E/\partial\mathbf q\).
+Với ký hiệu \([\mathbf a]_\times\mathbf b=\mathbf a\times\mathbf b\), lấy đạo hàm các cột của \(R_E\) cho \([\vec{\omega}_E]_\times=\dot R_E R_E^{\mathsf T}\). Thay \(\dot R_E=\sum_{i=1}^{n}(\partial R_E/\partial q_i)\dot q_i\) vào công thức này thu được hai khối của cột thứ \(i\):
+\[
+  J_{v,i}=\frac{\partial\mathbf p_E}{\partial q_i},
+  \qquad [J_{\omega,i}]_\times
+  =\frac{\partial R_E}{\partial q_i}R_E^{\mathsf T}.
+\]
+
+\noindent\textbf{Tính theo phương pháp hình học.}
+Gọi \(\mathbf o_{i-1}\) là tọa độ một điểm trên trục khớp \(i\) và \(\mathbf z_{i-1}\) là vectơ đơn vị của trục, cùng biểu diễn trong hệ đế. Khi chỉ khớp quay \(i\) chuyển động, nó tạo vận tốc góc \(\dot q_i\mathbf z_{i-1}\) và vận tốc tịnh tiến tại \(E\) bằng \(\dot q_i\mathbf z_{i-1}\times(\mathbf p_E-\mathbf o_{i-1})\). Khớp trượt tạo vận tốc tịnh tiến \(\dot q_i\mathbf z_{i-1}\) và vận tốc góc bằng không. Cộng đóng góp của từng khớp cho
+\begin{equation}
+ J_E=[J_{E,1}\ \cdots\ J_{E,n}],\qquad
+ J_{E,i}=
+ \begin{cases}
+  \begin{bmatrix}
+   \mathbf z_{i-1}\times(\mathbf p_E-\mathbf o_{i-1})\\
+   \mathbf z_{i-1}
+  \end{bmatrix}, & \text{khớp quay},\\[8pt]
+  \begin{bmatrix}\mathbf z_{i-1}\\\mathbf 0\end{bmatrix}, & \text{khớp trượt}.
+ \end{cases}
+ \label{eq:sr5-jacobian-column}
+\end{equation}
+Với một điểm thuộc khâu \(k\), thay \(\mathbf p_E\) bằng vị trí của điểm đó và đặt \(J_{E,i}=\mathbf 0\) cho \(i>k\). Khi đổi cách biểu diễn vận tốc tại cùng điểm \(E\) từ hệ đế sang hệ dụng cụ, nhân cả hai khối của \(J_E\) với \(R_E^{\mathsf T}\).
+
+\noindent\textbf{Quan hệ với Jacobi giải tích.}
+Gọi \(\vec{\phi}\) là bộ ba tham số hướng và \(B(\vec{\phi})\) là ma trận thỏa mãn \(\vec{\omega}_E=B(\vec{\phi})\dot{\vec{\phi}}\). Khi \(B\) khả nghịch, Jacobi giải tích~\hlw{\cite{me3209,siciliano}} là
+\[
+ J_a=\frac{\partial(\mathbf p_E,\vec{\phi})}{\partial\mathbf q}
+     =\begin{bmatrix} I_3&0\\0&B^{-1}(\vec{\phi})\end{bmatrix}J_E.
+\]
+Với quy ước Euler \(R_E=R_z(\psi)R_x(\theta)R_z(\phi)\), ba cột của \(B\) là các trục quay liên tiếp biểu diễn trong hệ đế:
+\[
+ \vec{\phi}=[\psi,\theta,\phi]^{\mathsf T},\qquad
+ B=\begin{bmatrix}
+ 0&\cos\psi&\sin\theta\sin\psi\\
+ 0&\sin\psi&-\sin\theta\cos\psi\\
+ 1&0&\cos\theta
+ \end{bmatrix}.
+\]
+Với Jacobi hình học, đạo hàm phương trình vận tốc theo thời gian trong hệ đế cho quan hệ gia tốc tổng quát:
+\[
+ \begin{bmatrix}\mathbf a_E\\\dot{\vec{\omega}}_E\end{bmatrix}
+ =J_E\ddot{\mathbf q}+\dot J_E\dot{\mathbf q},
+ \qquad
+ \dot J_E=\sum_{i=1}^{n}\frac{\partial J_E}{\partial q_i}\dot q_i .
+\]
+
+
+\subsection{Áp dụng cho robot SR5}
+
+Cả sáu cột của \(J_E\) lấy nhánh khớp quay trong phương trình~\eqref{eq:sr5-jacobian-column}. Theo quy ước D--H tiêu chuẩn, trục khớp \(i\) đi qua \(O_{i-1}\) và có hướng \(z_{i-1}\):
+\[
+ {}^0T_{i-1}=
+ \begin{bmatrix}{}^0R_{i-1}&\mathbf o_{i-1}\\\mathbf 0^{\mathsf T}&1\end{bmatrix},
+ \qquad
+ \mathbf z_{i-1}={}^0R_{i-1}[0,\,0,\,1]^{\mathsf T}.
+\]
+Với \({}^0T_0=I_4\) và \(\mathbf p_E=[x_E,y_E,z_E]^{\mathsf T}\), cột thứ nhất là
+\[
+ J_{E,1}=[-y_E,\,x_E,\,0,\,0,\,0,\,1]^{\mathsf T}.
+\]
+Khi đưa góc khớp từ mô phỏng vào Bảng~\ref{tab:dh}, cần quy đổi theo chiều trục của hai mô hình. Gọi \(\mathbf q^{\mathrm{ROS}}\) là góc khớp trong URDF và \(\mathbf q^{\mathrm{DH}}\) là góc dùng trong bảng D--H. \hlw{Với}\hlsp\hlw{cách}\hlsp\hlw{gán}\hlsp\hlw{hệ}\hlsp\hlw{này,}\hlsp\hlw{chỉ}\hlsp \hlw{chiều}\hlsp \hlw{dương}\hlsp \hlw{của}\hlsp \hlw{khớp}\hlsp \hlw{2}\hlsp \hlw{ngược}\hlsp \hlw{với}\hlsp \hlw{URDF.} Do đó
+\[
+  S=\suam{\operatorname{diag}(1,-1,1,1,1,1)},\qquad
+  \mathbf q^{\mathrm{DH}}=S\mathbf q^{\mathrm{ROS}},
+  \qquad \dot{\mathbf q}^{\mathrm{DH}}=S\dot{\mathbf q}^{\mathrm{ROS}}.
+\]
+\hlw{Với}\hlsp \hlw{$\alpha_5=-\pi/2$,}\hlsp \hlw{trục}\hlsp \hlw{$z_6$}\hlsp \hlw{trùng}\hlsp \hlw{trục}\hlsp \hlw{$z$}\hlsp \hlw{của}\hlsp \hlw{mặt}\hlsp \hlw{bích}\hlsp \hlw{URDF}\hlsp \hlw{và}\hlsp \hlw{gốc}\hlsp \hlw{$O_6$}\hlsp \hlw{nằm}\hlsp \hlw{đúng}\hlsp \hlw{tại}\hlsp \hlw{tâm}\hlsp \hlw{mặt}\hlsp \hlw{bích}\hlsp \hlw{(cách}\hlsp \hlw{tâm}\hlsp \hlw{cổ}\hlsp \hlw{tay}\hlsp \hlw{$d_6=103.5\,\mathrm{mm}$).}\hlsp \hlw{TCP}\hlsp \hlw{nằm}\hlsp \hlw{thêm}\hlsp \hlw{$180\,\mathrm{mm}$}\hlsp \hlw{theo}\hlsp \hlw{chiều}\hlsp \hlw{dương}\hlsp \hlw{$z_6$,}\hlsp \hlw{nên}\hlsp \hlw{${}^6T_{\mathrm{TCP}}=\operatorname{Trans}(0,0,0.18)$}\hlsp \hlw{và}\hlsp \hlw{${}^6\mathbf p_E=[0,\,0,\,0.18]^{\mathsf T}\,\mathrm{m}$.} Vị trí cần dùng trong phương trình~\eqref{eq:sr5-jacobian-column} là
+\[
+  \mathbf p_E=\mathbf o_6+{}^0R_6\,{}^6\mathbf p_E.
+\]
+Gọi \(J_E^{\mathrm{DH}}\) là ma trận tính theo phương trình~\eqref{eq:sr5-jacobian-column}. Để đối chiếu với MoveIt~2, áp dụng quy tắc dây chuyền cho vận tốc khớp:
+\begin{equation}
+  J_E^{\mathrm{ROS}}(\mathbf q^{\mathrm{ROS}})
+  = J_E^{\mathrm{DH}}(S\mathbf q^{\mathrm{ROS}})\,S.
+  \label{eq:sr5-jacobian-ros}
+\end{equation}
+
+\section{Động học nghịch}\label{sec:ik}
+
+\subsection{Phát biểu bài toán}
+
+\noindent\textbf{Phát biểu tổng quát.}
+Cho trước vị trí \(\mathbf p_d\) và hướng \(R_d\) của khâu cuối trong hệ đế. Hai đại lượng này xác định ma trận tư thế đích
+\[
+ H=\begin{bmatrix}R_d&\mathbf p_d\\\mathbf 0^{\mathsf T}&1\end{bmatrix}.
+\]
+Gọi \(T(\mathbf q)\) là ma trận biến đổi thuần nhất của khâu cuối tính từ động học thuận. Bài toán động học nghịch~\hlw{\cite{me3209,craig}} tìm vectơ biến khớp \(\mathbf q=[q_1,\ldots,q_n]^{\mathsf T}\) thỏa mãn
+\[
+ T(\mathbf q)=H
+ \quad\Leftrightarrow\quad
+ T_{ij}(\mathbf q)=H_{ij},\qquad i=1,2,3,\quad j=1,2,3,4.
+\]
+Hàng cuối của hai ma trận đều bằng \([0,0,0,1]\), nên chỉ cần so sánh ba hàng đầu, thu được 12 phương trình đại số phi tuyến. Trong đó, ba phương trình xác định vị trí và chín phương trình xác định hướng. Các phần tử của ma trận quay liên hệ với nhau qua điều kiện trực chuẩn, nên hướng chỉ có ba tham số độc lập. Vì vậy, tư thế đích đặt ra sáu điều kiện độc lập, gồm ba điều kiện vị trí và ba điều kiện hướng.
+
+Tùy tư thế đích và cấu trúc tay máy, bài toán có thể không có nghiệm, có một nghiệm, có nhiều nghiệm rời rạc hoặc có vô số nghiệm. Chỉ những nghiệm thỏa \(q_{i,\min}\le q_i\le q_{i,\max}\) với mọi khớp \(i\) mới phù hợp với giới hạn cơ khí của tay máy.
+
+\medskip
+\noindent\textbf{\hlw{Bài}\hlsp\hlw{toán}\hlsp\hlw{đối}\hlsp\hlw{với}\hlsp\hlw{SR5.}}
+\hlw{Lời}\hlsp \hlw{giải}\hlsp \hlw{hình}\hlsp \hlw{học}\hlsp \hlw{tách}\hlsp \hlw{bài}\hlsp \hlw{toán}\hlsp \hlw{theo}\hlsp \hlw{cấu}\hlsp \hlw{trúc}\hlsp \hlw{tay}\hlsp \hlw{máy.}\hlsp \hlw{Với}\hlsp \hlw{tay}\hlsp \hlw{máy}\hlsp \hlw{sáu}\hlsp \hlw{khớp}\hlsp \hlw{có}\hlsp \hlw{cổ}\hlsp \hlw{tay}\hlsp \hlw{cầu,}\hlsp \hlw{ba}\hlsp \hlw{trục}\hlsp \hlw{khớp}\hlsp \hlw{cuối}\hlsp \hlw{cắt}\hlsp \hlw{nhau}\hlsp \hlw{tại}\hlsp \hlw{tâm}\hlsp \hlw{cổ}\hlsp \hlw{tay}\hlsp \hlw{nên}\hlsp \hlw{tách}\hlsp \hlw{được}\hlsp \hlw{bài}\hlsp \hlw{toán}\hlsp \hlw{vị}\hlsp \hlw{trí}\hlsp \hlw{và}\hlsp \hlw{bài}\hlsp \hlw{toán}\hlsp \hlw{hướng}~\hlw{\cite{me3209}}\hlw{.}\hlsp \hlw{SR5}\hlsp \hlw{có}\hlsp \hlw{cổ}\hlsp \hlw{tay}\hlsp \hlw{lệch}\hlsp\hlw{$d_w=136\,\mathrm{mm}$}\hlsp\hlw{nên}\hlsp \hlw{không}\hlsp \hlw{tách}\hlsp \hlw{trực}\hlsp \hlw{tiếp}\hlsp \hlw{được;}\hlsp \hlw{đồ}\hlsp \hlw{án}\hlsp \hlw{dùng}\hlsp \hlw{hai}\hlsp \hlw{cách:}\hlsp \hlw{giải}\hlsp \hlw{số}\hlsp \hlw{bằng}\hlsp \hlw{KDL}\hlsp\hlw{(mục~\ref{sec:ik-kdl})}\hlsp\hlw{và}\hlsp \hlw{giải}\hlsp \hlw{bán}\hlsp \hlw{giải}\hlsp \hlw{tích}\hlsp\hlw{(mục~\ref{sec:analytic-ik}).}
+
+
+\subsection{Giải số bằng MoveIt~2/KDL}\label{sec:ik-kdl}
+
+\noindent\textbf{Phương pháp Newton--Raphson.}
+Đặt hệ phương trình phi tuyến \(\mathbf f(\mathbf q)=\mathbf 0\), với \(m\) phương trình và \(n\) biến khớp thực. Ký hiệu \((J_f)_{ab}=\partial f_a/\partial q_b\). Tại vòng lặp \(j\), khai triển Taylor bậc nhất~\hlw{\cite{me3209}} cho
+\begin{align*}
+ \mathbf f(\mathbf q^{(j)}+\Delta\mathbf q)
+ &= \mathbf f(\mathbf q^{(j)})+J_f(\mathbf q^{(j)})\Delta\mathbf q
+    + O(\|\Delta\mathbf q\|^2),\\
+ J_f(\mathbf q^{(j)})\Delta\mathbf q &=-\mathbf f(\mathbf q^{(j)}),\qquad
+ \mathbf q^{(j+1)}=\mathbf q^{(j)}+\Delta\mathbf q .
+\end{align*}
+Khi \(m=n\) và \(J_f\) khả nghịch, bước lý thuyết là \(\Delta\mathbf q=-J_f^{-1}\mathbf f\). Thực hiện phép lặp theo các bước sau:
+\begin{enumerate}
+  \item Chọn \(\mathbf q^{(0)}\), dung sai \(\varepsilon\) và số vòng lặp tối đa \(M\).
+  \item Tính \(\mathbf f(\mathbf q^{(j)})\). Nếu \(\|\mathbf f(\mathbf q^{(j)})\|<\varepsilon\), chấp nhận nghiệm. Nếu đã hết số vòng lặp, kết thúc lần tìm nghiệm.
+  \item Tính \(J_f(\mathbf q^{(j)})\), giải hệ tuyến tính tìm \(\Delta\mathbf q\), cập nhật \(\mathbf q^{(j+1)}\) rồi lặp lại.
+\end{enumerate}
+Có thể theo dõi thêm chuẩn của bước \(\Delta\mathbf q\). Nếu bước nhỏ trong khi sai số vẫn vượt dung sai, nghiệm chưa đạt yêu cầu. Giá trị khởi tạo ảnh hưởng đến khả năng hội tụ và nhánh nghiệm thu được.
+
+\noindent\textbf{Đặt bài toán.}
+Cho trước vị trí \(\mathbf p_{d,k}\) và hướng \(R_{d,k}\) của đầu mỏ hàn tại mẫu \(k\), biểu diễn trong hệ đế \(\{0\}\). Bài toán động học nghịch xác định vectơ góc khớp \(\mathbf q_k=[q_{1,k},\ldots,q_{6,k}]^{\mathsf T}\) sao cho \hlw{tư}\hlsp\hlw{thế} của đầu mỏ trùng với \hlw{tư}\hlsp\hlw{thế} yêu cầu trong dung sai cho phép. Gọi TCP (Tool Center Point) là điểm làm việc của đầu mỏ. Từ kết quả động học thuận ở \hlw{mục~\ref{sec:fk},} phương trình cần giải là
+\begin{equation}
+  {}^0T_{\mathrm{TCP}}(\mathbf q_k)
+    = {}^0T_6(\mathbf q_k)\,{}^6T_{\mathrm{TCP}}
+    = T_{d,k}, \qquad
+  T_{d,k} =
+    \begin{bmatrix}
+      R_{d,k} & \mathbf p_{d,k}\\
+      \mathbf 0^{\mathsf T} & 1
+    \end{bmatrix}.
+  \label{eq:sr5-ik-pose}
+\end{equation}
+Ma trận \({}^6T_{\mathrm{TCP}}\) mô tả vị trí và hướng cố định của đầu mỏ trong hệ khâu cuối của bảng D--H. \hlw{Trong}\hlsp\hlw{MoveIt~2,}\hlsp\hlw{đầu}\hlsp\hlw{mỏ}\hlsp\hlw{là}\hlsp\hlw{một}\hlsp\hlw{khâu}\hlsp\hlw{gắn}\hlsp\hlw{cứng}\hlsp\hlw{với}\hlsp\hlw{mặt}\hlsp\hlw{bích,}\hlsp\hlw{nên}\hlsp\hlw{tư}\hlsp\hlw{thế}\hlsp\hlw{đích}\hlsp\hlw{được}\hlsp\hlw{đặt}\hlsp\hlw{trực}\hlsp\hlw{tiếp}\hlsp\hlw{cho}\hlsp\hlw{đầu}\hlsp\hlw{mỏ.}
+
+\noindent\textbf{Tuyến tính hóa sai số tư thế TCP.}
+Phần dư của vị trí là \(\mathbf f_p=\mathbf p(\mathbf q)-\mathbf p_{d,k}\), nên vế phải \(-\mathbf f_p\) là dịch chuyển từ vị trí hiện tại đến vị trí yêu cầu. Với hướng mỏ, KDL dùng vectơ trục--góc của phép quay tương đối làm hiệu chỉnh góc trong hệ đế.
+
+Gọi \(j\) là chỉ số vòng lặp tại mẫu \(k\). Từ bộ góc khớp \(\mathbf q_k^{(j)}\), tính động học thuận để thu được \(\mathbf p^{(j)}\) và \(R^{(j)}\). Sai số \hlw{tư}\hlsp\hlw{thế} trong hệ đế được biểu diễn bởi
+\begin{equation}
+  \mathbf e_k^{(j)} =
+    \begin{bmatrix}
+      \mathbf p_{d,k}-\mathbf p^{(j)}\\
+      \varphi^{(j)}\mathbf u^{(j)}
+    \end{bmatrix}.
+  \label{eq:sr5-ik-error}
+\end{equation}
+Trong đó, \(\mathbf u^{(j)}\) và \(\varphi^{(j)}\) lần lượt là trục đơn vị và góc của phép quay \(R_{d,k}(R^{(j)})^{\mathsf T}\). Sai số vị trí tính bằng mét và sai số góc tính bằng radian. Với một biến thiên nhỏ \(\Delta\mathbf q\), ma trận Jacobi hình học tại đầu mỏ \hlw{(mục~\ref{sec:jacobi})} cho quan hệ
+\[
+  J_{\mathrm{TCP}}(\mathbf q_k^{(j)})\,\Delta\mathbf q
+    \approx \mathbf e_k^{(j)}.
+\]
+Công thức lặp cơ bản sử dụng nghịch đảo giả \(J_{\mathrm{TCP}}^+\)~\hlw{\cite{me3209}} để tính bước hiệu chỉnh góc khớp:
+\begin{equation}
+  \Delta\mathbf q = J_{\mathrm{TCP}}^+\,\mathbf e_k^{(j)},
+  \qquad
+  \mathbf q_k^{(j+1)}=\mathbf q_k^{(j)}+\Delta\mathbf q.
+  \label{eq:sr5-ik-update}
+\end{equation}
+
+\noindent\textbf{Bộ giải KDL trong MoveIt~2.}
+\hlw{Đồ}\hlsp\hlw{án}\hlsp\hlw{dùng}\hlsp\hlw{KDL,}\hlsp\hlw{bộ}\hlsp\hlw{giải}\hlsp\hlw{số}\hlsp\hlw{mặc}\hlsp\hlw{định}\hlsp\hlw{của}\hlsp\hlw{MoveIt~\cite{moveit-paper}.}\hlsp\hlw{Trong}\hlsp\hlw{mỗi}\hlsp\hlw{vòng}\hlsp\hlw{lặp,}\hlsp\hlw{KDL}\hlsp\hlw{tính}\hlsp\hlw{nghịch}\hlsp\hlw{đảo}\hlsp\hlw{giả}\hlsp\hlw{bằng}\hlsp\hlw{phân}\hlsp\hlw{rã}\hlsp\hlw{giá}\hlsp\hlw{trị}\hlsp\hlw{kỳ}\hlsp\hlw{dị}\hlsp\hlw{(SVD),}\hlsp\hlw{cập}\hlsp\hlw{nhật}\hlsp\hlw{góc}\hlsp\hlw{khớp}\hlsp\hlw{theo~\eqref{eq:sr5-ik-update}}\hlsp\hlw{trong}\hlsp\hlw{giới}\hlsp\hlw{hạn}\hlsp\hlw{khớp}\hlsp\hlw{rồi}\hlsp\hlw{tính}\hlsp\hlw{lại}\hlsp\hlw{động}\hlsp\hlw{học}\hlsp\hlw{thuận.}\hlsp\hlw{Vòng}\hlsp\hlw{lặp}\hlsp\hlw{dừng}\hlsp\hlw{khi}\hlsp\hlw{sai}\hlsp\hlw{số}\hlsp\hlw{vị}\hlsp\hlw{trí}\hlsp\hlw{(m)}\hlsp\hlw{và}\hlsp\hlw{sai}\hlsp\hlw{số}\hlsp\hlw{hướng}\hlsp\hlw{(rad)}\hlsp\hlw{đều}\hlsp\hlw{nhỏ}\hlsp\hlw{hơn}\hlsp\hlw{\(10^{-5}\).}\hlsp\hlw{Nghiệm}\hlsp\hlw{thu}\hlsp\hlw{được}\hlsp\hlw{là}\hlsp\hlw{nghiệm}\hlsp\hlw{số}\hlsp\hlw{và}\hlsp\hlw{phụ}\hlsp\hlw{thuộc}\hlsp\hlw{vào}\hlsp\hlw{giá}\hlsp\hlw{trị}\hlsp\hlw{khởi}\hlsp\hlw{tạo.}
+
+\noindent\textbf{\hlw{Giá}\hlsp\hlw{trị}\hlsp\hlw{khởi}\hlsp\hlw{tạo}\hlsp\hlw{và}\hlsp\hlw{kiểm}\hlsp\hlw{tra}\hlsp\hlw{nghiệm.}}
+\hlw{Tại}\hlsp\hlw{điểm}\hlsp\hlw{đầu}\hlsp\hlw{của}\hlsp\hlw{đường}\hlsp\hlw{hàn,}\hlsp\hlw{bộ}\hlsp\hlw{giải}\hlsp\hlw{thử}\hlsp\hlw{lần}\hlsp\hlw{lượt}\hlsp\hlw{các}\hlsp\hlw{giá}\hlsp\hlw{trị}\hlsp\hlw{khởi}\hlsp\hlw{tạo}\hlsp\hlw{trong}\hlsp\hlw{một}\hlsp\hlw{danh}\hlsp\hlw{sách}\hlsp\hlw{cố}\hlsp\hlw{định.}\hlsp\hlw{Từ}\hlsp\hlw{điểm}\hlsp\hlw{thứ}\hlsp\hlw{hai,}\hlsp\hlw{giá}\hlsp\hlw{trị}\hlsp\hlw{khởi}\hlsp\hlw{tạo}\hlsp\hlw{là}\hlsp\hlw{nghiệm}\hlsp\hlw{của}\hlsp\hlw{điểm}\hlsp\hlw{trước.}\hlsp\hlw{Nghiệm}\hlsp\hlw{được}\hlsp\hlw{chấp}\hlsp\hlw{nhận}\hlsp\hlw{khi}\hlsp\hlw{nằm}\hlsp\hlw{trong}\hlsp\hlw{giới}\hlsp\hlw{hạn}\hlsp\hlw{khớp}\hlsp\hlw{và}\hlsp\hlw{không}\hlsp\hlw{va}\hlsp\hlw{chạm}\hlsp\hlw{với}\hlsp\hlw{bàn}\hlsp\hlw{và}\hlsp\hlw{phôi}\hlsp\hlw{trong}\hlsp\hlw{cảnh}\hlsp\hlw{lập}\hlsp\hlw{kế}\hlsp\hlw{hoạch~\cite{moveit-paper}.}\hlsp\hlw{Ngoài}\hlsp\hlw{ra,}\hlsp\hlw{không}\hlsp\hlw{góc}\hlsp\hlw{khớp}\hlsp\hlw{nào}\hlsp\hlw{được}\hlsp\hlw{thay}\hlsp\hlw{đổi}\hlsp\hlw{quá}\hlsp\hlw{\(0.05\)}\hlsp\hlw{rad}\hlsp\hlw{so}\hlsp\hlw{với}\hlsp\hlw{điểm}\hlsp\hlw{trước,}\hlsp\hlw{nhằm}\hlsp\hlw{tránh}\hlsp\hlw{đổi}\hlsp\hlw{nhánh}\hlsp\hlw{nghiệm}\hlsp\hlw{giữa}\hlsp\hlw{quỹ}\hlsp\hlw{đạo.}
+
+\subsection{Giải bán giải tích}\label{sec:analytic-ik}
+
+\hlw{Mục}\hlsp\hlw{này}\hlsp\hlw{đưa}\hlsp\hlw{bài}\hlsp\hlw{toán}\hlsp\hlw{về}\hlsp\hlw{một}\hlsp\hlw{ẩn}\hlsp\hlw{$q_6$,}\hlsp\hlw{giải}\hlsp\hlw{ba}\hlsp\hlw{khớp}\hlsp\hlw{đầu}\hlsp\hlw{theo}\hlsp\hlw{$q_6$,}\hlsp\hlw{rồi}\hlsp\hlw{dùng}\hlsp\hlw{điều}\hlsp\hlw{kiện}\hlsp\hlw{hướng}\hlsp\hlw{để}\hlsp\hlw{tìm}\hlsp\hlw{$q_6$}\hlsp\hlw{và}\hlsp\hlw{khôi}\hlsp\hlw{phục}\hlsp\hlw{các}\hlsp\hlw{góc}\hlsp\hlw{cổ}\hlsp\hlw{tay.} Phương pháp này tính phần lớn góc bằng công thức hình học, sau đó giải một phương trình vô hướng bằng Brent. Vì còn bước tìm nghiệm số, thuật ngữ sử dụng là \emph{bán giải tích}, khác với lời giải đóng hoàn toàn và khác bộ giải lặp KDL đã trình bày ở trên.
+
+\subsubsection{Giảm bài toán xuống một biến cổ tay}
+Viết $\R_d=[\vect x_6\ \vect y_6\ \vect z_6]$. Vì phép quay khớp 6 không
+đổi trục $z$, vị trí tâm khớp 5 được suy ra ngay:
+\begin{equation}\label{eq:analytic-o5}
+ \vect O_5=\vect p_d-(d_t+d_6)\vect z_6.
+\end{equation}
+Chọn $u=q_6$. Hướng $+y$ của hệ khâu 5 cũng là hướng $+y$ của khâu 4:
+\begin{equation}\label{eq:analytic-y5}
+ \vect y_5(u)=\R_d\R_z(-u)\vect e_y
+ =\sin u\,\vect x_6+\cos u\,\vect y_6,
+ \qquad \vect O_4(u)=\vect O_5-d_w\vect y_5(u).
+\end{equation}
+Lưu ý trục quay vật lý khớp 5 là $-\vect y_5$. Cổ tay có độ lệch $d_w$ nên
+không áp dụng trực tiếp phép tách vị trí--hướng của cổ tay cầu. \hlw{Vì}\hlsp\hlw{vậy}\hlsp\hlw{đồ}\hlsp\hlw{án}\hlsp\hlw{giảm}\hlsp\hlw{bài}\hlsp\hlw{toán}\hlsp\hlw{về}\hlsp\hlw{một}\hlsp\hlw{ẩn.}
+
+\subsubsection{Giải ba khớp đầu bằng hình học phẳng}
+Với $\vect v=\vect O_4-(0,0,d_1)^T$ và nhánh vai $s_1\in\{+1,-1\}$,
+\begin{equation}
+q_1=\atan(v_y,v_x)+\begin{cases}0,&s_1=+1,\\\pi,&s_1=-1,\end{cases}
+\qquad v_x'=s_1\sqrt{v_x^2+v_y^2},\quad v_z'=v_z.
+\end{equation}
+Phép quay trong mặt phẳng $(x,z)$ có ma trận
+$\mathcal R(t)=\left[\begin{smallmatrix}\cos t&\sin t\\-\sin t&\cos t\end{smallmatrix}\right]$.
+Đặt $t=-q_3$, khi đó
+\begin{equation}
+ \begin{bmatrix}v_x'\\v_z'\end{bmatrix}
+ =\mathcal R(q_2)\bigl(\vect a+\mathcal R(t)\vect b\bigr).
+\end{equation}
+Bình phương độ dài loại $q_2$ và cho
+\begin{align}
+ k&=\frac{(v_x')^2+(v_z')^2-\|\vect a\|^2-\|\vect b\|^2}{2},\\
+ c_A&=\vect a^T\vect b=0.1575,\qquad
+ c_B=a_xb_z-a_zb_x=0.0400,\\
+ c_A\cos t+c_B\sin t&=k,\qquad
+ \rho=\sqrt{c_A^2+c_B^2}=0.1625\quad(\mathrm{m^2}).
+\end{align}
+Nếu $|k|>\rho$, nhánh tại giá trị $u$ đang xét không đạt được tâm khớp 4.
+Nếu $|k|\leq\rho$, với nhánh khuỷu $s_3\in\{+1,-1\}$:
+\begin{align}\label{eq:analytic-arm}
+ t&=\atan(c_B,c_A)+s_3\arccos(k/\rho),& q_3&=-t,\\
+ \vect w&=\vect a+\mathcal R(t)\vect b,&
+ q_2&=\atan(v_x',v_z')-\atan(w_x,w_z).
+\end{align}
+Có bốn tổ hợp vai--khuỷu cho mỗi giá trị $u$; chúng có thể trùng nhau hoặc
+suy biến ở biên miền làm việc. Trên trục đế $v_x=v_y=0$, công thức
+$\atan(v_y,v_x)$ không xác định duy nhất nhánh vai về mặt hình học.
+
+\subsubsection{Phương trình tương thích hướng và khôi phục cổ tay}
+Từ ba góc đã tính, lập $\R_3=\R_z(q_1)\R_y(q_2-q_3)$ và
+$\vect z_3=\R_3\vect e_z$. Do $\vect y_5=\R_3\R_z(q_4)\vect e_y$,
+điều kiện còn lại là
+\begin{equation}\label{eq:analytic-root}
+ f_{s_1,s_3}(u)=\vect z_3(u)^T\vect y_5(u)=0.
+\end{equation}
+\hlw{Chương}\hlsp\hlw{trình}\hlsp\hlw{chia}\hlsp\hlw{$[-\pi,\pi]$} thành $N_g=720$ khoảng, đánh giá bốn nhánh, tìm các
+khoảng đổi dấu \hlw{rồi}\hlsp\hlw{dùng}\hlsp\hlw{Brent}\hlsp\hlw{với}\hlsp\hlw{dung}\hlsp\hlw{sai}\hlsp\hlw{$10^{-14}$}\hlsp\hlw{rad.} Thuật toán Brent kết
+hợp nội suy và chia đôi trong một khoảng kẹp nghiệm; điều kiện sử dụng là
+hàm liên tục, xác định trong khoảng xét~\cite{brent}.
+
+Với một nghiệm $u^*$, đặt
+\begin{equation}
+ \mathbf H=\R_3^T\R_d\R_z(-u^*)=\R_z(q_4)\R_y(-q_5).
+\end{equation}
+\hlw{Các}\hlsp\hlw{phần}\hlsp\hlw{tử}\hlsp\hlw{ma}\hlsp\hlw{trận}\hlsp\hlw{được}\hlsp\hlw{đánh}\hlsp\hlw{số}\hlsp\hlw{từ}\hlsp\hlw{1:}
+\begin{align}
+ q_4&=\atan(-H_{12},H_{22}),\\
+ \mathbf K&=\R_z(-q_4)\mathbf H,\qquad
+ q_5=\atan(-K_{13},K_{33}),\qquad q_6=u^*.
+\end{align}
+Chuẩn hóa nghiệm bằng $\wrap(\theta)=(\theta+\pi)\bmod 2\pi-\pi$.
+Nghiệm được giữ nếu tái tạo FK đạt ngưỡng và chưa trùng nghiệm khác theo
+khoảng cách góc modulo $2\pi$.
+
+\begin{algorithm}[htbp]
+\caption{Tạo tập nghiệm IK theo cách giảm một ẩn}
+\begin{algorithmic}[1]
+\Require $\R_d,\vect p_d$; kích thước robot; lưới $u_0,\ldots,u_{N_g}$
+\Ensure Tập nghiệm hình học tìm được $\mathcal S$
+\State $\mathcal S\gets\varnothing$; tính $\vect O_5$ theo \eqref{eq:analytic-o5}
+\For{$(s_1,s_3)\in\{+1,-1\}^2$}
+  \State Đánh giá $f_{s_1,s_3}(u_j)$ ở các điểm có nhánh hình học hợp lệ
+  \For{mỗi khoảng kẹp nghiệm hợp lệ}
+    \State Tìm $u^*$ bằng Brent, hoặc nhận điểm đầu mút có $f=0$
+    \State Tính nhánh vai $q_1$ và cặp $(q_2,q_3)$; khôi phục $q_4,q_5,q_6$
+    \State Chuẩn hóa góc; tính lại $(\R(\q),\vect p(\q))$
+    \If{đạt dung sai FK và khác các nghiệm đã lưu}
+      \State $\mathcal S\gets\mathcal S\cup\{\q\}$
+    \EndIf
+  \EndFor
+\EndFor
+\State \Return $\mathcal S$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Lựa chọn nhánh nghiệm và phạm vi áp dụng}\label{sec:chon-nhanh}
+Đối với quỹ đạo, ưu tiên nghiệm gần trạng thái trước đó $\q_{\rm ref}$ và bắt buộc
+nằm trong giới hạn khớp:
+\begin{equation}\label{eq:analytic-select}
+ \q^*=\arg\min_{\q\in\mathcal S,\ \vect k\in\mathbb Z^6}
+ \|\q+2\pi\vect k-\q_{\rm ref}\|_\infty,
+ \quad \q_{\min}\leq\q+2\pi\vect k\leq\q_{\max}.
+\end{equation}
+\hlw{Với}\hlsp\hlw{từng}\hlsp\hlw{khớp,}\hlsp\hlw{thuật}\hlsp\hlw{toán}\hlsp\hlw{xét}\hlsp\hlw{mọi}\hlsp\hlw{số}
+nguyên $k_i$ thỏa giới hạn, chọn đại diện gần tham chiếu nhất; nếu một khớp
+không có đại diện hợp lệ thì loại cả nghiệm. Ở điểm đầu của đường hàn, bộ
+bán giải tích và KDL dùng chung một \hlw{giá}\hlsp\hlw{trị}\hlsp\hlw{khởi}\hlsp\hlw{tạo} cố định làm $\q_{\rm ref}$. Từ điểm
+thứ hai, mỗi bộ giải dùng nghiệm trước \emph{của chính nó}; bộ bán giải tích
+không lấy nghiệm KDL tại từng điểm để chọn nhánh. Nhờ đó hai chuỗi nghiệm
+được theo dõi độc lập trên cùng đường TCP.
+
+{\csname @beginparpenalty\endcsname=10000 \hlw{Khi}\hlsp\hlw{áp}\hlsp\hlw{dụng,}\hlsp\hlw{bộ}\hlsp\hlw{giải}\hlsp\hlw{tuân}\hlsp\hlw{theo}\hlsp\hlw{các}\hlsp\hlw{điều}\hlsp\hlw{kiện}\hlsp\hlw{sau:}
+\begin{enumerate}
+\item \hlw{Lưới}\hlsp\hlw{720}\hlsp\hlw{khoảng}\hlsp\hlw{phát}\hlsp\hlw{hiện}\hlsp\hlw{nghiệm}\hlsp\hlw{qua}\hlsp\hlw{sự}\hlsp\hlw{đổi}\hlsp\hlw{dấu}\hlsp\hlw{của}\hlsp\hlw{$f$,}\hlsp\hlw{nên}\hlsp\hlw{có}\hlsp\hlw{thể}\hlsp\hlw{bỏ}\hlsp\hlw{sót}\hlsp\hlw{nghiệm}\hlsp\hlw{mà}\hlsp\hlw{đồ}\hlsp\hlw{thị}\hlsp\hlw{chỉ}\hlsp\hlw{tiếp}\hlsp\hlw{xúc}\hlsp\hlw{trục}\hlsp\hlw{hoành}\hlsp\hlw{hoặc}\hlsp\hlw{hai}\hlsp\hlw{nghiệm}\hlsp\hlw{nằm}\hlsp\hlw{trong}\hlsp\hlw{cùng}\hlsp\hlw{một}\hlsp\hlw{ô.}\hlsp\hlw{Số}\hlsp\hlw{nghiệm}\hlsp\hlw{tìm}\hlsp\hlw{được}\hlsp\hlw{phụ}\hlsp\hlw{thuộc}\hlsp\hlw{tư}\hlsp\hlw{thế}\hlsp\hlw{đích;}\hlsp\hlw{trên}\hlsp\hlw{đường}\hlsp\hlw{hàn}\hlsp\hlw{phôi}\hlsp\hlw{T,}\hlsp\hlw{mỗi}\hlsp\hlw{tư}\hlsp\hlw{thế}\hlsp\hlw{có}\hlsp\hlw{tám}\hlsp\hlw{nghiệm.}
+\item Một giá trị đầu mút được nhận làm nghiệm khi $|f|\leq10^{-12}$, xét
+riêng cả đầu trái và đầu phải của ô lưới; ô có nhánh hình học không xác định
+bị bỏ qua trước khi gọi Brent.
+\item Nghiệm được chấp nhận khi FK tự lập cho $\|\vect p-\vect p_d\|<10^{-9}$ m
+và $\|\R-\R_d\|_F<10^{-9}$.
+\item \hlw{Giới}\hlsp\hlw{hạn}\hlsp\hlw{khớp}\hlsp\hlw{được}\hlsp\hlw{kiểm}\hlsp\hlw{tra}\hlsp\hlw{ngay}\hlsp\hlw{trong}\hlsp\hlw{bộ}\hlsp\hlw{giải,}\hlsp\hlw{còn}\hlsp\hlw{va}\hlsp\hlw{chạm}\hlsp\hlw{của}\hlsp\hlw{các}\hlsp\hlw{nhánh}\hlsp\hlw{được}\hlsp\hlw{kiểm}\hlsp\hlw{tra}\hlsp\hlw{riêng}\hlsp\hlw{ở}\hlsp\hlw{mục~\ref{sec:ly-do-nhanh}.}
+\end{enumerate}}
+
+\section[Kiểm chứng và đối chiếu giải tích với giải số]{\hlw{Kiểm}\hlsp\hlw{chứng}\hlsp\hlw{và}\hlsp\hlw{đối}\hlsp\hlw{chiếu}\hlsp\hlw{giải}\hlsp\hlw{tích}\hlsp\hlw{với}\hlsp\hlw{giải}\hlsp\hlw{số}}\label{sec:kiem-chung}
+
+\hlw{Mục}\hlsp\hlw{này}\hlsp\hlw{áp}\hlsp\hlw{dụng}\hlsp\hlw{hai}\hlsp\hlw{cách}\hlsp\hlw{giải}\hlsp\hlw{ở}\hlsp\hlw{mục~\ref{sec:ik}}\hlsp\hlw{cho}\hlsp\hlw{đường}\hlsp\hlw{hàn}\hlsp\hlw{trên}\hlsp\hlw{phôi}\hlsp\hlw{chữ}\hlsp\hlw{T,}\hlsp\hlw{rồi}\hlsp\hlw{đối}\hlsp\hlw{chiếu}\hlsp\hlw{kết}\hlsp\hlw{quả}\hlsp\hlw{bán}\hlsp\hlw{giải}\hlsp\hlw{tích}\hlsp\hlw{với}\hlsp\hlw{kết}\hlsp\hlw{quả}\hlsp\hlw{của}\hlsp\hlw{KDL}\hlsp\hlw{và}\hlsp\hlw{Jacobi}\hlsp\hlw{giải}\hlsp\hlw{tích}\hlsp\hlw{với}\hlsp\hlw{Jacobi}\hlsp\hlw{số.}
+
+\subsection[Bố trí robot, bàn, phôi và yêu cầu tư thế]{\hlw{Bố}\hlsp\hlw{trí}\hlsp\hlw{robot,}\hlsp\hlw{bàn,}\hlsp\hlw{phôi}\hlsp\hlw{và}\hlsp\hlw{yêu}\hlsp\hlw{cầu}\hlsp\hlw{tư}\hlsp\hlw{thế}}\label{sec:bo-tri}
+Các phép kiểm chứng trong mục này dùng chung một bài toán: robot đưa mỏ hàn đi dọc đường hàn thẳng trên phôi chữ T. Phôi gồm một tấm đế nằm ngang và một tấm đứng, tạo bằng bộ sinh hình học của Weldment Dataset~\cite{weldment-dataset}. Bảng~\ref{tab:bo-tri} và Hình~\ref{fig:bo-tri} cho vị trí đặt robot, bàn và phôi trong hệ đế \(\{0\}\). Hệ phôi có các trục cùng hướng với hệ đế.
+\begin{table}[H]
+\centering\small
+\caption[Thông số bố trí robot, bàn, phôi và mỏ hàn]{Thông số bố trí robot, bàn, phôi và mỏ hàn trong hệ đế (mm)}\label{tab:bo-tri}
+\begin{tabularx}{\textwidth}{@{}lY@{}}\toprule
+Đối tượng & Thông số\\\midrule
+Đế robot & Gốc tại \((0,0,0)\), gắn cố định; tâm khớp 2 cao 328\\
+Bàn & Hộp \(415.4\times291.2\times50\), tâm tại \((500,0,271)\); mặt bàn cao 296\\
+Gốc hệ phôi & \((500,0,300)\), nằm ở mặt trên của tấm đế\\
+Tấm đế & \(335.4\times211.2\), dày 4, đặt trên mặt bàn\\
+Tấm đứng & Rộng 117.4, dày 4, hợp với mặt trên tấm đế một góc \(105.4^\circ\) ở phía hàn\\
+Đường hàn & Từ \(A=(497.925,-58.700,300)\) đến \(B=(497.925,58.700,300)\)\\
+Mỏ hàn & TCP cách mặt bích 180; vật thể kiểm tra va chạm là hình trụ đường kính 12, dài 150\\
+Vị trí TCP & \hlw{Cách}\hlsp\hlw{đường}\hlsp\hlw{hàn}\hlsp\hlw{5}\hlsp\hlw{dọc}\hlsp\hlw{trục}\hlsp\hlw{mỏ;}\hlsp\hlw{tại}\hlsp\hlw{\(A\):}\hlsp\hlw{\((494.895,-58.700,303.977)\)}\\
+\hlw{Quỹ}\hlsp\hlw{đạo}\hlsp\hlw{TCP} & \hlw{Bắt}\hlsp\hlw{đầu}\hlsp\hlw{trước}\hlsp\hlw{\(A\)}\hlsp\hlw{5,}\hlsp\hlw{kết}\hlsp\hlw{thúc}\hlsp\hlw{sau}\hlsp\hlw{\(B\)}\hlsp\hlw{5,}\hlsp\hlw{cùng}\hlsp\hlw{phương}\hlsp\hlw{với}\hlsp\hlw{đường}\hlsp\hlw{hàn}\\
+Trục mỏ & \(\mathbf z_d\simeq(0.605972,\,0,\,-0.795486)^{\mathsf T}\), nghiêng \(37.3^\circ\) so với phương đứng\\\bottomrule
+\end{tabularx}
+\end{table}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\footnotesize,>=latex,
+ kt/.style={<->,line width=.35pt},giong/.style={line width=.25pt,gray},
+ truc/.style={->,line width=.7pt},mo/.style={line width=2.2pt,orange!85!black},
+ ban/.style={fill=gray!25,draw=gray!70!black,line width=.4pt},phoi/.style={fill=cyan!45!black!60,draw=black,line width=.3pt}]
+% (a) hinh chieu dung, mat phang x0z0
+\begin{scope}[x=.0104cm,y=.0104cm]
+\draw[gray,line width=.4pt] (-85,0)--(745,0);
+\draw[fill=gray!12,draw=gray!70!black] (-62,0) rectangle (62,45);
+\draw[fill=gray!12,draw=gray!70!black] (-45,45) rectangle (45,328);
+\draw[fill=white,draw=gray!70!black] (0,328) circle (45);
+\fill (0,328) circle (5);
+\node[anchor=south] at (0,378){Khớp 2};
+\draw[ban] (292.3,246) rectangle (707.7,296);
+\node at (420,270){Bàn};
+\draw[phoi] (332.3,296) rectangle (667.7,300);
+\draw[phoi] (497.9,300)--(502.1,300)--(528.2,394.8)--(524.4,395.9)--cycle;
+\draw[mo] (385.8,447.2)--(494.9,304);
+\fill (385.8,447.2) circle (5) node[anchor=south]{Mặt bích};
+\node[anchor=south west] at (535,370){Phôi};
+\draw[truc] (0,0)--(105,0) node[below]{$x_0$};
+\draw[truc] (0,0)--(0,105) node[right]{$z_0$};
+\draw[giong] (500,246)--(500,48);
+\draw[kt] (0,62)--(500,62) node[pos=.65,above]{500};
+\draw[giong] (292.3,246)--(292.3,118);
+\draw[kt] (0,132)--(292.3,132) node[pos=.77,above]{292.3};
+\draw[kt] (640,0)--(640,246) node[midway,right]{246};
+\draw[giong] (707.7,296)--(745,296);
+\draw[kt] (735,0)--(735,296) node[midway,right]{296};
+\draw[giong] (45,328)--(165,328);
+\draw[kt] (150,0)--(150,328) node[pos=.7,right]{328};
+\node[font=\small] at (330,-62){(a)};
+\end{scope}
+% (b) hinh chieu bang, mat phang x0y0
+\begin{scope}[x=.0104cm,y=.0104cm,shift={(0,-300)}]
+\draw[fill=gray!12,draw=gray!70!black] (0,0) circle (62);
+\draw[ban] (292.3,-145.6) rectangle (707.7,145.6);
+\draw[phoi,fill=cyan!30!black!35] (332.3,-105.6) rectangle (667.7,105.6);
+\draw[phoi] (497.9,-58.7) rectangle (528.2,58.7);
+\draw[red,line width=1.3pt] (497.9,-58.7)--(497.9,58.7);
+\node[anchor=north] at (497.9,-58){$A$};
+\node[anchor=south] at (497.9,58){$B$};
+\draw[truc,red] (470,-45)--(470,45);
+\node[anchor=east,font=\scriptsize,inner sep=1pt] at (464,0){chiều hàn};
+\draw[truc] (0,0)--(125,0) node[below]{$x_0$};
+\draw[truc] (0,0)--(0,115) node[right]{$y_0$};
+\draw[giong] (707.7,145.6)--(745,145.6) (707.7,-145.6)--(745,-145.6);
+\draw[kt] (735,-145.6)--(735,145.6) node[midway,right]{291.2};
+\node[font=\small] at (330,-185){(b)};
+\end{scope}
+% (c) phong to tai duong han
+\begin{scope}[shift={(11.9cm,-.1cm)},x=.043cm,y=.043cm]
+\draw[phoi] (-50,-4) rectangle (45,0);
+\draw[phoi] (0,0)--(4.15,0)--(30.3,94.8)--(26.4,95.9)--cycle;
+\draw[dashed,line width=.4pt] (0,0)--(0,88);
+\draw[dash dot,line width=.4pt] (0,0)--(-3.03,3.98);
+\draw[mo,line width=4pt] (-3.03,3.98)--(-57,74.9);
+\fill[red] (0,0) circle (1.3);
+\draw[line width=.4pt] (90:62) arc (90:127.3:62);
+\node at (107:69){$37.3^\circ$};
+\draw[line width=.4pt] (127.3:28) arc (127.3:180:28);
+\node at (155:39){$52.7^\circ$};
+\draw[line width=.4pt] (74.6:36) arc (74.6:127.3:36);
+\node[fill=white,inner sep=.6pt] at (102:45){$52.7^\circ$};
+\draw[->,line width=.3pt] (14,-17) node[below]{Đường hàn}--(1,-1.6);
+\draw[->,line width=.3pt] (-30,-17) node[below]{TCP}--(-4,3);
+\node[anchor=south] at (-46,78){Trục mỏ};
+\node[anchor=west] at (22,45){Tấm đứng};
+\node[anchor=west] at (12,5){Tấm đế};
+\node[font=\small] at (-5,-45){(c)};
+\end{scope}
+\end{tikzpicture}
+\caption[Bố trí robot, bàn và phôi chữ T]{Bố trí robot, bàn và phôi chữ T, kích thước tính bằng mm: (a) nhìn theo trục \(y_0\); (b) nhìn từ trên xuống; (c) phóng to tại đường hàn. Hình (a) và (b) chỉ vẽ phần đế của robot. Các khâu phía sau phụ thuộc nghiệm động học nghịch, xem Hình~\ref{fig:nghiem-bi-loai}.}\label{fig:bo-tri}
+\end{figure}
+
+\noindent\textbf{\hlw{Góc}\hlsp\hlw{giữa}\hlsp\hlw{hai}\hlsp\hlw{tấm}\hlsp\hlw{và}\hlsp\hlw{hướng}\hlsp\hlw{mỏ.}} Góc \(105.4^\circ\) giữa hai tấm là một góc phôi chữ T được chọn bất kỳ, do bộ sinh hình học tạo ra ngẫu nhiên, không phải một yêu cầu công nghệ. Hướng mỏ được xác định bằng hai góc:
+\begin{itemize}
+\item Góc làm việc là góc giữa trục mỏ và mặt tấm, đo trong mặt phẳng vuông góc với đường hàn. Đồ án đặt trục mỏ trên đường phân giác, nên góc này bằng \(105.4^\circ/2=52.7^\circ\) với cả hai tấm và mỏ nghiêng \(90^\circ-52.7^\circ=37.3^\circ\) so với phương đứng. Nếu hai tấm vuông góc, cùng cách đặt này cho góc \(45^\circ\).
+\item Góc đẩy hoặc góc kéo là góc nghiêng của mỏ dọc theo đường hàn, ngả ngược hoặc ngả theo chiều hàn. Đồ án chọn góc này bằng \(0^\circ\), tức trục mỏ vuông góc với đường hàn, vì mô phỏng chỉ xét chuyển động, chưa xét hồ quang và vũng hàn. Khi cần góc đẩy hoặc kéo, chỉ phải quay thêm \(R_d\) một góc không đổi quanh trục \(y\) của mỏ, còn các bước giải động học nghịch giữ nguyên.
+\end{itemize}
+Hướng mỏ được tính từ pháp tuyến của hai mặt phôi (mục~\ref{sec:quy-dao-dat}), nên cách lập quỹ đạo dùng được cho phôi chữ T có góc khác.
+
+ \hlw{Quỹ}\hlsp\hlw{đạo}\hlsp\hlw{gồm}\hlsp\hlw{ba}\hlsp\hlw{đoạn}\hlsp\hlw{thẳng}\hlsp\hlw{hàng:}\hlsp\hlw{đoạn}\hlsp\hlw{tiếp}\hlsp\hlw{cận}\hlsp\hlw{dài}\hlsp\hlw{5}\hlsp\hlw{mm}\hlsp\hlw{trước}\hlsp\hlw{\(A\),}\hlsp\hlw{đoạn}\hlsp\hlw{hàn}\hlsp\hlw{\(AB\)}\hlsp\hlw{dài}\hlsp\hlw{117.4}\hlsp\hlw{mm}\hlsp\hlw{đi}\hlsp\hlw{với}\hlsp\hlw{tốc}\hlsp\hlw{độ}\hlsp\hlw{không}\hlsp\hlw{đổi}\hlsp\hlw{5}\hlsp\hlw{mm/s}\hlsp\hlw{và}\hlsp\hlw{đoạn}\hlsp\hlw{rút}\hlsp\hlw{ra}\hlsp\hlw{dài}\hlsp\hlw{5}\hlsp\hlw{mm}\hlsp\hlw{sau}\hlsp\hlw{\(B\).}\hlsp\hlw{Cả}\hlsp\hlw{quỹ}\hlsp\hlw{đạo}\hlsp\hlw{kéo}\hlsp\hlw{dài}\hlsp\hlw{27.48}\hlsp\hlw{s,}\hlsp\hlw{được}\hlsp\hlw{lấy}\hlsp\hlw{mẫu}\hlsp\hlw{thành}\hlsp\hlw{688}\hlsp\hlw{tư}\hlsp\hlw{thế}\hlsp\hlw{đánh}\hlsp\hlw{số}\hlsp\hlw{\(k=0,\ldots,687\);}\hlsp\hlw{điểm}\hlsp\hlw{\(A\)}\hlsp\hlw{ứng}\hlsp\hlw{với}\hlsp\hlw{\(k=50\)}\hlsp\hlw{và}\hlsp\hlw{điểm}\hlsp\hlw{\(B\)}\hlsp\hlw{ứng}\hlsp\hlw{với}\hlsp\hlw{\(k=637\).}\hlsp\hlw{Cách}\hlsp\hlw{lập}\hlsp\hlw{quỹ}\hlsp\hlw{đạo} được trình bày ở mục~\ref{sec:quy-dao-dat}. Tại mỗi tư thế, nghiệm động học nghịch phải thỏa các yêu cầu sau:
+\begin{enumerate}
+\item TCP đúng vị trí \(\mathbf p_{d,k}\) và mỏ đúng hướng \(R_d\). Hướng này không đổi trên cả đường hàn: trục \(z\) của mỏ trùng \(\mathbf z_d\), trục \(x\) của mỏ theo chiều từ \(A\) đến \(B\).
+\item Sáu góc khớp nằm trong giới hạn ở Bảng~\ref{tab:urdf-khop}.
+\item Các khâu và mỏ hàn không chạm bàn, không chạm phôi và không tự va chạm.
+\item Không khớp nào thay đổi quá 0.05 rad giữa hai tư thế liên tiếp, để robot không đổi nhánh nghiệm giữa đường.
+\end{enumerate}
+Hai yêu cầu đầu được xét ngay khi giải động học nghịch. Yêu cầu thứ ba phụ thuộc vào bố trí: mặt bàn thấp hơn tâm khớp 2 chỉ 32 mm và mép bàn cách trục đế 292.3 mm, nên các tư thế hạ khuỷu xuống dưới mặt bàn dễ va chạm. Mục~\ref{sec:ly-do-nhanh} dùng yêu cầu này để loại nghiệm.
+
+\subsection{Ví dụ tính tại điểm đầu đường hàn phôi T}\label{sec:vi-du-diem-dau}
+\hlw{Tư}\hlsp\hlw{thế}\hlsp\hlw{đích}\hlsp\hlw{của}\hlsp\hlw{TCP}\hlsp\hlw{tại}\hlsp\hlw{đầu}\hlsp\hlw{$A$}\hlsp\hlw{của}\hlsp\hlw{đường}\hlsp\hlw{hàn}\hlsp\hlw{(Bảng~\ref{tab:bo-tri}),}\hlsp\hlw{vị}\hlsp\hlw{trí}\hlsp\hlw{tính}\hlsp\hlw{bằng}\hlsp\hlw{mét:}
+\begin{equation}
+ \vect p_d=\begin{bmatrix}0.49489514\\-0.05870000\\0.30397743\end{bmatrix},\qquad
+ \R_d\simeq\begin{bmatrix}
+ 0&0.79548593&0.60597206\\
+ 1&0&0\\
+ 0&0.60597206&-0.79548593
+ \end{bmatrix}.
+\end{equation}
+Các số được làm tròn để trình bày; chương trình sử dụng dữ liệu đầy đủ.
+
+\noindent\textbf{Bước 1: tâm khớp 5.} Lùi theo trục dụng cụ
+$\vect z_6=[0.60597206,\,0,\,-0.79548593]^T$ một đoạn $d_t+d_6=0.2835$ m:
+\[
+ \vect O_5=\vect p_d-0.2835\,\vect z_6\simeq[0.32310206,\,-0.05870000,\,0.52949769]^T\ \mathrm{m}.
+\]
+\noindent\textbf{Bước 2: tìm $u=q_6$.} Quét $f_{s_1,s_3}(u)$ của
+\eqref{eq:analytic-root} trên bốn nhánh, tìm được tám nghiệm. Nhánh gần \hlw{giá}\hlsp\hlw{trị}\hlsp\hlw{khởi}\hlsp\hlw{tạo} chung là $s_1=-1$, $s_3=-1$ với $u=q_6\simeq29.274991^\circ$. \hlw{Lý}\hlsp\hlw{do}\hlsp\hlw{giữ}\hlsp\hlw{nhánh}\hlsp\hlw{này}\hlsp\hlw{được}\hlsp\hlw{trình}\hlsp\hlw{bày}\hlsp\hlw{ở}\hlsp\hlw{mục~\ref{sec:ly-do-nhanh}.}
+
+\noindent\textbf{Bước 3: vai--khuỷu.} Thay $u$ vào \eqref{eq:analytic-y5}:
+\begin{align*}
+ \vect y_5&\simeq[0.69388870,\,0.48900175,\,0.52857901]^T,\\
+ \vect O_4&=\vect O_5-0.136\,\vect y_5\simeq[0.22873320,\,-0.12520424,\,0.45761095]^T\ \mathrm{m},\\
+ k&\simeq-0.12010301\ \mathrm{m^2},\qquad |k|<\rho=0.1625\ \mathrm{m^2}.
+\end{align*}
+Công thức \eqref{eq:analytic-arm} cho
+$q_1\simeq151.304535^\circ$, $q_2\simeq-1.867965^\circ$,
+$q_3\simeq123.404387^\circ$.
+
+\noindent\textbf{Bước 4: cổ tay.} Lập $\mathbf H=\R_3^T\R_d\R_z(-u)$ và áp
+dụng công thức khôi phục, được $q_4\simeq-139.651280^\circ$,
+$q_5\simeq-26.705323^\circ$. \hlw{Bảng~\ref{tab:ik-example}}\hlsp\hlw{so}\hlsp\hlw{sánh}\hlsp\hlw{kết}\hlsp\hlw{quả}\hlsp\hlw{này}\hlsp\hlw{với}\hlsp\hlw{nghiệm}\hlsp\hlw{KDL}\hlsp\hlw{tại}\hlsp\hlw{cùng}\hlsp\hlw{điểm,}\hlsp\hlw{trong}\hlsp\hlw{đó}\hlsp\hlw{KDL}\hlsp\hlw{được}\hlsp\hlw{giải}\hlsp\hlw{riêng}\hlsp\hlw{cho}\hlsp\hlw{điểm}\hlsp\hlw{\(A\)}\hlsp\hlw{từ}\hlsp\hlw{giá}\hlsp\hlw{trị}\hlsp\hlw{khởi}\hlsp\hlw{tạo}\hlsp\hlw{chung.}
+\begin{table}[H]
+\centering\small
+\caption[{Nghiệm IK tại điểm đầu đường hàn phôi T (độ)}]{Nghiệm IK tại điểm đầu đường hàn phôi T (độ)}\label{tab:ik-example}
+\begin{tabular}{@{}crrr@{}}\toprule
+Khớp & Bán giải tích & MoveIt~2/KDL & Hiệu ($10^{-9}$ độ)\\\midrule
+1 & 151.304535014 & 151.304535021 & $-6.7$\\
+2 & $-1.867965327$ & $-1.867965321$ & $-6.1$\\
+3 & 123.404387068 & 123.404387083 & $-15.6$\\
+4 & $-139.651280362$ & $-139.651280339$ & $-22.7$\\
+5 & $-26.705322606$ & $-26.705322588$ & $-18.8$\\
+6 & 29.274990721 & 29.274990703 & $17.9$\\\bottomrule
+\end{tabular}
+\end{table}
+Giá trị $u$ là kết quả của bước giải $f(u)=0$, không phải dữ liệu biết
+trước. Thay lại sáu góc vào FK \eqref{eq:analytic-fk} để kiểm tra đồng thời
+vị trí và hướng. \hlw{Giá}\hlsp\hlw{trị}\hlsp\hlw{khởi}\hlsp\hlw{tạo} đã gần nghiệm nên sai lệch hai bộ giải ở điểm này
+rất nhỏ; đánh giá trên toàn quỹ đạo được trình bày ở \hlw{mục~\ref{sec:doi-chieu-ik}.}
+
+\subsection[Lý do chọn nhánh nghiệm tại điểm đầu]{\hlw{Lý}\hlsp\hlw{do}\hlsp\hlw{chọn}\hlsp\hlw{nhánh}\hlsp\hlw{nghiệm}\hlsp\hlw{tại}\hlsp\hlw{điểm}\hlsp\hlw{đầu}}\label{sec:ly-do-nhanh}
+Nhánh $q_1\simeq151.30^\circ$ không được định trước theo một tiêu chí. Khi dựng bài toán, các giá trị khởi tạo được lấy ngẫu nhiên; một nghiệm đạt tư thế yêu cầu, nằm trong giới hạn khớp và không va chạm được giữ lại làm giá trị khởi tạo chung. Vì mỗi điểm sau xuất phát từ nghiệm của điểm trước, cả quỹ đạo đi theo nhánh này.
+
+Để xem lựa chọn đó có hợp lý không, Bảng~\ref{tab:tam-nghiem} so sánh tám nghiệm tại điểm đầu. Từ mỗi nghiệm, \hlw{bộ}\hlsp\hlw{bán}\hlsp\hlw{giải}\hlsp\hlw{tích}\hlsp\hlw{theo}\hlsp\hlw{dõi}\hlsp\hlw{nhánh}\hlsp\hlw{tương}\hlsp\hlw{ứng}\hlsp\hlw{về}\hlsp\hlw{hai}\hlsp\hlw{phía}\hlsp\hlw{của}\hlsp\hlw{\(A\),}\hlsp\hlw{qua}\hlsp\hlw{đủ}\hlsp\hlw{688}\hlsp\hlw{tư}\hlsp\hlw{thế}\hlsp\hlw{của}\hlsp\hlw{quỹ}\hlsp\hlw{đạo.} Tại từng tư thế, va chạm được kiểm tra giữa các khâu không kề nhau và giữa robot, mỏ hàn với phôi và bàn. Đại lượng $\sigma_{\min}$ là giá trị kỳ dị nhỏ nhất của Jacobi trên cả đường, chia tỉ lệ như ở mục~\ref{sec:kdl-phoi-t}; $\sigma_{\min}$ càng nhỏ thì robot càng gần suy biến.
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\caption[{Tám nghiệm IK tại điểm đầu và kết quả kiểm tra dọc đường hàn phôi T}]{\hlw{Tám}\hlsp\hlw{nghiệm}\hlsp\hlw{IK}\hlsp\hlw{tại}\hlsp\hlw{điểm}\hlsp\hlw{đầu}\hlsp\hlw{(độ)}\hlsp\hlw{và}\hlsp\hlw{kết}\hlsp\hlw{quả}\hlsp\hlw{kiểm}\hlsp\hlw{tra}\hlsp\hlw{dọc}\hlsp\hlw{đường}\hlsp\hlw{hàn}\hlsp\hlw{phôi}\hlsp\hlw{T}}\label{tab:tam-nghiem}
+\begin{tabular}{@{}ccc*{6}{r}cr@{}}\toprule
+Nghiệm & $s_1$ & $s_3$ & \multicolumn{1}{c}{$q_1$} & \multicolumn{1}{c}{$q_2$} & \multicolumn{1}{c}{$q_3$} & \multicolumn{1}{c}{$q_4$} & \multicolumn{1}{c}{$q_5$} & \multicolumn{1}{c}{$q_6$} & $\sigma_{\min}$ & Va chạm\\\midrule
+1 & $+1$ & $+1$ & $-17.18$ & $-16.61$ & $-157.41$ & $73.18$ & $-10.78$ & $3.29$ & 0.0309 & 0\\
+2 & $+1$ & $+1$ & $8.67$ & $-16.08$ & $-152.42$ & $141.71$ & $8.48$ & $-45.10$ & 0.0309 & 0\\
+\textbf{3} & $\mathbf{-1}$ & $\mathbf{-1}$ & $\mathbf{151.30}$ & $\mathbf{-1.87}$ & $\mathbf{123.40}$ & $\mathbf{-139.65}$ & $\mathbf{-26.71}$ & $\mathbf{29.27}$ & \textbf{0.0993} & \textbf{0}\\
+4 & $-1$ & $-1$ & $-167.11$ & $-0.69$ & $118.04$ & $-18.09$ & $25.79$ & $-63.29$ & 0.0993 & 0\\
+\midrule
+5 & $+1$ & $-1$ & $-32.06$ & $114.56$ & $104.37$ & $26.46$ & $-133.79$ & $82.52$ & \hlw{0.2309} & \hlw{688}\\
+6 & $+1$ & $-1$ & $13.57$ & $113.19$ & $108.72$ & $167.65$ & $138.35$ & $-88.42$ & \hlw{0.2309} & \hlw{688}\\
+7 & $-1$ & $+1$ & $149.33$ & $-126.34$ & $-129.26$ & $-147.22$ & $-145.18$ & $92.61$ & \hlw{0.1875} & \hlw{595}\\
+8 & $-1$ & $+1$ & $-166.92$ & $-126.11$ & $-135.05$ & $-16.62$ & $151.34$ & $-94.21$ & \hlw{0.1875} & \hlw{603}\\\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize Cột ``Va chạm'' là số tư thế có va chạm \hlw{trong}\hlsp\hlw{688}\hlsp\hlw{tư}\hlsp\hlw{thế.} Hàng in đậm là nghiệm được dùng.}
+\end{table}
+
+Bốn nghiệm 5--8 có khuỷu thấp: tâm khớp 3 chỉ cao 0.12--0.13 m, trong khi mặt bàn cao 0.296 m \hlw{(Bảng~\ref{tab:bo-tri}).} Cả bốn nhánh đều có đoạn mà khâu 3 chạm bàn nên bị loại. Hình~\ref{fig:nghiem-bi-loai} so sánh nghiệm được dùng với bốn nghiệm này. Ở điểm đầu, nghiệm 5, 6 và 8 đã va chạm, còn nghiệm 7 cách bàn 7.3 mm \hlw{và}\hlsp\hlw{bắt}\hlsp\hlw{đầu}\hlsp\hlw{chạm}\hlsp\hlw{bàn}\hlsp\hlw{từ}\hlsp\hlw{tư}\hlsp\hlw{thế}\hlsp\hlw{\(k=93\),}\hlsp\hlw{khi}\hlsp\hlw{TCP}\hlsp\hlw{cách}\hlsp\hlw{\(A\)}\hlsp\hlw{8.6}\hlsp\hlw{mm.}
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\node[anchor=south west,inner sep=0pt](anh){\includegraphics[width=.68\textwidth]{hinh/02-dong-hoc/2.4-so-sanh-ik/nghiem-bi-loai.png}};
+\begin{scope}[x={(anh.south east)},y={(anh.north west)}]
+\node[font=\small] at (.16,.505){(a)};
+\node[font=\small] at (.50,.505){(b)};
+\node[font=\small] at (.83,.505){(c)};
+\node[font=\small] at (.16,-.03){(d)};
+\node[font=\small] at (.50,-.03){(e)};
+\node[font=\small] at (.83,-.03){(f)};
+\end{scope}
+\end{tikzpicture}
+\caption[{Nghiệm được dùng và bốn nghiệm bị loại do va chạm, dựng bằng MuJoCo}]{\hlw{Nghiệm}\hlsp\hlw{được}\hlsp\hlw{dùng}\hlsp\hlw{và}\hlsp\hlw{bốn}\hlsp\hlw{nghiệm}\hlsp\hlw{bị}\hlsp\hlw{loại}\hlsp\hlw{do}\hlsp\hlw{va}\hlsp\hlw{chạm,}\hlsp\hlw{dựng}\hlsp\hlw{bằng}\hlsp\hlw{MuJoCo.}\hlsp\hlw{Tại}\hlsp\hlw{điểm}\hlsp\hlw{đầu:}\hlsp\hlw{(a)}\hlsp\hlw{nghiệm}\hlsp\hlw{3}\hlsp\hlw{được}\hlsp\hlw{dùng;}\hlsp\hlw{(b)}\hlsp\hlw{nghiệm}\hlsp\hlw{5;}\hlsp\hlw{(c)}\hlsp\hlw{nghiệm}\hlsp\hlw{6;}\hlsp\hlw{(d)}\hlsp\hlw{nghiệm}\hlsp\hlw{8;}\hlsp\hlw{(e)}\hlsp\hlw{nghiệm}\hlsp\hlw{7.}\hlsp\hlw{Tại}\hlsp\hlw{tư}\hlsp\hlw{thế}\hlsp\hlw{\(k=93\):}\hlsp\hlw{(f)}\hlsp\hlw{nghiệm}\hlsp\hlw{7.}\hlsp\hlw{Khâu}\hlsp\hlw{màu}\hlsp\hlw{đỏ}\hlsp\hlw{là}\hlsp\hlw{khâu}\hlsp\hlw{va}\hlsp\hlw{chạm}\hlsp\hlw{với}\hlsp\hlw{bàn}\hlsp\hlw{hoặc}\hlsp\hlw{phôi;}\hlsp\hlw{bàn}\hlsp\hlw{được}\hlsp\hlw{vẽ}\hlsp\hlw{trong}\hlsp\hlw{suốt}\hlsp\hlw{một}\hlsp\hlw{phần.}}\label{fig:nghiem-bi-loai}
+\end{figure}
+
+Bốn nghiệm 1--4 có khuỷu cao và không va chạm. Hai nghiệm hướng ra trước (1 và 2) có $|q_5|$ chỉ \hlw{từ}\hlsp\hlw{$7.2^\circ$}\hlsp\hlw{đến}\hlsp\hlw{$11.2^\circ$} dọc đường hàn, nên trục khớp 4 và trục khớp 6 gần song song. Hai nghiệm vai quay ra sau (3 và 4) có $|q_5|$ \hlw{từ}\hlsp\hlw{$25.1^\circ$}\hlsp\hlw{đến}\hlsp\hlw{$26.9^\circ$}, và $\sigma_{\min}$ lớn gấp khoảng 3.2 lần. Nhánh hướng ra trước vẫn đi hết được đường hàn, nhưng gần suy biến hơn. Nghiệm 3 và 4 tương đương nhau theo cả hai tiêu chí; đồ án giữ nghiệm 3 vì đây là nghiệm ứng với giá trị khởi tạo đã dùng.
+
+Hình~\ref{fig:tu-the-diem-dau} cho thấy vì sao robot vẫn tới được phôi ở phía trước khi $q_1\simeq151.30^\circ$. Góc $q_1$ chỉ xác định hướng của vai. Ở nghiệm này $q_2\simeq-1.87^\circ$ nên khâu 2 gần thẳng đứng, còn $q_3\simeq123.40^\circ$ làm khâu 3 gập qua phía trên đế về phía phôi. Hai tư thế trong hình có cùng vị trí và hướng mỏ hàn.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\node[anchor=south west,inner sep=0pt](anh){\includegraphics[width=.72\textwidth]{hinh/02-dong-hoc/2.4-so-sanh-ik/tu-the-diem-dau.png}};
+\begin{scope}[x={(anh.south east)},y={(anh.north west)}]
+\node[font=\small] at (.285,.02){$x_0$};
+\node[font=\small] at (.80,.02){$x_0$};
+\node[font=\small] at (.22,-.07){(a)};
+\node[font=\small] at (.74,-.07){(b)};
+\end{scope}
+\end{tikzpicture}
+\caption[{Tư thế robot tại điểm đầu đường hàn phôi T}]{\hlw{Tư}\hlsp\hlw{thế}\hlsp\hlw{robot}\hlsp\hlw{tại}\hlsp\hlw{điểm}\hlsp\hlw{đầu}\hlsp\hlw{đường}\hlsp\hlw{hàn}\hlsp\hlw{phôi}\hlsp\hlw{T,}\hlsp\hlw{dựng}\hlsp\hlw{bằng}\hlsp\hlw{MuJoCo:}\hlsp\hlw{(a)}\hlsp\hlw{nghiệm}\hlsp\hlw{3}\hlsp\hlw{được}\hlsp\hlw{dùng,}\hlsp\hlw{$q_1\simeq151.30^\circ$;}\hlsp\hlw{(b)}\hlsp\hlw{nghiệm}\hlsp\hlw{1}\hlsp\hlw{hướng}\hlsp\hlw{ra}\hlsp\hlw{trước,}\hlsp\hlw{$q_1\simeq-17.18^\circ$.}\hlsp\hlw{Đoạn}\hlsp\hlw{màu}\hlsp\hlw{đỏ}\hlsp\hlw{chỉ}\hlsp\hlw{hướng}\hlsp\hlw{trục}\hlsp\hlw{$x_0$}\hlsp\hlw{của}\hlsp\hlw{hệ}\hlsp\hlw{đế.}}\label{fig:tu-the-diem-dau}
+\end{figure}
+
+Phép kiểm tra va chạm trong Bảng~\ref{tab:tam-nghiem} \hlw{chỉ}\hlsp\hlw{thực}\hlsp\hlw{hiện}\hlsp\hlw{tại}\hlsp\hlw{688}\hlsp\hlw{tư}\hlsp\hlw{thế.} Riêng nhánh được dùng đã được kiểm tra thêm ở các điểm nội suy (mục~\ref{sec:kdl-phoi-t}).
+
+\subsection{Nghiệm KDL trên quỹ đạo hàn phôi T}\label{sec:kdl-phoi-t}
+
+\hlw{Trên}\hlsp\hlw{688}\hlsp\hlw{tư}\hlsp\hlw{thế}\hlsp\hlw{của}\hlsp\hlw{quỹ}\hlsp\hlw{đạo}\hlsp\hlw{nêu}\hlsp\hlw{ở}\hlsp\hlw{mục~\ref{sec:bo-tri},} \hlw{bước}\hlsp\hlw{nhảy}\hlsp\hlw{góc}\hlsp\hlw{lớn}\hlsp\hlw{nhất}\hlsp\hlw{là}\hlsp\hlw{\(0.0690^\circ\).} \hlw{Giá}\hlsp\hlw{trị}\hlsp\hlw{kỳ}\hlsp\hlw{dị}\hlsp\hlw{nhỏ}\hlsp\hlw{nhất}\hlsp\hlw{của}\hlsp\hlw{Jacobi,}\hlsp\hlw{với}\hlsp\hlw{ba}\hlsp\hlw{hàng}\hlsp\hlw{tịnh}\hlsp\hlw{tiến}\hlsp\hlw{chia}\hlsp\hlw{cho}\hlsp\hlw{tầm}\hlsp\hlw{với}\hlsp\hlw{\(0.919\)}\hlsp\hlw{m,}\hlsp\hlw{là} \(0.0993\), tức quỹ đạo không đi qua điểm suy biến. Jacobi hình học do MoveIt tính khớp với Jacobi sai phân hữu hạn \hlw{tới}\hlsp\hlw{\(1.90\times10^{-10}\).}\hlsp\hlw{Kiểm}\hlsp\hlw{tra}\hlsp\hlw{thêm}\hlsp\hlw{4\,122}\hlsp\hlw{mẫu} nội suy giữa các điểm không phát hiện va chạm hay vượt giới hạn.
+
+\subsection{Đối chiếu bán giải tích với KDL}\label{sec:doi-chieu-ik}
+
+\hlw{Phép}\hlsp\hlw{đối}\hlsp\hlw{chiếu}\hlsp\hlw{dùng}\hlsp\hlw{688}\hlsp\hlw{tư}\hlsp\hlw{thế}\hlsp\hlw{TCP}\hlsp\hlw{của}\hlsp\hlw{đường}\hlsp\hlw{hàn}\hlsp\hlw{phôi}\hlsp\hlw{T.}\hlsp\hlw{Hai}\hlsp\hlw{bộ}\hlsp\hlw{giải} dùng chung \hlw{giá}\hlsp\hlw{trị}\hlsp\hlw{khởi}\hlsp\hlw{tạo}\hlsp\hlw{ở}\hlsp\hlw{điểm}\hlsp\hlw{đầu}, sau đó
+mỗi bộ theo nghiệm trước của chính nó \hlw{như}\hlsp\hlw{ở}\hlsp\hlw{mục~\ref{sec:chon-nhanh}.} Sai số tư thế của
+\emph{cả hai} bộ được \hlw{kiểm}\hlsp\hlw{tra}\hlsp\hlw{bằng}\hlsp\hlw{FK}\hlsp\hlw{của}\hlsp\hlw{MuJoCo}\hlsp\hlw{tại}\hlsp\hlw{TCP,}\hlsp\hlw{đồng}\hlsp\hlw{thời} đối chiếu chéo với FK tự lập (sai khác vị trí
+\hlw{lớn}\hlsp\hlw{nhất}\hlsp\hlw{$4.6\times10^{-16}$}\hlsp\hlw{m).} Với mẫu \hlw{$k=0,\ldots,N-1$,}\hlsp\hlw{$N=688$:}
+\begin{align}
+ e_p(k)&=\|\vect p(\q_k)-\vect p_{d,k}\|_2,\qquad
+ e_R(k)=\|\operatorname{Log}(\R(\q_k)^T\R_{d,k})^\vee\|_2,\\
+ \Delta q_i(k)&=q_i^{\rm semi}(k)-q_i^{\rm KDL}(k),\\
+ E_{\max}&=\max_{k,i}|e_i(k)|,\qquad
+ E_{\rm RMS}=\sqrt{\frac{1}{6N}\sum_{k=0}^{N-1}\sum_{i=1}^6 e_i(k)^2}.
+\end{align}
+Phép Log trả về vectơ quay tương đương; $e_R$ tính bằng radian rồi đổi sang
+độ khi trình bày, tránh trừ trực tiếp các góc Euler. Công thức RMSE gộp sáu
+khớp áp dụng cho $\Delta q$; với $e_p,e_R$ là số vô hướng ở mỗi mẫu, dùng
+$E_{\rm RMS}=\sqrt{N^{-1}\sum_k e(k)^2}$.
+\input{chuong/dong-hoc-giai-tich-ket-qua}
+
+\hlw{Sai}\hlsp\hlw{số}\hlsp\hlw{FK}\hlsp\hlw{rất}\hlsp\hlw{nhỏ}\hlsp\hlw{của}\hlsp\hlw{bộ}\hlsp\hlw{bán}\hlsp\hlw{giải}\hlsp\hlw{tích}\hlsp\hlw{là}\hlsp\hlw{sai}\hlsp\hlw{số}\hlsp\hlw{làm}\hlsp\hlw{tròn}\hlsp\hlw{khi}\hlsp\hlw{tính}\hlsp\hlw{trên}\hlsp\hlw{mô}\hlsp\hlw{hình.} \hlw{Sai}\hlsp\hlw{số}\hlsp\hlw{dư}\hlsp\hlw{của}\hlsp\hlw{KDL}\hlsp\hlw{lớn}\hlsp\hlw{hơn}\hlsp\hlw{vì}\hlsp\hlw{bộ}\hlsp\hlw{giải}\hlsp\hlw{dừng}\hlsp\hlw{khi}\hlsp\hlw{đạt}\hlsp\hlw{dung}\hlsp\hlw{sai,}\hlsp\hlw{và}\hlsp\hlw{phần}\hlsp\hlw{lớn}\hlsp\hlw{sai}\hlsp\hlw{số}\hlsp\hlw{vị}\hlsp\hlw{trí}\hlsp\hlw{dồn}\hlsp\hlw{ở}\hlsp\hlw{hai}\hlsp\hlw{đầu}\hlsp\hlw{quỹ}\hlsp\hlw{đạo}\hlsp\hlw{(Hình~\ref{fig:ik-pose-errors},}\hlsp\hlw{\ref{fig:ik-joint-diff}).}\hlsp\hlw{Ở}\hlsp\hlw{đó}\hlsp\hlw{TCP}\hlsp\hlw{vừa}\hlsp\hlw{rời}\hlsp\hlw{hoặc}\hlsp\hlw{sắp}\hlsp\hlw{về}\hlsp\hlw{trạng}\hlsp\hlw{thái}\hlsp\hlw{đứng}\hlsp\hlw{yên}\hlsp\hlw{nên}\hlsp\hlw{bước}\hlsp\hlw{dịch}\hlsp\hlw{giữa}\hlsp\hlw{hai}\hlsp\hlw{mẫu}\hlsp\hlw{nhỏ}\hlsp\hlw{hơn}\hlsp\hlw{dung}\hlsp\hlw{sai}\hlsp\hlw{\(10^{-5}\)}\hlsp\hlw{m.}\hlsp\hlw{Giá}\hlsp\hlw{trị}\hlsp\hlw{khởi}\hlsp\hlw{tạo,}\hlsp\hlw{tức}\hlsp\hlw{nghiệm}\hlsp\hlw{của}\hlsp\hlw{mẫu}\hlsp\hlw{trước,}\hlsp\hlw{khi}\hlsp\hlw{ấy}\hlsp\hlw{đã}\hlsp\hlw{thỏa}\hlsp\hlw{điều}\hlsp\hlw{kiện}\hlsp\hlw{dừng}\hlsp\hlw{nên}\hlsp\hlw{KDL}\hlsp\hlw{nhận}\hlsp\hlw{ngay}\hlsp\hlw{mà}\hlsp\hlw{không}\hlsp\hlw{lặp.}\hlsp\hlw{Góc}\hlsp\hlw{khớp}\hlsp\hlw{đứng}\hlsp\hlw{yên}\hlsp\hlw{qua}\hlsp\hlw{một}\hlsp\hlw{số}\hlsp\hlw{mẫu,}\hlsp\hlw{sai}\hlsp\hlw{số}\hlsp\hlw{vị}\hlsp\hlw{trí}\hlsp\hlw{tăng}\hlsp\hlw{dần,}\hlsp\hlw{đến}\hlsp\hlw{khi}\hlsp\hlw{vượt}\hlsp\hlw{dung}\hlsp\hlw{sai}\hlsp\hlw{thì}\hlsp\hlw{KDL}\hlsp\hlw{lặp}\hlsp\hlw{và}\hlsp\hlw{góc}\hlsp\hlw{khớp}\hlsp\hlw{nhảy}\hlsp\hlw{một}\hlsp\hlw{bước.}
+\hlw{Trong}\hlsp\hlw{687}\hlsp\hlw{bước}\hlsp\hlw{của}\hlsp\hlw{quỹ}\hlsp\hlw{đạo}\hlsp\hlw{có}\hlsp\hlw{16}\hlsp\hlw{bước}\hlsp\hlw{KDL}\hlsp\hlw{giữ}\hlsp\hlw{nguyên}\hlsp\hlw{góc}\hlsp\hlw{khớp,}\hlsp\hlw{cả}\hlsp\hlw{16}\hlsp\hlw{bước}\hlsp\hlw{đều}\hlsp\hlw{nằm}\hlsp\hlw{trong}\hlsp\hlw{0.4}\hlsp\hlw{s}\hlsp\hlw{đầu}\hlsp\hlw{và}\hlsp\hlw{0.4}\hlsp\hlw{s}\hlsp\hlw{cuối,}\hlsp\hlw{với}\hlsp\hlw{độ}\hlsp\hlw{dịch}\hlsp\hlw{của}\hlsp\hlw{TCP}\hlsp\hlw{không}\hlsp\hlw{quá}\hlsp\hlw{\(7.5\times10^{-6}\)}\hlsp\hlw{m.}\hlsp\hlw{Trên}\hlsp\hlw{đoạn}\hlsp\hlw{hàn,}\hlsp\hlw{mỗi}\hlsp\hlw{bước}\hlsp\hlw{dài}\hlsp\hlw{0.2}\hlsp\hlw{mm}\hlsp\hlw{nên}\hlsp\hlw{KDL}\hlsp\hlw{luôn}\hlsp\hlw{phải}\hlsp\hlw{lặp}\hlsp\hlw{và}\hlsp\hlw{sai}\hlsp\hlw{số}\hlsp\hlw{vị}\hlsp\hlw{trí}\hlsp\hlw{nhỏ}\hlsp\hlw{hơn}\hlsp\hlw{\(10^{-4}\)}\hlsp\hlw{mm.}\hlsp\hlw{Như}\hlsp\hlw{vậy}\hlsp\hlw{các}\hlsp\hlw{răng}\hlsp\hlw{cưa}\hlsp\hlw{ở}\hlsp\hlw{hai}\hlsp\hlw{đầu}\hlsp\hlw{là}\hlsp\hlw{hệ}\hlsp\hlw{quả}\hlsp\hlw{của}\hlsp\hlw{điều}\hlsp\hlw{kiện}\hlsp\hlw{dừng,}\hlsp\hlw{không}\hlsp\hlw{phải}\hlsp\hlw{chuyển}\hlsp\hlw{động}\hlsp\hlw{của}\hlsp\hlw{robot.}\hlsp\hlw{Khi}\hlsp\hlw{lấy}\hlsp\hlw{đạo}\hlsp\hlw{hàm}\hlsp\hlw{số}\hlsp\hlw{hai}\hlsp\hlw{lần,}\hlsp\hlw{chúng}\hlsp\hlw{bị}\hlsp\hlw{khuếch}\hlsp\hlw{đại}\hlsp\hlw{thành}\hlsp\hlw{dao}\hlsp\hlw{động}\hlsp\hlw{mômen;}\hlsp\hlw{ảnh}\hlsp\hlw{hưởng}\hlsp\hlw{này}\hlsp\hlw{và}\hlsp\hlw{cách}\hlsp\hlw{khắc}\hlsp\hlw{phục}\hlsp\hlw{được}\hlsp\hlw{trình}\hlsp\hlw{bày}\hlsp\hlw{ở}\hlsp\hlw{mục~\ref{sec:traj-torque}.}
+ Hai chuỗi nghiệm đi cùng nhánh nên sai
+lệch góc nhỏ; nếu khác nhánh, góc có thể khác nhiều dù cả hai tư thế TCP đều
+đúng, khi đó phải đánh giá bằng $e_p,e_R$.
+
+\subsection{Đối chiếu Jacobi giải tích với Jacobi số}\label{sec:ja-so}
+\hlw{Mục}\hlsp \hlw{này}\hlsp \hlw{kiểm}\hlsp \hlw{tra}\hlsp \hlw{công}\hlsp \hlw{thức}\hlsp \hlw{Jacobi}\hlsp \hlw{giải}\hlsp \hlw{tích}\hlsp \hlw{$J_a=\operatorname{diag}(I_3,B^{-1})\,J_E$}\hlsp \hlw{ở}\hlsp \hlw{mục}\hlsp \hlw{2.3.1.}\hlsp \hlw{Hai}\hlsp \hlw{Jacobi}\hlsp \hlw{được}\hlsp \hlw{so}\hlsp \hlw{sánh}\hlsp \hlw{là:}\hlsp \hlw{(i)}\hlsp \hlw{$J_a$}\hlsp \hlw{tính}\hlsp \hlw{từ}\hlsp \hlw{Jacobi}\hlsp \hlw{hình}\hlsp \hlw{học}\hlsp \hlw{$J_E$}\hlsp \hlw{dựng}\hlsp \hlw{theo}\hlsp \hlw{trục}\hlsp \hlw{và}\hlsp \hlw{gốc}\hlsp \hlw{khớp}\hlsp \hlw{của}\hlsp \hlw{URDF;}\hlsp \hlw{(ii)}\hlsp \hlw{Jacobi}\hlsp \hlw{số,}\hlsp \hlw{là}\hlsp \hlw{sai}\hlsp \hlw{phân}\hlsp \hlw{trung}\hlsp \hlw{tâm}\hlsp \hlw{của}\hlsp \hlw{vectơ}\hlsp \hlw{$(\mathbf p,\vec\phi)$}\hlsp \hlw{theo}\hlsp \hlw{$\mathbf q$}\hlsp \hlw{với}\hlsp \hlw{bước}\hlsp \hlw{$h=10^{-6}$}\hlsp \hlw{rad.}\hlsp \hlw{Vectơ}\hlsp \hlw{$\vec\phi=(\psi,\theta,\phi)$}\hlsp \hlw{là}\hlsp \hlw{góc}\hlsp \hlw{Euler}\hlsp \hlw{$R_zR_xR_z$}\hlsp \hlw{trích}\hlsp \hlw{từ}\hlsp \hlw{ma}\hlsp \hlw{trận}\hlsp \hlw{quay}\hlsp \hlw{của}\hlsp \hlw{TCP;}\hlsp \hlw{hiệu}\hlsp \hlw{hai}\hlsp \hlw{góc}\hlsp \hlw{được}\hlsp \hlw{đưa}\hlsp \hlw{về}\hlsp \hlw{khoảng}\hlsp \hlw{$(-\pi,\pi]$}\hlsp \hlw{trước}\hlsp \hlw{khi}\hlsp \hlw{chia}\hlsp \hlw{cho}\hlsp \hlw{$2h$.}\hlsp \hlw{Phép}\hlsp \hlw{đối}\hlsp \hlw{chiếu}\hlsp \hlw{giữa}\hlsp \hlw{$J_E$}\hlsp \hlw{với}\hlsp \hlw{Jacobi}\hlsp \hlw{của}\hlsp \hlw{MoveIt}\hlsp \hlw{2}\hlsp \hlw{và}\hlsp \hlw{với}\hlsp \hlw{sai}\hlsp \hlw{phân}\hlsp \hlw{hữu}\hlsp \hlw{hạn}\hlsp \hlw{đã}\hlsp \hlw{trình}\hlsp \hlw{bày}\hlsp \hlw{ở}\hlsp \hlw{mục}\hlsp \hlw{\ref{sec:kdl-phoi-t}.}
+
+\noindent\textbf{\hlw{Kết}\hlsp \hlw{quả}\hlsp \hlw{trên}\hlsp \hlw{quỹ}\hlsp \hlw{đạo}\hlsp \hlw{hàn.}}
+\hlw{Với}\hlsp\hlw{688}\hlsp\hlw{tư}\hlsp\hlw{thế}\hlsp\hlw{của}\hlsp\hlw{quỹ}\hlsp\hlw{đạo}\hlsp\hlw{phôi}\hlsp\hlw{T,} góc\hlsp \hlw{nghiêng}\hlsp \hlw{của}\hlsp \hlw{trục}\hlsp \hlw{dụng}\hlsp \hlw{cụ}\hlsp \hlw{không}\hlsp \hlw{đổi:}\hlsp \hlw{$\theta\simeq142.70^\circ$,}\hlsp \hlw{$\sin\theta\simeq0.606$.}\hlsp \hlw{Do}\hlsp \hlw{đó}\hlsp \hlw{$B$}\hlsp \hlw{luôn}\hlsp \hlw{khả}\hlsp \hlw{nghịch,}\hlsp \hlw{với}\hlsp \hlw{số}\hlsp \hlw{điều}\hlsp \hlw{kiện}\hlsp \hlw{lớn}\hlsp \hlw{nhất}\hlsp \hlw{bằng}\hlsp \hlw{$2.96$.}\hlsp \hlw{Không}\hlsp \hlw{tư}\hlsp \hlw{thế}\hlsp \hlw{nào}\hlsp \hlw{bị}\hlsp \hlw{loại.}\hlsp \hlw{Sai}\hlsp \hlw{khác}\hlsp \hlw{lớn}\hlsp \hlw{nhất}\hlsp \hlw{giữa}\hlsp \hlw{$J_a$}\hlsp \hlw{và}\hlsp \hlw{Jacobi}\hlsp \hlw{số}\hlsp \hlw{là}\hlsp\hlw{$2.6\times10^{-10}$}\hlsp\hlw{ở}\hlsp\hlw{ba}\hlsp\hlw{hàng}\hlsp\hlw{vị}\hlsp\hlw{trí}\hlsp\hlw{và}\hlsp\hlw{$4.7\times10^{-10}$}\hlsp\hlw{ở}\hlsp\hlw{ba}\hlsp\hlw{hàng}\hlsp\hlw{hướng;}\hlsp\hlw{căn}\hlsp\hlw{quân}\hlsp\hlw{phương}\hlsp\hlw{toàn}\hlsp\hlw{ma}\hlsp\hlw{trận}\hlsp\hlw{là}\hlsp\hlw{$8.2\times10^{-11}$,}\hlsp\hlw{trong}\hlsp\hlw{khi}\hlsp\hlw{phần}\hlsp\hlw{tử}\hlsp\hlw{lớn}\hlsp\hlw{nhất}\hlsp\hlw{của}\hlsp\hlw{$J_a$}\hlsp\hlw{là}\hlsp\hlw{$1.45$.}\hlsp \hlw{Cỡ}\hlsp \hlw{sai}\hlsp \hlw{khác}\hlsp \hlw{này}\hlsp \hlw{phù}\hlsp \hlw{hợp}\hlsp \hlw{sai}\hlsp \hlw{số}\hlsp \hlw{làm}\hlsp \hlw{tròn}\hlsp \hlw{của}\hlsp \hlw{sai}\hlsp \hlw{phân}\hlsp \hlw{($\approx\varepsilon_{\mathrm{máy}}/h\approx10^{-10}$),}\hlsp \hlw{nên}\hlsp \hlw{công}\hlsp \hlw{thức}\hlsp \hlw{$J_a=\operatorname{diag}(I_3,B^{-1})J_E$}\hlsp \hlw{được}\hlsp \hlw{xác}\hlsp \hlw{nhận.}
+
+\noindent\textbf{\hlw{Tư}\hlsp \hlw{thế}\hlsp \hlw{gần}\hlsp \hlw{$\sin\theta=0$.}}
+\hlw{Với}\hlsp \hlw{quy}\hlsp \hlw{ước}\hlsp \hlw{$R_zR_xR_z$,}\hlsp \hlw{$\det B=-\sin\theta$}\hlsp \hlw{và}\hlsp \hlw{$\kappa(B)\approx(1+|\cos\theta|)/\sin\theta$,}\hlsp \hlw{nên}\hlsp \hlw{$J_a$}\hlsp \hlw{suy}\hlsp \hlw{biến}\hlsp \hlw{khi}\hlsp \hlw{trục}\hlsp \hlw{dụng}\hlsp \hlw{cụ}\hlsp \hlw{thẳng}\hlsp \hlw{đứng}\hlsp \hlw{($\theta=0$}\hlsp \hlw{hoặc}\hlsp \hlw{$\pi$}\hlsp \hlw{),}\hlsp \hlw{tức}\hlsp \hlw{tư}\hlsp \hlw{thế}\hlsp \hlw{mỏ}\hlsp \hlw{hàn}\hlsp \hlw{hướng}\hlsp \hlw{thẳng}\hlsp \hlw{xuống.}\hlsp \hlw{Quỹ}\hlsp\hlw{đạo}\hlsp\hlw{phôi}\hlsp\hlw{T}\hlsp\hlw{cách}\hlsp\hlw{xa}\hlsp\hlw{vùng}\hlsp\hlw{này.}\hlsp\hlw{Riêng}\hlsp\hlw{đường}\hlsp\hlw{hàn}\hlsp\hlw{chữ}\hlsp\hlw{V}\hlsp\hlw{(mục~\ref{sec:duong-v})}\hlsp\hlw{có}\hlsp\hlw{trục}\hlsp\hlw{mỏ}\hlsp\hlw{thẳng}\hlsp\hlw{đứng,}\hlsp\hlw{$\sin\theta=0$,}\hlsp\hlw{nên}\hlsp\hlw{đồ}\hlsp\hlw{án}\hlsp\hlw{dùng}\hlsp\hlw{Jacobi}\hlsp\hlw{hình}\hlsp\hlw{học}\hlsp\hlw{$J_E$}\hlsp\hlw{cho}\hlsp\hlw{đường}\hlsp\hlw{này.}\hlsp\hlw{Để}\hlsp\hlw{đánh}\hlsp\hlw{giá}\hlsp\hlw{giới}\hlsp\hlw{hạn}\hlsp\hlw{sử}\hlsp\hlw{dụng}\hlsp\hlw{của}\hlsp\hlw{$J_a$,}\hlsp\hlw{lấy}\hlsp\hlw{cấu}\hlsp \hlw{hình}\hlsp \hlw{thử}\hlsp \hlw{$\mathbf q=[0.3,\,0.2,\,0.1,\,0,\,q_5,\,0.5]^{\mathsf T}$}\hlsp \hlw{rad}\hlsp \hlw{và}\hlsp \hlw{chỉ}\hlsp \hlw{đổi}\hlsp \hlw{$q_5$}\hlsp \hlw{để}\hlsp \hlw{$\sin\theta$}\hlsp \hlw{nhận}\hlsp \hlw{các}\hlsp \hlw{giá}\hlsp \hlw{trị}\hlsp \hlw{trong}\hlsp \hlw{Bảng~\ref{tab:ja-suy-bien}.}
+\begin{table}[H]
+\centering\small
+\caption[{Sai khác giữa $J_a$ và Jacobi số khi $\sin\theta$ giảm}]{\hlw{Sai}\hlsp\hlw{khác}\hlsp\hlw{giữa}\hlsp\hlw{$J_a$}\hlsp\hlw{và}\hlsp\hlw{Jacobi}\hlsp\hlw{số}\hlsp\hlw{khi}\hlsp\hlw{$\sin\theta$}\hlsp\hlw{giảm}}\label{tab:ja-suy-bien}
+\begin{tabular}{@{}cccc@{}}\toprule
+\suam{\sin\theta} & \suam{\max|J_a|} & \suam{\kappa(B)} & \suam{\max|J_a-J_{\text{số}}|}\\\midrule
+\suam{10^{-1}} & \suam{1.02} & \suam{19.9} & \suam{1.4\times10^{-10}}\\
+\suam{10^{-2}} & \suam{9.98} & \suam{200} & \suam{6.7\times10^{-10}}\\
+\suam{10^{-3}} & \suam{99.8} & \suam{2\,000} & \suam{3.3\times10^{-7}}\\
+\suam{10^{-4}} & \suam{998} & \suam{20\,000} & \suam{3.3\times10^{-4}}\\\bottomrule
+\end{tabular}
+\end{table}
+\hlw{Phần}\hlsp \hlw{tử}\hlsp \hlw{của}\hlsp \hlw{$J_a$}\hlsp \hlw{tăng}\hlsp \hlw{tỉ}\hlsp \hlw{lệ}\hlsp \hlw{với}\hlsp \hlw{$1/\sin\theta$}\hlsp \hlw{và}\hlsp \hlw{sai}\hlsp \hlw{số}\hlsp \hlw{của}\hlsp \hlw{sai}\hlsp \hlw{phân}\hlsp \hlw{tăng}\hlsp \hlw{theo.}\hlsp \hlw{Vì}\hlsp \hlw{vậy}\hlsp \hlw{đồ}\hlsp \hlw{án}\hlsp \hlw{chỉ}\hlsp \hlw{dùng}\hlsp \hlw{$J_a$}\hlsp \hlw{khi}\hlsp \hlw{$\sin\theta\ge10^{-3}$;}\hlsp \hlw{dưới}\hlsp \hlw{ngưỡng}\hlsp \hlw{này}\hlsp \hlw{tư}\hlsp \hlw{thế}\hlsp \hlw{được}\hlsp \hlw{đánh}\hlsp \hlw{dấu}\hlsp \hlw{và}\hlsp \hlw{dùng}\hlsp \hlw{Jacobi}\hlsp \hlw{hình}\hlsp \hlw{học}\hlsp \hlw{$J_E$,}\hlsp \hlw{vốn}\hlsp \hlw{không}\hlsp \hlw{phụ}\hlsp \hlw{thuộc}\hlsp \hlw{cách}\hlsp \hlw{tham}\hlsp \hlw{số}\hlsp \hlw{hóa}\hlsp \hlw{hướng.}\hlsp \hlw{Với}\hlsp\hlw{688}\hlsp\hlw{tư}\hlsp\hlw{thế}\hlsp\hlw{phôi}\hlsp\hlw{T,} số\hlsp \hlw{tư}\hlsp \hlw{thế}\hlsp \hlw{bị}\hlsp \hlw{đánh}\hlsp \hlw{dấu}\hlsp \hlw{bằng}\hlsp \hlw{$0$.}
+
+
+\subsection{Liên hệ giữa động học, quỹ đạo và mômen khớp}
+
+Một nghiệm IK chỉ xác định cấu hình. Để chuyển tới bài toán động lực học,
+cần có quỹ đạo đủ trơn và quy luật thời gian. Nếu biểu diễn đường khớp bằng
+$\q(s)$ và tiến độ bằng $s(t)$ thì
+\begin{equation}
+ \dot\q=\frac{d\q}{ds}\dot s,\qquad
+ \ddot\q=\frac{d^2\q}{ds^2}\dot s^2+\frac{d\q}{ds}\ddot s.
+\end{equation}
+\hlw{Quỹ}\hlsp\hlw{đạo}\hlsp\hlw{của}\hlsp\hlw{đồ}\hlsp\hlw{án}\hlsp\hlw{được}\hlsp\hlw{đặt}\hlsp\hlw{trong}\hlsp\hlw{không}\hlsp\hlw{gian}\hlsp\hlw{làm}\hlsp\hlw{việc,}\hlsp\hlw{với}\hlsp\hlw{vận}\hlsp\hlw{tốc}\hlsp\hlw{$\dot{\mathbf x}=[\dot{\mathbf p}_d^T,\,\vect\omega_d^T]^T$}\hlsp\hlw{và}\hlsp\hlw{gia}\hlsp\hlw{tốc}\hlsp\hlw{$\ddot{\mathbf x}$}\hlsp\hlw{của}\hlsp\hlw{TCP}\hlsp\hlw{biết}\hlsp\hlw{trước}\hlsp\hlw{từ}\hlsp\hlw{luật}\hlsp\hlw{tiến}\hlsp\hlw{trình.}\hlsp\hlw{Vì}\hlsp\hlw{vậy}\hlsp\hlw{vận}\hlsp\hlw{tốc}\hlsp\hlw{và}\hlsp\hlw{gia}\hlsp\hlw{tốc}\hlsp\hlw{khớp}\hlsp\hlw{được}\hlsp\hlw{tính}\hlsp\hlw{trực}\hlsp\hlw{tiếp}\hlsp\hlw{từ}\hlsp\hlw{Jacobi}\hlsp\hlw{hình}\hlsp\hlw{học}\hlsp\hlw{$J$}\hlsp\hlw{của}\hlsp\hlw{TCP,}\hlsp\hlw{không}\hlsp\hlw{cần}\hlsp\hlw{lấy}\hlsp\hlw{đạo}\hlsp\hlw{hàm}\hlsp\hlw{số}\hlsp\hlw{của}\hlsp\hlw{chuỗi}\hlsp\hlw{góc}\hlsp\hlw{khớp~\cite{me3209,siciliano}:}
+\begin{equation}\label{eq:qdd-giai-tich}
+ \suam{\dot\q=J^{-1}(\q)\,\dot{\mathbf x},\qquad
+ \ddot\q=J^{-1}(\q)\bigl(\ddot{\mathbf x}-\dot J(\q,\dot\q)\,\dot\q\bigr),\qquad
+ \dot J=\sum_{k=1}^{6}\frac{\partial J}{\partial q_k}\dot q_k .}
+\end{equation}
+\hlw{Hướng}\hlsp\hlw{mỏ}\hlsp\hlw{không}\hlsp\hlw{đổi}\hlsp\hlw{nên}\hlsp\hlw{$\vect\omega_d=\dot{\vect\omega}_d=\mathbf 0$.}\hlsp\hlw{Góc}\hlsp\hlw{khớp}\hlsp\hlw{$\q$}\hlsp\hlw{lấy}\hlsp\hlw{từ}\hlsp\hlw{nghiệm}\hlsp\hlw{bán}\hlsp\hlw{giải}\hlsp\hlw{tích,}\hlsp\hlw{có}\hlsp\hlw{sai}\hlsp\hlw{số}\hlsp\hlw{vị}\hlsp\hlw{trí}\hlsp\hlw{cỡ}\hlsp\hlw{$10^{-13}$~mm.}\hlsp\hlw{Đạo}\hlsp\hlw{hàm}\hlsp\hlw{$\partial J/\partial q_k$}\hlsp\hlw{được}\hlsp\hlw{tính}\hlsp\hlw{bằng}\hlsp\hlw{quy}\hlsp\hlw{tắc}\hlsp\hlw{nhân}\hlsp\hlw{từ}\hlsp\hlw{trục}\hlsp\hlw{và}\hlsp\hlw{gốc}\hlsp\hlw{các}\hlsp\hlw{khớp.}\hlsp\hlw{Phép}\hlsp\hlw{nghịch}\hlsp\hlw{đảo}\hlsp\hlw{luôn}\hlsp\hlw{thực}\hlsp\hlw{hiện}\hlsp\hlw{được}\hlsp\hlw{vì}\hlsp\hlw{cả}\hlsp\hlw{hai}\hlsp\hlw{quỹ}\hlsp\hlw{đạo}\hlsp\hlw{hàn}\hlsp\hlw{đều}\hlsp\hlw{cách}\hlsp\hlw{xa}\hlsp\hlw{điểm}\hlsp\hlw{suy}\hlsp\hlw{biến:}\hlsp\hlw{$\sigma_{\min}$}\hlsp\hlw{của}\hlsp\hlw{Jacobi}\hlsp\hlw{đã}\hlsp\hlw{chia}\hlsp\hlw{tỉ}\hlsp\hlw{lệ}\hlsp\hlw{như}\hlsp\hlw{ở}\hlsp\hlw{mục~\ref{sec:kdl-phoi-t}}\hlsp\hlw{không}\hlsp\hlw{nhỏ}\hlsp\hlw{hơn}\hlsp\hlw{0.0993}\hlsp\hlw{trên}\hlsp\hlw{phôi}\hlsp\hlw{T}\hlsp\hlw{và}\hlsp\hlw{0.207}\hlsp\hlw{trên}\hlsp\hlw{đường}\hlsp\hlw{chữ}\hlsp\hlw{V.}\hlsp\hlw{Từ}\hlsp\hlw{bộ}\hlsp\hlw{$(\q,\dot\q,\ddot\q)$}\hlsp\hlw{này,}\hlsp\hlw{mômen}\hlsp\hlw{yêu}\hlsp\hlw{cầu}\hlsp\hlw{được}\hlsp\hlw{tính}\hlsp\hlw{bằng}\hlsp\hlw{phương}\hlsp\hlw{trình}\hlsp\hlw{ở}\hlsp\hlw{Chương~\ref{chap:dong-luc-hoc}}\hlsp\hlw{(mục~\ref{sec:traj-torque}).} Sau khi chọn nhánh hoặc làm
+trơn quỹ đạo, cần kiểm tra lại FK, sai số hướng, giới hạn và va chạm.

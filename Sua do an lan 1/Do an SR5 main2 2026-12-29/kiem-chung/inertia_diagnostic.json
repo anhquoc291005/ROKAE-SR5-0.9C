@@ -1,0 +1,40 @@
+{
+  "mujoco": "3.12.0",
+  "purpose": "Diagnostic using compiled tensors; original parameters unchanged.",
+  "bare": {
+    "tensor_differences_kg_m2": {
+      "xMateSR5_link1": 4.451716946463069e-11,
+      "xMateSR5_link2": 1.0401856313530661e-07,
+      "xMateSR5_link3": 2.2716338792666546e-10,
+      "xMateSR5_link4": 7.372247625737904e-11,
+      "xMateSR5_link5": 3.071353535540576e-10,
+      "xMateSR5_link6": 1.2112988701215756e-13
+    },
+    "compiled_tensor_torque_error_Nm": 2.842170943040401e-14
+  },
+  "torch": {
+    "tensor_differences_kg_m2": {
+      "xMateSR5_link1": 4.451716946463069e-11,
+      "xMateSR5_link2": 1.0401856313530661e-07,
+      "xMateSR5_link3": 2.2716338792666546e-10,
+      "xMateSR5_link4": 7.372247625737904e-11,
+      "xMateSR5_link5": 3.071353535540576e-10,
+      "xMateSR5_link6": 1.2112988701215756e-13,
+      "welding_tcp": 0.0
+    },
+    "compiled_tensor_torque_error_Nm": 2.842170943040401e-14
+  },
+  "camera": {
+    "tensor_differences_kg_m2": {
+      "xMateSR5_link1": 4.451716946463069e-11,
+      "xMateSR5_link2": 1.0401856313530661e-07,
+      "xMateSR5_link3": 2.2716338792666546e-10,
+      "xMateSR5_link4": 7.372247625737904e-11,
+      "xMateSR5_link5": 3.071353535540576e-10,
+      "xMateSR5_link6": 1.2112988701215756e-13,
+      "industrial_camera": 0.0,
+      "camera_mount": 0.0
+    },
+    "compiled_tensor_torque_error_Nm": 4.263256414560601e-14
+  }
+}

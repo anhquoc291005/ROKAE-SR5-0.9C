@@ -1,0 +1,51 @@
+{
+  "case": "V",
+  "pipeline": "MoveIt 2/KDL -> ROS 2 FollowJointTrajectory -> MuJoCo",
+  "mujoco_version": "3.12.0",
+  "waypoints": 1555,
+  "simulated_s": 62.153619242,
+  "physics_steps": 31077,
+  "timestep_s": 0.002,
+  "disturbance": null,
+  "max_tcp_error_to_weld_path_mm": 0.012989455132465775,
+  "rms_tcp_error_to_weld_path_mm": 0.0032827274404752956,
+  "final_tcp_error_to_weld_path_mm": 0.007943706635301756,
+  "max_tcp_error_to_commanded_joints_mm": 0.01298125230943705,
+  "max_joint_error_deg": 0.0019963627889818232,
+  "max_orientation_error_deg": 0.001720515263001632,
+  "peak_torque_Nm": [
+    0.011814730735144248,
+    31.954925066516452,
+    17.537431976808204,
+    3.5525936655268944,
+    0.0017492252921631792,
+    0.002032421103380871
+  ],
+  "torque_limits_Nm": [
+    110.0,
+    110.0,
+    60.0,
+    25.0,
+    25.0,
+    19.0
+  ],
+  "saturated_steps": 0,
+  "joint_limit_violation_steps": 0,
+  "robot_contact_steps": 0,
+  "weld_window_s": [
+    [
+      2.0,
+      28.076809620810597
+    ],
+    [
+      34.07680962081059,
+      60.1536192416212
+    ]
+  ],
+  "weld_max_tcp_error_mm": 0.002113973048167499,
+  "weld_rms_tcp_error_mm": 0.001649130693716654,
+  "weld_speed_range_mm_s": [
+    5.000006936034759,
+    5.00535639951992
+  ]
+}

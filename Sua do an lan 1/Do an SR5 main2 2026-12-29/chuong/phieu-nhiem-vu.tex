@@ -1,0 +1,41 @@
+% Phiếu nhiệm vụ đồ án: điền các chỗ chấm theo phiếu được giao.
+% Nếu có bản phiếu đã ký, lưu thành hinh/phieu-nhiem-vu.pdf, bản đó sẽ thay trang mẫu này.
+\IfFileExists{hinh/phieu-nhiem-vu.pdf}{%
+\begin{titlepage}\centering
+\includegraphics[width=\textwidth,height=.97\textheight,keepaspectratio]{hinh/phieu-nhiem-vu.pdf}
+\end{titlepage}}{%
+\begin{titlepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{7pt}
+\newcommand{\dongcham}{\mbox{}\dotfill\mbox{}\par}
+\begin{center}
+{\bfseries ĐẠI HỌC BÁCH KHOA HÀ NỘI\par Trường Cơ khí -- Khoa Cơ điện tử\par}
+\vspace{6mm}
+{\Large\bfseries \hlw{PHIẾU}\hlsp\hlw{NHIỆM}\hlsp\hlw{VỤ}\hlsp\hlw{ĐỒ}\hlsp\hlw{ÁN}\par}
+\end{center}
+\vspace{3mm}
+Họ và tên sinh viên: \ifx\hoten\empty\dotfill\ \else\hoten\hfill\fi Mã số sinh viên: \dien{\mssv}{\makebox[35mm]{\dotfill}}
+
+Ngành: Kỹ thuật cơ điện tử \hfill Mã lớp: 770693
+
+\textbf{1. Tên đề tài}
+
+Tính toán động học và mô phỏng robot Rokae SR5-5/0.9C bám đường hàn
+
+\textbf{2. Số liệu ban đầu}
+
+\dongcham\dongcham\dongcham
+
+\textbf{3. Nội dung thực hiện}
+
+\dongcham\dongcham\dongcham\dongcham\dongcham
+
+\textbf{4. Giảng viên hướng dẫn:} TS. Trương Quốc Chiến
+
+\textbf{5. Ngày giao nhiệm vụ:} \dien{\ngaygiao}{\dotfill}
+
+\textbf{6. Ngày hoàn thành:} \dien{\ngayhoanthanh}{\dotfill}
+
+\vspace{8mm}
+\begin{minipage}[t]{.48\textwidth}\centering\textbf{Giảng viên hướng dẫn}\\{\small\itshape (Ký và ghi rõ họ tên)}\end{minipage}\hfill
+\begin{minipage}[t]{.48\textwidth}\centering\textbf{Sinh viên thực hiện}\\{\small\itshape (Ký và ghi rõ họ tên)}\end{minipage}
+\end{titlepage}}

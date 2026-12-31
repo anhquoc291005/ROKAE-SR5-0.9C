@@ -1,0 +1,81 @@
+% !TeX root = ../main2.tex
+% Viết gọn lại và thêm bảng thông số (góp ý về Chương 1). Các mục viết lại chỉ tô xanh tiêu đề.
+\chapter{Tổng quan}
+
+\section[Robot dạng chuỗi]{\hlw{Robot}\hlsp\hlw{dạng}\hlsp\hlw{chuỗi}}
+
+Robot dạng chuỗi gồm các khâu nối tiếp nhau từ đế đến khâu cuối bằng khớp quay hoặc khớp tịnh tiến~\hlw{\cite{me3209}}. Mặt bích ở khâu cuối dùng để lắp dụng cụ như tay kẹp, camera hoặc mỏ hàn. Khi một khớp chuyển động, các khâu phía sau chuyển động theo, nên vị trí và hướng của dụng cụ phụ thuộc vào vị trí của tất cả các khớp.
+
+\hlw{So}\hlsp\hlw{với}\hlsp\hlw{robot}\hlsp\hlw{song}\hlsp\hlw{song,}\hlsp\hlw{robot}\hlsp\hlw{dạng}\hlsp\hlw{chuỗi}\hlsp\hlw{có}\hlsp\hlw{vùng}\hlsp\hlw{làm}\hlsp\hlw{việc}\hlsp\hlw{rộng}\hlsp\hlw{hơn}\hlsp\hlw{nhưng}\hlsp\hlw{độ}\hlsp\hlw{cứng}\hlsp\hlw{vững}\hlsp\hlw{thấp}\hlsp\hlw{hơn}\hlsp\hlw{\cite{siciliano}.} Robot dạng chuỗi tiếp cận phôi được từ nhiều hướng, phù hợp với công việc hàn và lắp ráp. Đổi lại, sai số tại các khớp tích lũy đến đầu công tác và độ cứng vững thay đổi theo tư thế.
+
+\section[Robot Rokae SR5-5/0.9C]{\hlw{Robot}\hlsp\hlw{Rokae}\hlsp\hlw{SR5-5/0.9C}}
+
+\subsection[Thông số kỹ thuật]{\hlw{Thông}\hlsp\hlw{số}\hlsp\hlw{kỹ}\hlsp\hlw{thuật}}\label{sec:thong-so}
+
+Rokae SR5-5/0.9C là robot cộng tác có sáu khớp quay. Đồ án sử dụng bản WxxxBxC, các thông số chính do hãng công bố được tổng hợp trong Bảng~\ref{tab:thong-so}.
+
+\begin{table}[H]
+  \centering
+  \caption[Thông số kỹ thuật của robot Rokae SR5-5/0.9C, bản WxxxBxC]{\hlw{Thông}\hlsp\hlw{số}\hlsp\hlw{kỹ}\hlsp\hlw{thuật}\hlsp\hlw{của}\hlsp\hlw{robot}\hlsp\hlw{Rokae}\hlsp\hlw{SR5-5/0.9C,}\hlsp\hlw{bản}\hlsp\hlw{WxxxBxC}~\cite{sr5-manual}}\label{tab:thong-so}
+  \small
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Thông số & Giá trị\\
+    \midrule
+    Số trục & 6\\
+    Tầm với lớn nhất & 919 mm\\
+    Độ lặp lại vị trí & $\pm0.03$ mm\\
+    Tải trọng lớn nhất & 5 kg\\
+    Phạm vi góc trục 1, 4, 5, 6 & $\pm360^\circ$\\
+    Phạm vi góc trục 2 & $-160^\circ$ đến $+150^\circ$\\
+    Phạm vi góc trục 3 & $-170^\circ$ đến $+140^\circ$\\
+    Tốc độ lớn nhất của mỗi trục & $180^\circ$/s\\
+    \hlw{Mômen}\hlsp\hlw{cực}\hlsp\hlw{đại}\hlsp\hlw{trục}\hlsp\hlw{1}\hlsp\hlw{đến}\hlsp\hlw{6} & \hlw{110,}\hlsp\hlw{110,}\hlsp\hlw{60,}\hlsp\hlw{25,}\hlsp\hlw{25,}\hlsp\hlw{19}\hlsp\hlw{N$\cdot$m}\\
+    Khối lượng robot & 16.5 kg\\
+    Cấp bảo vệ & IP54\\
+    Kiểu lắp đặt & Góc bất kỳ\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Mô hình URDF dùng trong đồ án có giới hạn góc và tốc độ các khớp phù hợp với bảng này.
+
+\subsection[Ưu nhược điểm khi dùng để hàn]{\hlw{Ưu}\hlsp\hlw{nhược}\hlsp\hlw{điểm}\hlsp\hlw{khi}\hlsp\hlw{dùng}\hlsp\hlw{để}\hlsp\hlw{hàn}}
+
+Với sáu khớp quay, robot có thể đưa đầu mỏ đi dọc đường hàn mà vẫn giữ góc nghiêng so với bề mặt phôi. Độ lặp lại $\pm0.03$~mm~\cite{sr5-manual} thuận lợi khi hàn cùng một chương trình trên nhiều phôi được gá ở cùng vị trí.
+
+Hạn chế của robot là tải trọng chỉ 5~kg~\cite{sr5-manual}, phải tính cho cả mỏ hàn, giá lắp và các phụ kiện đi kèm. Một điểm nằm trong tầm với 919~mm~\cite{sr5-manual} vẫn có thể không hàn được nếu khớp chạm giới hạn hoặc thân mỏ vướng phôi. Gần cấu hình \hlw{suy}\hlsp\hlw{biến}, một số khớp phải quay nhanh để giữ tốc độ mỏ. Vì vậy, quỹ đạo hàn cần được kiểm tra về góc khớp, vận tốc khớp và va chạm trên toàn bộ đường hàn.
+
+\subsection[Lý do chọn đề tài và mục tiêu]{\hlw{Lý}\hlsp\hlw{do}\hlsp\hlw{chọn}\hlsp\hlw{đề}\hlsp\hlw{tài}\hlsp\hlw{và}\hlsp\hlw{mục}\hlsp\hlw{tiêu}}
+
+\hlw{Hàn}\hlsp\hlw{tự}\hlsp\hlw{động}\hlsp\hlw{bằng}\hlsp\hlw{robot}\hlsp\hlw{giúp}\hlsp\hlw{tăng}\hlsp\hlw{năng}\hlsp\hlw{suất,}\hlsp\hlw{còn}\hlsp\hlw{chất}\hlsp\hlw{lượng}\hlsp\hlw{mối}\hlsp\hlw{hàn}\hlsp\hlw{phụ}\hlsp\hlw{thuộc}\hlsp\hlw{nhiều}\hlsp\hlw{vào}\hlsp\hlw{các}\hlsp\hlw{thông}\hlsp\hlw{số}\hlsp\hlw{của}\hlsp\hlw{quá}\hlsp\hlw{trình}\hlsp\hlw{hàn~\cite{ali-review},}\hlsp\hlw{trong}\hlsp\hlw{đó}\hlsp\hlw{có}\hlsp\hlw{tốc}\hlsp\hlw{độ}\hlsp\hlw{và}\hlsp\hlw{góc}\hlsp\hlw{mỏ}\hlsp\hlw{mà}\hlsp\hlw{robot}\hlsp\hlw{phải}\hlsp\hlw{giữ}\hlsp\hlw{đúng.} Em chọn robot Rokae SR5-5/0.9C cho bài toán bám đường hàn vì hai lý do. Thứ nhất, cổ tay của robot có độ lệch 136~mm nên bài toán động học nghịch không tách được thành hai phần vị trí và hướng như ở robot có cổ tay cầu. Đây là trường hợp phù hợp để tự xây dựng lời giải và so sánh với bộ giải số có sẵn. Thứ hai, hãng cung cấp mô hình robot cho ROS~2 cùng tài liệu kỹ thuật, nên có thể dựng mô phỏng và đối chiếu kết quả tính mà chưa cần robot thật.
+
+Mục tiêu đề tài:
+
+\begin{itemize}
+
+\item \hlw{Xây}\hlsp\hlw{dựng,}\hlsp\hlw{mô}\hlsp\hlw{phỏng}\hlsp\hlw{mô}\hlsp\hlw{hình}\hlsp\hlw{động}\hlsp\hlw{học}\hlsp\hlw{và}\hlsp\hlw{động}\hlsp\hlw{lực}\hlsp\hlw{học}\hlsp\hlw{của}\hlsp\hlw{robot.}
+
+\item \hlw{Lập}\hlsp\hlw{quỹ}\hlsp\hlw{đạo}\hlsp\hlw{hàn}\hlsp\hlw{bằng}\hlsp\hlw{MoveIt~2.}
+
+\item \hlw{Sử}\hlsp\hlw{dụng}\hlsp\hlw{quỹ}\hlsp\hlw{đạo}\hlsp\hlw{từ}\hlsp\hlw{MoveIt~2,}\hlsp\hlw{thông}\hlsp\hlw{qua}\hlsp\hlw{ROS~2,}\hlsp\hlw{để}\hlsp\hlw{điều}\hlsp\hlw{khiển}\hlsp\hlw{robot}\hlsp\hlw{mô}\hlsp\hlw{phỏng}\hlsp\hlw{trong}\hlsp\hlw{môi}\hlsp\hlw{trường}\hlsp\hlw{MuJoCo.}
+
+\item \hlw{Đánh}\hlsp\hlw{giá}\hlsp\hlw{sai}\hlsp\hlw{số,}\hlsp\hlw{mômen}\hlsp\hlw{và}\hlsp\hlw{bão}\hlsp\hlw{hòa}\hlsp\hlw{mômen,}\hlsp\hlw{so}\hlsp\hlw{sánh}\hlsp\hlw{phương}\hlsp\hlw{pháp}\hlsp\hlw{giải}\hlsp\hlw{tích,}\hlsp\hlw{bán}\hlsp\hlw{giải}\hlsp\hlw{tích}\hlsp\hlw{với}\hlsp\hlw{các}\hlsp\hlw{phương}\hlsp\hlw{pháp}\hlsp\hlw{số}\hlsp\hlw{của}\hlsp\hlw{MuJoCo}\hlsp\hlw{và}\hlsp\hlw{MoveIt~2.}
+
+\end{itemize}
+
+\subsection[Đóng góp cá nhân]{\hlw{Đóng}\hlsp\hlw{góp}\hlsp\hlw{cá}\hlsp\hlw{nhân}}\label{sec:dong-gop}
+
+Bài toán của đồ án là điều khiển robot đưa mỏ hàn đi theo hai đường hàn, một đường thẳng trên phôi chữ T và một đường chữ V. Để giải bài toán này, em đã tự thực hiện các phần sau:
+
+\begin{itemize}
+
+\item Lập bảng D--H, ma trận Jacobi và lời giải động học nghịch bán giải tích, rồi đối chiếu với bộ giải số KDL (Chương~\ref{chap:dong-hoc}).
+
+\item Dựng mô hình MJCF của robot trong MuJoCo (mục~\ref{sec:mjcf}), lập quỹ đạo cho hai đường hàn (mục~\ref{sec:han-don-gian}) và \hlw{điều}\hlsp\hlw{khiển}\hlsp\hlw{robot}\hlsp\hlw{bám}\hlsp\hlw{hai}\hlsp\hlw{đường}\hlsp\hlw{hàn}\hlsp\hlw{này}\hlsp\hlw{qua}\hlsp\hlw{ROS~2} (mục~\ref{sec:ros-mujoco}).
+
+\item Viết chương trình động lực học theo hai phương pháp Newton--Euler và Lagrange, rồi đối chiếu với MuJoCo (Chương~\ref{chap:dong-luc-hoc}).
+
+\end{itemize}
+
+Đồ án có sử dụng một số mô hình và phần mềm có sẵn. Mô hình URDF, lưới hình học và thông số khối lượng, quán tính của robot do Rokae cung cấp. Phôi chữ T được tạo bằng bộ sinh hình học của Weldment Dataset~\cite{weldment-dataset}. Việc lập quỹ đạo, truyền lệnh và mô phỏng dùng các phần mềm MoveIt~2~\cite{moveit-paper}, ROS~2~\cite{ros2-paper} và MuJoCo~\cite{mujoco-paper}.

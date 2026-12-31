@@ -1,0 +1,26 @@
+% ================================================================
+%  MẪU THÔNG TIN CÁ NHÂN - chép thành thong-tin-ca-nhan.tex rồi điền
+%  Điền vào giữa cặp ngoặc {}. Để trống thì bản PDF hiện dòng chấm.
+%  Ví dụ: \newcommand*{\hoten}{Nguyễn Văn A}
+%  Sau khi sửa, biên dịch main2.tex bằng XeLaTeX (chạy 3 lần).
+% ================================================================
+
+% Trang bìa và phiếu nhiệm vụ
+\newcommand*{\hoten}{}           % Họ và tên sinh viên
+\newcommand*{\mssv}{}            % Mã số sinh viên
+\newcommand*{\email}{}           % Email
+\newcommand*{\gvduyet}{}         % Giảng viên duyệt
+\newcommand*{\thangbia}{12/2026} % Tháng/năm ghi ở cuối bìa
+
+% Phiếu nhiệm vụ
+\newcommand*{\ngaygiao}{}        % Ngày giao nhiệm vụ
+\newcommand*{\ngayhoanthanh}{}   % Ngày hoàn thành
+
+% Ngày ký ở Lời nói đầu
+\newcommand*{\ngayky}{}          % Ngày, ví dụ 05
+\newcommand*{\thangky}{}         % Tháng, ví dụ 01
+\newcommand*{\namky}{2026}       % Năm
+
+% ---- Không cần sửa phần dưới ----
+% \dien{giá trị}{thứ hiện ra khi để trống}
+\newcommand{\dien}[2]{\ifx#1\empty#2\else#1\fi}

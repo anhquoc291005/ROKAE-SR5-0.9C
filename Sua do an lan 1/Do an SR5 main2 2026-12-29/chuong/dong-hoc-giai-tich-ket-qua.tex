@@ -1,0 +1,41 @@
+\hlw{Bảng~\ref{tab:ik-errors}}\hlsp\hlw{tổng}\hlsp\hlw{hợp}\hlsp\hlw{sai}\hlsp\hlw{số}\hlsp\hlw{của}\hlsp\hlw{hai}\hlsp\hlw{bộ}\hlsp\hlw{giải}\hlsp\hlw{trên}\hlsp\hlw{toàn}\hlsp\hlw{quỹ}\hlsp\hlw{đạo.}
+\begin{table}[H]
+\centering\small
+\caption[{Sai số IK trên 688 tư thế phôi T}]{\hlw{Sai}\hlsp\hlw{số}\hlsp\hlw{IK}\hlsp\hlw{trên}\hlsp\hlw{688}\hlsp\hlw{tư}\hlsp\hlw{thế}\hlsp\hlw{phôi}\hlsp\hlw{T}}\label{tab:ik-errors}
+\begin{tabularx}{\textwidth}{@{}Yrr@{}}\toprule
+Chỉ tiêu & Cực đại & RMSE\\\midrule
+Bán giải tích: vị trí TCP (mm) & \hlw{$7.90\times10^{-13}$} & \hlw{$3.60\times10^{-13}$}\\
+MoveIt~2/KDL: vị trí TCP (mm) & \hlw{$8.07\times10^{-3}$} & \hlw{$9.01\times10^{-4}$}\\
+Bán giải tích: hướng (độ) & \hlw{$9.87\times10^{-14}$} & \hlw{$3.67\times10^{-14}$}\\
+MoveIt~2/KDL: hướng (độ) & \hlw{$5.05\times10^{-5}$} & \hlw{$2.46\times10^{-5}$}\\
+Sai lệch góc hai bộ IK, gộp sáu khớp (độ) & \hlw{$2.77\times10^{-3}$} & \hlw{$1.56\times10^{-4}$}\\\bottomrule
+\end{tabularx}
+\end{table}
+Tại mỗi tư thế quan sát được tám nghiệm hình học; \hlw{688/688}\hlsp\hlw{nghiệm}\hlsp\hlw{được}\hlsp\hlw{chọn}\hlsp\hlw{nằm}\hlsp\hlw{trong}\hlsp\hlw{giới}\hlsp\hlw{hạn}\hlsp\hlw{khớp.} Bước nhảy góc lớn nhất giữa hai mẫu liên tiếp là
+\hlw{$0.0690^\circ$}\hlsp\hlw{với}\hlsp\hlw{KDL}\hlsp\hlw{và}\hlsp\hlw{$0.0689^\circ$}\hlsp\hlw{với}\hlsp\hlw{bộ}\hlsp\hlw{bán}\hlsp\hlw{giải}\hlsp\hlw{tích.} \hlw{Bảng~\ref{tab:ik-joint-gap}}\hlsp\hlw{cho}\hlsp\hlw{sai}\hlsp\hlw{lệch}\hlsp\hlw{theo}\hlsp\hlw{từng}\hlsp\hlw{khớp.}
+\begin{table}[H]
+\centering\small
+\caption[{Sai lệch góc bán giải tích -- KDL theo từng khớp (độ)}]{Sai lệch góc bán giải tích -- KDL theo từng khớp (độ)}\label{tab:ik-joint-gap}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+ & Khớp 1 & Khớp 2 & Khớp 3 & Khớp 4 & Khớp 5 & Khớp 6\\\midrule
+Cực đại & \hlw{0.0012355} & \hlw{0.0002923} & \hlw{0.0007727} & \hlw{0.0019077} & \hlw{0.0003381} & \hlw{0.0027712}\\
+RMSE & \hlw{0.0001316} & \hlw{0.0000255} & \hlw{0.0000795} & \hlw{0.0001952} & \hlw{0.0000498} & \hlw{0.0002857}\\\bottomrule
+\end{tabular}
+\end{table}
+\hlw{Hình~\ref{fig:ik-pose-errors}}\hlsp \hlw{biểu}\hlsp \hlw{diễn}\hlsp \hlw{sai}\hlsp \hlw{số}\hlsp \hlw{tư}\hlsp \hlw{thế}\hlsp \hlw{TCP}\hlsp \hlw{của}\hlsp \hlw{hai}\hlsp \hlw{bộ}\hlsp \hlw{giải}\hlsp \hlw{theo}\hlsp \hlw{thời}\hlsp \hlw{gian,}\hlsp \hlw{còn}\hlsp \hlw{Hình~\ref{fig:ik-joint-diff}}\hlsp \hlw{biểu}\hlsp \hlw{diễn}\hlsp \hlw{sai}\hlsp \hlw{lệch}\hlsp \hlw{góc}\hlsp \hlw{giữa}\hlsp \hlw{hai}\hlsp \hlw{nghiệm}\hlsp \hlw{theo}\hlsp \hlw{từng}\hlsp \hlw{khớp.}
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\node[anchor=south west,inner sep=0pt](anh){\includegraphics[width=.88\textwidth]{hinh/02-dong-hoc/2.4-so-sanh-ik/ik_pose_errors.png}};
+\begin{scope}[x={(anh.south east)},y={(anh.north west)}]
+\node[font=\small] at (.965,.93){(a)};
+\node[font=\small] at (.965,.44){(b)};
+\end{scope}
+\end{tikzpicture}
+\caption[{Sai số vị trí và hướng TCP của hai bộ giải IK}]{\hlw{(a)}\hlsp \hlw{Sai}\hlsp \hlw{số}\hlsp \hlw{vị}\hlsp \hlw{trí}\hlsp \hlw{TCP}\hlsp \hlw{(mm),}\hlsp \hlw{hình}\hlsp \hlw{trên,}\hlsp \hlw{và}\hlsp \hlw{(b)}\hlsp \hlw{sai}\hlsp \hlw{số}\hlsp \hlw{hướng}\hlsp \hlw{(độ),}\hlsp \hlw{hình}\hlsp \hlw{dưới,}\hlsp \hlw{của}\hlsp \hlw{bộ}\hlsp \hlw{bán}\hlsp \hlw{giải}\hlsp \hlw{tích}\hlsp \hlw{(xanh}\hlsp \hlw{ngọc)}\hlsp \hlw{và}\hlsp \hlw{MoveIt}\hlsp \hlw{2/KDL}\hlsp \hlw{(cam)}\hlsp \hlw{theo}\hlsp \hlw{thời}\hlsp \hlw{gian,}\hlsp \hlw{kiểm}\hlsp \hlw{tra}\hlsp \hlw{bằng}\hlsp \hlw{FK}\hlsp \hlw{MuJoCo.}
+\hlw{Trục}\hlsp \hlw{tung}\hlsp \hlw{thang}\hlsp \hlw{log;} giá trị dưới $10^{-16}$ được đặt tại ngưỡng này khi vẽ. \hlw{Hai}\hlsp\hlw{đường}\hlsp\hlw{chấm}\hlsp\hlw{dọc}\hlsp\hlw{đánh}\hlsp\hlw{dấu}\hlsp\hlw{lúc}\hlsp\hlw{TCP}\hlsp\hlw{đi}\hlsp\hlw{qua}\hlsp\hlw{$A$}\hlsp\hlw{và}\hlsp\hlw{$B$.}}\label{fig:ik-pose-errors}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth]{hinh/02-dong-hoc/2.4-so-sanh-ik/joint_differences.png}
+\caption[{Sai lệch góc khớp giữa hai bộ giải IK}]{\hlw{Sai}\hlsp \hlw{lệch}\hlsp \hlw{góc}\hlsp \hlw{có}\hlsp \hlw{dấu}\hlsp \hlw{của}\hlsp \hlw{từng}\hlsp \hlw{khớp}\hlsp \hlw{(mỗi}\hlsp \hlw{ô}\hlsp \hlw{một}\hlsp \hlw{khớp,}\hlsp \hlw{đơn}\hlsp \hlw{vị}\hlsp \hlw{độ)}\hlsp \hlw{theo}\hlsp \hlw{thời}\hlsp \hlw{gian:}\hlsp \hlw{nghiệm}\hlsp \hlw{bán}\hlsp \hlw{giải}\hlsp \hlw{tích}\hlsp \hlw{trừ}\hlsp \hlw{nghiệm}\hlsp \hlw{KDL.}}\label{fig:ik-joint-diff}
+\end{figure}
+\hlw{Trên}\hlsp\hlw{4\,122}\hlsp\hlw{mẫu}\hlsp\hlw{nội}\hlsp\hlw{suy,}\hlsp\hlw{nghiệm}\hlsp\hlw{KDL}\hlsp\hlw{không}\hlsp\hlw{va}\hlsp\hlw{chạm}\hlsp\hlw{và}\hlsp\hlw{không}\hlsp\hlw{vượt}\hlsp\hlw{giới}\hlsp\hlw{hạn}\hlsp\hlw{khớp.} \hlw{Nghiệm}\hlsp\hlw{bán}\hlsp\hlw{giải}\hlsp\hlw{tích}\hlsp\hlw{được}\hlsp\hlw{kiểm}\hlsp\hlw{tra}\hlsp\hlw{va}\hlsp\hlw{chạm}\hlsp\hlw{tại}\hlsp\hlw{688}\hlsp\hlw{tư}\hlsp\hlw{thế,} cũng\hlsp\hlw{không}\hlsp\hlw{phát}\hlsp\hlw{hiện}\hlsp\hlw{va}\hlsp\hlw{chạm}\hlsp\hlw{(Bảng~\ref{tab:tam-nghiem}).}

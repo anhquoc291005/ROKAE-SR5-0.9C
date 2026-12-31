@@ -1,0 +1,70 @@
+\begin{tcolorbox}[breakable,enhanced,colback=suaxanh,colframe=suaxanh,boxrule=0pt,sharp corners,left=2pt,right=2pt,top=2pt,bottom=2pt,before upper={\setlength{\parindent}{1.1cm}\setlength{\parskip}{2pt}\setlength{\intextsep}{5pt plus 2pt}\setlength{\abovecaptionskip}{4pt}\setlength{\belowcaptionskip}{3pt}}]
+\section{Điều khiển robot trên MuJoCo qua ROS~2}\label{sec:ros-mujoco}
+Trong đồ án, MuJoCo đóng vai trò robot thật: góc khớp được sinh ra từ phương trình chuyển động, không gán trực tiếp từ dữ liệu quỹ đạo. ROS~2~\cite{ros2-paper} là giao thức truyền lệnh giữa bộ lập quỹ đạo và robot mô phỏng. Mọi kết quả trong mục này đều đi qua ba bước, theo sơ đồ ở Hình~\ref{fig:luong-ros}:
+\begin{enumerate}
+ \item MoveIt~2/KDL giải IK cho đường hàn và xuất quỹ đạo khớp \(\mathbf q_{ref}(t)\) (mục~\ref{sec:han-don-gian}).
+ \item Client ROS~2 đóng gói quỹ đạo thành danh sách điểm gồm góc, vận tốc của sáu khớp và mốc thời gian, rồi gửi tới robot mô phỏng qua action \texttt{FollowJointTrajectory}.
+ \item Server trong MuJoCo nội suy \(\mathbf q_{ref}(t)\), tính mômen và giải phương trình chuyển động ở mỗi bước \(2\,\mathrm{ms}\). Trong lúc chạy, server phát góc và vận tốc khớp đo được, đồng thời trả về sai số bám và kết quả (hoàn thành, vượt dung sai hoặc hủy).
+\end{enumerate}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=latex,
+ khoi/.style={draw,fill=white,rounded corners=2pt,align=center,minimum height=13mm,inner sep=3pt}]
+\node[khoi,text width=25mm](a) at (0,0){\textbf{MoveIt~2}\\KDL, kiểm tra\\giới hạn, va chạm};
+\node[khoi,text width=25mm](b) at (4.6,0){\textbf{Client ROS~2}\\đóng gói quỹ đạo\\khớp};
+\node[khoi,text width=25mm](c) at (12.2,0){\textbf{Server ROS~2}\\nội suy\\\(\mathbf q_{ref},\dot{\mathbf q}_{ref}\)};
+\node[khoi,text width=25mm](d) at (12.2,-2.1){\textbf{Bộ điều khiển}\\PD, bù \(\mathbf h\),\\giới hạn mômen};
+\node[khoi,text width=25mm](e) at (4.6,-2.1){\textbf{Robot MuJoCo}\\phương trình\\chuyển động, 2~ms};
+\node[khoi,text width=25mm](f) at (0,-2.1){\textbf{Đánh giá}\\sai số bám,\\mômen, bão hòa};
+\draw[->](a)--node[above]{\(\mathbf q_{ref}(t)\)}(b);
+\draw[->]([yshift=2mm]b.east)--node[above]{\texttt{FollowJointTrajectory}}([yshift=2mm]c.west);
+\draw[->]([yshift=-2mm]c.west)--node[below]{phản hồi, kết quả}([yshift=-2mm]b.east);
+\draw[->](c)--(d);
+\draw[->]([yshift=2mm]d.west)--node[above]{\(\boldsymbol\tau\)}([yshift=2mm]e.east);
+\draw[->]([yshift=-2mm]e.east)--node[below]{\(\mathbf q,\ \dot{\mathbf q}\)}([yshift=-2mm]d.west);
+\draw[->](e)--(f);
+\end{tikzpicture}
+\caption[{Sơ đồ truyền lệnh từ MoveIt~2 qua ROS~2 đến MuJoCo}]{Sơ đồ truyền lệnh và điều khiển từ MoveIt~2 qua ROS~2 đến robot trong MuJoCo.}\label{fig:luong-ros}
+\end{figure}
+
+Bộ điều khiển là PD cộng bù trọng lực, Coriolis và ly tâm theo mô hình~\cite{me3209}, giới hạn theo mômen cực đại của khớp do hãng công bố~\cite{sr5-manual}:
+\begin{equation}
+ \boldsymbol\tau=\operatorname{sat}\!\big(K_p(\mathbf q_{ref}-\mathbf q)+K_d(\dot{\mathbf q}_{ref}-\dot{\mathbf q})+\mathbf h(\mathbf q,\dot{\mathbf q})\big),
+\end{equation}
+\noindent với \(K_p=\operatorname{diag}(600,600,400,120,100,70)\), \(K_d=\operatorname{diag}(50,50,35,10,8,6)\), \(\mathbf h\) là tổng các thành phần bù này, giới hạn \([110,110,60,25,25,19]\,\mathrm{N\cdot m}\). Các thiết lập mô phỏng khác lấy theo Bảng~\ref{tab:chinh-mjcf}.
+
+Robot được điều khiển trên hai đường hàn: phôi chữ T (688 điểm, 27.48~s, Hình~\ref{fig:canh-phoi-t}) và đường chữ V (1~555 điểm, 62.15~s, Hình~\ref{fig:duong-v}c). Trong cả hai trường hợp, không có ngoại lực tác dụng lên robot và mỏ hàn. Sai số TCP được đo ở mọi bước tích phân, so với đường hàn đặt, nên gồm cả sai số của nghiệm IK. Mô phỏng chưa có ma sát hộp giảm tốc, độ trễ servo và quá trình hàn (hồ quang, nhiệt). Kết quả ở Bảng~\ref{tab:mujoco-bam} và Hình~\ref{fig:mujoco-bam}.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.52\linewidth]{hinh/03-mo-phong/3.4-ros-mujoco/canh-phoi-T.png}
+\caption[{Robot hàn phôi chữ T trong MuJoCo}]{Robot hàn phôi chữ T trong MuJoCo: toàn cảnh (trái) và vùng đầu mỏ (phải).}\label{fig:canh-phoi-t}
+\end{figure}
+\begin{table}[H]
+\centering\small
+\caption[{Kết quả điều khiển bám quỹ đạo trên MuJoCo}]{Kết quả điều khiển bám quỹ đạo trên MuJoCo qua ROS~2}\label{tab:mujoco-bam}
+\begin{tabular}{@{}lcc@{}}\toprule
+Đại lượng & Phôi T & Chữ V\\\midrule
+Sai số TCP lớn nhất (mm) & 0.0085 & 0.0130\\
+Sai số TCP lớn nhất trên đường hàn (mm) & 0.0050 & 0.0021\\
+Sai số TCP RMSE (mm) & 0.0039 & 0.0033\\
+Sai số TCP cuối (mm) & 0.0080 & 0.0079\\
+Sai số khớp lớn nhất (\(^\circ\)) & 0.0050 & 0.0020\\
+Sai số hướng mỏ lớn nhất (\(^\circ\)) & 0.0031 & 0.0017\\
+Mômen đỉnh khớp 2 / 3 (N$\cdot$m) & 12.9 / 16.1 & 32.0 / 17.5\\
+Số bước bão hòa mômen & 0 & 0\\
+Số bước vượt giới hạn khớp hoặc va chạm & 0 & 0\\\bottomrule
+\end{tabular}
+
+\vspace{2pt}{\footnotesize Ghi chú: tính theo giới hạn mômen trong sổ tay của robot~\cite{sr5-manual}. RMSE tính trên cả quỹ đạo.}
+\end{table}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.72\linewidth]{hinh/03-mo-phong/3.4-ros-mujoco/hinh-3-x-bam-quy-dao-mujoco.png}
+\caption[{Kết quả điều khiển bám quỹ đạo trên MuJoCo}]{Kết quả điều khiển qua ROS~2: sai số TCP khi bám (a) phôi chữ T, (b) đường chữ V; mômen động cơ các khớp 2 đến 5 trên (c) phôi chữ T, (d) đường chữ V, cùng ký hiệu màu. Đường chấm dọc đánh dấu lúc TCP đi qua các đầu đường hàn.}\label{fig:mujoco-bam}
+\end{figure}
+Trên phôi T, sai số TCP lớn nhất là \(0.0085\,\mathrm{mm}\), xuất hiện khi mỏ tăng tốc trước điểm \(A\). Riêng trên đoạn hàn \(AB\), sai số không quá \(0.0050\,\mathrm{mm}\) và tốc độ mỏ nằm trong khoảng 4.999--5.005~mm/s. Bộ điều khiển không bù mômen quán tính \(M(\mathbf q)\ddot{\mathbf q}_{ref}\) và giảm chấn ở khớp, nên góc khớp phải lệch nhẹ khỏi giá trị đặt để khâu tỉ lệ sinh ra phần mômen còn thiếu. Khi tăng tốc, sai số chủ yếu do quán tính; khi hàn đều, do giảm chấn. Sai số ở điểm cuối là sai số của nghiệm KDL, đã giải thích ở mục~\ref{sec:doi-chieu-ik}.
+
+Trên đường chữ V, sai số trên hai cạnh hàn không quá \(0.0021\,\mathrm{mm}\) và tốc độ mỏ nằm trong khoảng 5.000--5.005~mm/s. Sai số lớn nhất \(0.0130\,\mathrm{mm}\) xuất hiện khi mỏ đổi hướng quanh đỉnh \(V_2\), ngoài đường hàn, nơi gia tốc lớn hơn ở các đoạn tiếp cận và rút ra.
+
+Mômen lớn nhất bằng khoảng \(29\%\) giới hạn của khớp trên đường chữ V và \(27\%\) trên phôi T, không có bước nào bão hòa (Hình~\ref{fig:mujoco-bam}c,d). Sai số bám rất nhỏ là do phần bù dùng đúng mô hình đang mô phỏng và tốc độ hàn thấp.
+\end{tcolorbox}
